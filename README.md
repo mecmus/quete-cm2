@@ -13,7 +13,25 @@ Il faut Node 22.13 ou plus récent.
 
     npm run build && npm start       # comme en production, sur http://localhost:3000
 
-`PORT` change le port du serveur (le proxy de développement vise 3000). Lancer `npm start` depuis la racine du dépôt.
+Lancer `npm start` depuis la racine du dépôt.
+
+## Variables d'environnement
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `SIGNUP_CODE` | absente | Code exigé pour créer une famille. Absente ou vide : la création est fermée. Choisir un code long. |
+| `PORT` | `3000` | Port d'écoute (le proxy de développement vise 3000). |
+| `DATA_DIR` | `./data` | Dossier de la base `quete.db` (`/data` dans l'image). |
+| `NODE_ENV` | absente | `development` retire l'attribut `Secure` du cookie (`npm run dev` le fait). Ne jamais l'utiliser en production. |
+| `BACKUP_DIR` | `$DATA_DIR/sauvegardes` | Dossier des sauvegardes. |
+
+Le serveur ne croit `X-Forwarded-For` que s'il vient d'un relais du réseau privé (l'ingress). Un seul réplica : la base est un fichier et les limites d'essais sont en mémoire.
+
+## Sauvegarder
+
+    DATA_DIR=./data node scripts/sauvegarde.mjs    # serveur en marche ou non ; garde les 14 dernières copies
+
+Restaurer : arrêter le serveur, supprimer `quete.db-wal` et `quete.db-shm`, puis recopier la sauvegarde sur `quete.db`.
 
 ## Tester
 
@@ -29,7 +47,8 @@ Il faut Node 22.13 ou plus récent.
     shared/moteur.ts       FullQuestion : difficultés, choix, correction
     shared/quetes.ts       catalogue des quêtes et table quête -> sujets/formats
     shared/points.ts       barème, bonus, plafond, semaine (Europe/Paris)
-    server/                Fastify (pour l'instant : /healthz et fichiers statiques)
+    shared/boutique.ts     tenues, compagnons, bons d'écran et leurs prix
+    server/                Fastify et SQLite : API, comptes, épreuves, boutique, espace parent
     client/                Vite (le jeu Phaser viendra ici)
     public/assets/         graphismes et sons
     docs/ARCHITECTURE.md   conception
