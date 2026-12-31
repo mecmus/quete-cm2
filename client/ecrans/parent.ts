@@ -1,4 +1,5 @@
 /** Espace parent, derrière le code PIN. */
+import { ARTICLES, TENUES_DE_DEPART } from "../../shared/boutique";
 import type { Matiere, ParentOverview, Session } from "../../shared/contract";
 import { api, ErreurApi } from "../api";
 import { bouton, confirmer, h, perso } from "../dom";
@@ -8,8 +9,8 @@ import { STATUTS } from "./boutique";
 import { champ, formulaire } from "./connexion";
 
 const MATIERES: Record<Matiere, string> = { francais: "Français", maths: "Maths", histoire: "Histoire", anglais: "Anglais" };
-/** Tenues offertes à la création d'un joueur. */
-export const TENUES_DE_DEPART: [string, string][] = [["Boy", "Explorateur"], ["EggGirl", "Exploratrice"], ["Villager", "Villageois"], ["Woman", "Villageoise"]];
+/** Tenues proposées à la création d'un joueur : celles que le serveur accepte, avec leur nom. */
+const TENUES = ARTICLES.filter((a) => a.type === "skin" && TENUES_DE_DEPART.includes(a.sprite!));
 
 const page = (racine: HTMLElement, ...contenu: (Node | string)[]) => racine.replaceChildren(h("div", { class: "page parent" }, ...contenu));
 
@@ -44,9 +45,9 @@ export function ecranParent(racine: HTMLElement, s: Session, retour: (s: Session
   };
 
   function ajoutEnfant() {
-    const pseudo = champ("Pseudo (pas le vrai nom)", { name: "pseudo", maxlength: 20, autocomplete: "off" });
-    const tenues = h("fieldset", { class: "tenues" }, h("legend", {}, "Tenue"), ...TENUES_DE_DEPART.map(([cle, nom], i) =>
-      h("label", {}, h("input", { type: "radio", name: "skin", value: cle, checked: i === 0 }), perso(cle, 3), h("span", {}, nom))));
+    const pseudo = champ("Pseudo (pas le vrai nom)", { name: "pseudo", maxlength: 20, pattern: ".*\\S.*", autocomplete: "off" });
+    const tenues = h("fieldset", { class: "tenues" }, h("legend", {}, "Tenue"), ...TENUES.map(({ sprite, nom }, i) =>
+      h("label", {}, h("input", { type: "radio", name: "skin", value: sprite, checked: i === 0 }), perso(sprite!, 3), h("span", {}, nom))));
     const form = formulaire("Ajouter ce joueur", [pseudo], async () => {
       const skin = tenues.querySelector<HTMLInputElement>("input:checked")!.value;
       await faire(() => api.ajouterEnfant(pseudo.input.value.trim(), skin), apresSession);
@@ -60,7 +61,7 @@ export function ecranParent(racine: HTMLElement, s: Session, retour: (s: Session
     const decider = (id: string, d: "valide" | "refuse") => faire(() => api.decider(id, d), dessiner);
 
     const limite = champ("Temps d'écran maximum par semaine (minutes)", { type: "number", min: 0, max: 1200, step: 15, value: o.limiteEcranMinutes });
-    const nom = champ("Nom de la récompense", { maxlength: 60 });
+    const nom = champ("Nom de la récompense", { maxlength: 60, pattern: ".*\\S.*" });
     const prix = champ("Prix en points", { type: "number", min: 1, max: 100000, step: 1 });
 
     page(racine,

@@ -11,7 +11,8 @@ import { pathToFileURL } from "node:url";
 import fastifyCookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
-import type { AnswerResult, Child, Difficulte, GameState, Matiere, ParentOverview, Position, Session, ShopItem, Voucher, Zone } from "../shared/contract";
+import { ARTICLES, TENUES_DE_DEPART } from "../shared/boutique";
+import type { AnswerResult, Child, Difficulte, Equipement, GameState, Matiere, ParentOverview, Position, Session, ShopItem, Voucher, Zone } from "../shared/contract";
 import { fiche, genererSerie, type Question, type Sujet } from "../shared/moteur";
 import { coeurs, gainEpreuve, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine, pointsReponse } from "../shared/points";
 import { QUETES, QUETES_SOURCES } from "../shared/quetes";
@@ -22,17 +23,6 @@ type Famille = { login: string; password: string; pin: string; enfants: Map<stri
 type Epreuve = { id: string; joueur: string; questId?: string; zone: Zone; difficulte: Difficulte; file: { q: Question; reprise: boolean }[]; index: number; total: number; coeurs: number; gagnes: number; sansFaute: boolean };
 type Seance = { famille: Famille; parentJusqua: number };
 
-const CATALOGUE: Omit<ShopItem, "possede">[] = [
-  { id: "skin-ninja", type: "skin", nom: "Ninja rouge", prix: 300, sprite: "NinjaRed" },
-  { id: "skin-chevalier", type: "skin", nom: "Chevalier d'or", prix: 800, sprite: "KnightGold" },
-  { id: "skin-lion", type: "skin", nom: "Petit lion", prix: 500, sprite: "LionBoy" },
-  { id: "ami-chien", type: "compagnon", nom: "Chien", prix: 200, sprite: "Dog" },
-  { id: "ami-chat", type: "compagnon", nom: "Chat", prix: 250, sprite: "Cat" },
-  { id: "ami-perroquet", type: "compagnon", nom: "Perroquet", prix: 400, sprite: "Parrot" },
-  { id: "ecran-15", type: "ecran", nom: "15 minutes d'écran", prix: 150, minutes: 15 },
-  { id: "ecran-30", type: "ecran", nom: "30 minutes d'écran", prix: 280, minutes: 30 },
-  { id: "ecran-60", type: "ecran", nom: "60 minutes d'écran", prix: 520, minutes: 60 },
-];
 const SUJETS_ZONE: Record<Zone, Sujet[]> = {
   village: ["mental"], foret: ["conjugaison", "homophones", "natures"], montagne: ["mental", "operations"], ruines: ["histoire-t1", "histoire-t4"], port: ["be", "have", "can"],
 };
@@ -46,9 +36,12 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   const epreuves = new Map<string, Epreuve>();
 
   const nouveauJoueur = (pseudo: string, skin: string, solde = 0): Joueur => ({
-    enfant: { id: randomUUID(), pseudo, skin }, points: solde, cumules: solde, reduit: 0, reussies: new Map(), skins: new Set([skin]), compagnons: new Set(), stats: new Map(), erreurs: new Map(),
+    enfant: { id: randomUUID(), pseudo, skin }, points: solde, cumules: solde, reduit: 0, reussies: new Map(), skins: new Set([...TENUES_DE_DEPART, skin]), compagnons: new Set(), stats: new Map(), erreurs: new Map(),
   });
+  /** La prochaine réponse sera refusée avec un 410 (accès de test). */
+  let perimee = false;
   function remettre() {
+    perimee = false;
     familles.clear();
     seances.clear();
     epreuves.clear();
@@ -103,7 +96,7 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   app.post("/api/family", async (req, rep) => {
     const c = req.body as typeof COMPTE;
-    if (c.signupCode !== COMPTE.signupCode) return erreur(rep, 403, "Ce code d'invitation n'est pas bon.");
+    if (c.signupCode !== COMPTE.signupCode) return erreur(rep, 403, "Le code d'inscription n'est pas le bon.");
     if (familles.has(c.login)) return erreur(rep, 409, "Cet identifiant est déjà pris.");
     const f: Famille = { login: c.login, password: c.password, pin: c.pin, enfants: new Map(), bons: [], recompenses: [], limite: LIMITE_ECRAN_DEFAUT };
     familles.set(f.login, f);
@@ -122,18 +115,18 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
       method, url,
       handler: async (req, rep) => {
         const s = seanceDe(req);
-        if (!s) return erreur(rep, 401, "Reconnecte-toi.");
-        if (parent && s.parentJusqua < Date.now()) return erreur(rep, 403, "Le code parent est demandé.");
+        if (!s) return erreur(rep, 401, "Connecte-toi pour continuer.");
+        if (parent && s.parentJusqua < Date.now()) return erreur(rep, 403, "Demande à un parent de saisir son code.");
         const p = req.params as Record<string, string>;
         const j = p.enfant ? s.famille.enfants.get(p.enfant) : undefined;
-        if (p.enfant && !j) return erreur(rep, 404, "Joueur introuvable.");
+        if (p.enfant && !j) return erreur(rep, 404, "Ce héros n'existe pas.");
         return faire({ s, f: s.famille, j: j!, p, corps: (req.body ?? {}) as Record<string, unknown> }, rep);
       },
     });
   }
 
   route("POST", "/api/parent/unlock", false, ({ s, f, corps }, rep) => {
-    if (corps.pin !== f.pin) return erreur(rep, 403, "Code parent incorrect.");
+    if (corps.pin !== f.pin) return erreur(rep, 403, "Ce code parent n'est pas le bon.");
     s.parentJusqua = Date.now() + 10 * 60_000;
     return session(s);
   });
@@ -141,7 +134,8 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
     s.parentJusqua = 0;
     return session(s);
   });
-  route("POST", "/api/children", true, ({ s, f, corps }) => {
+  route("POST", "/api/children", true, ({ s, f, corps }, rep) => {
+    if (!TENUES_DE_DEPART.includes(String(corps.skin))) return erreur(rep, 400, "Cette tenue n'est pas encore à toi.");
     const j = nouveauJoueur(String(corps.pseudo), String(corps.skin));
     f.enfants.set(j.enfant.id, j);
     return session(s);
@@ -160,8 +154,8 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   route("POST", "/api/children/:enfant/challenges", false, ({ j, corps }, rep) => {
     const quete = QUETES.find((q) => q.id === corps.questId);
     const zone = quete?.zone ?? (corps.training as Zone);
-    if (!quete && !SUJETS_ZONE[zone]) return erreur(rep, 404, "Quête inconnue.");
-    if (quete && statut(j, quete.id) === "verrouillee") return erreur(rep, 409, "Cette quête est encore verrouillée.");
+    if (!quete && !SUJETS_ZONE[zone]) return erreur(rep, 404, "Cette quête n'existe pas.");
+    if (quete && statut(j, quete.id) === "verrouillee") return erreur(rep, 403, "Cette quête est encore fermée.");
     const difficulte = quete?.difficulte ?? 1;
     const questions = genererSerie(quete
       ? { sujets: QUETES_SOURCES[quete.id].sujets, formats: QUETES_SOURCES[quete.id].formats, difficulte, n: quete.nbQuestions }
@@ -174,8 +168,12 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
 
   route("POST", "/api/children/:enfant/challenges/:cid/answer", false, ({ f, j, p, corps }, rep) => {
     const e = epreuves.get(p.cid);
-    if (!e || e.joueur !== j.enfant.id) return erreur(rep, 404, "Cette épreuve est terminée.");
-    if (corps.index !== e.index) return erreur(rep, 409, "Cette réponse est déjà arrivée.");
+    if (!e || e.joueur !== j.enfant.id) return erreur(rep, 404, "Cette épreuve n'existe plus.");
+    if (corps.index !== e.index) return erreur(rep, 409, "Tu as déjà répondu à cette question.");
+    if (perimee) {
+      perimee = false;
+      return erreur(rep, 410, "Cette épreuve a duré trop longtemps. Recommence-la !");
+    }
     const { q, reprise } = e.file[e.index];
     const correct = q.corriger(corps.answer as string);
     const quete = QUETES.find((x) => x.id === e.questId);
@@ -207,34 +205,34 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
 
   const boutique = (f: Famille, j: Joueur): ShopItem[] => [
-    ...CATALOGUE.map((a) => ({ ...a, possede: (a.type === "skin" && j.skins.has(a.sprite!)) || (a.type === "compagnon" && j.compagnons.has(a.sprite!)) })),
+    ...ARTICLES.map((a) => ({ ...a, possede: (a.type === "skin" && j.skins.has(a.sprite!)) || (a.type === "compagnon" && j.compagnons.has(a.sprite!)) })),
     ...f.recompenses.map((r) => ({ ...r, type: "perso" as const, possede: false })),
   ];
   route("GET", "/api/children/:enfant/shop", false, ({ f, j }) => boutique(f, j));
   route("POST", "/api/children/:enfant/buy", false, ({ f, j, corps }, rep) => {
     const a = boutique(f, j).find((x) => x.id === corps.itemId);
-    if (!a) return erreur(rep, 404, "Cet article n'existe plus.");
-    if (a.possede) return erreur(rep, 409, "Tu l'as déjà.");
-    if (j.points < a.prix) return erreur(rep, 409, "Tu n'as pas assez de points.");
-    if (a.minutes && minutesCetteSemaine(f.bons.filter((b) => b.enfantId === j.enfant.id), Date.now()) + a.minutes > f.limite) return erreur(rep, 409, "Tu as atteint ta limite d'écran pour cette semaine.");
+    if (!a) return erreur(rep, 404, "Cet article n'existe pas.");
+    if (a.possede) return erreur(rep, 409, "Tu l'as déjà !");
+    if (a.minutes && minutesCetteSemaine(f.bons.filter((b) => b.enfantId === j.enfant.id), Date.now()) + a.minutes > f.limite) return erreur(rep, 409, "Tu as atteint ton temps d'écran pour cette semaine.");
+    if (j.points < a.prix) return erreur(rep, 409, "Il te manque des points.");
     j.points -= a.prix;
     if (a.type === "skin") j.skins.add(a.sprite!);
-    else if (a.type === "compagnon") j.compagnons.add((j.compagnon = a.sprite!));
+    else if (a.type === "compagnon") j.compagnons.add(a.sprite!);
     else f.bons.push({ id: randomUUID(), enfantId: j.enfant.id, pseudo: j.enfant.pseudo, nom: a.nom, minutes: a.minutes, prix: a.prix, statut: "en_attente", creeLe: Date.now() });
     return etat(f, j);
   });
   route("POST", "/api/children/:enfant/equip", false, ({ f, j, corps }, rep) => {
-    const { skin, compagnon } = corps as { skin?: string; compagnon?: string };
-    if ((skin && !j.skins.has(skin)) || (compagnon && !j.compagnons.has(compagnon))) return erreur(rep, 409, "Tu ne l'as pas encore.");
-    if (skin) j.enfant.skin = skin;
-    if (compagnon) j.compagnon = compagnon;
+    const { skin, compagnon } = corps as Equipement;
+    if ((skin !== undefined && !j.skins.has(skin)) || (compagnon && !j.compagnons.has(compagnon))) return erreur(rep, 403, "Tu ne l'as pas encore.");
+    if (skin !== undefined) j.enfant.skin = skin;
+    if (compagnon !== undefined) j.compagnon = compagnon || undefined;
     return etat(f, j);
   });
 
   route("GET", "/api/parent/overview", true, ({ f }) => vueParent(f));
   route("POST", "/api/parent/vouchers/:id", true, ({ f, p, corps }, rep) => {
     const b = f.bons.find((x) => x.id === p.id);
-    if (!b || b.statut !== "en_attente") return erreur(rep, 409, "Ce bon a déjà été traité.");
+    if (!b || b.statut !== "en_attente") return erreur(rep, b ? 409 : 404, b ? "Ce bon a déjà été traité." : "Ce bon n'existe pas.");
     b.statut = corps.decision === "valide" ? "valide" : "refuse";
     b.decideLe = Date.now();
     const j = f.enfants.get(b.enfantId);
@@ -261,6 +259,10 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   app.post("/__test/expirer", async () => {
     seances.clear();
+    return { ok: true };
+  });
+  app.post("/__test/perimer", async () => {
+    perimee = true;
     return { ok: true };
   });
   app.post("/__test/reussir", async (req) => {

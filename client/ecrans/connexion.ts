@@ -33,8 +33,8 @@ export function formulaire(libelle: string, champs: { el: HTMLElement }[], envoy
 export function ecranConnexion(racine: HTMLElement, session: Session | undefined, suite: (s: Session) => void, info?: string) {
   const zone = h("div", { class: "carton" });
   const afficher = (creation: boolean) => {
-    const login = champ("Identifiant de la famille", { name: "login", autocomplete: "username", autocapitalize: "off", maxlength: 40 });
-    const mdp = champ(creation ? "Mot de passe (8 caractères au moins)" : "Mot de passe", { name: "password", type: "password", autocomplete: creation ? "new-password" : "current-password", minlength: creation ? 8 : undefined });
+    const login = champ("Identifiant de la famille", { name: "login", autocomplete: "username", autocapitalize: "off", maxlength: 32, ...(creation && { minlength: 3, pattern: "[\\p{L}\\p{N}._\\-]+", title: "Lettres, chiffres, point, tiret ou tiret bas, sans espace" }) });
+    const mdp = champ(creation ? "Mot de passe (8 caractères au moins)" : "Mot de passe", { name: "password", type: "password", autocomplete: creation ? "new-password" : "current-password", minlength: creation ? 8 : undefined, maxlength: 200 });
     const code = champ("Code d'invitation", { name: "code", autocomplete: "off" });
     const pin = champ("Code parent (4 à 8 chiffres)", { name: "pin", type: "password", inputmode: "numeric", pattern: "[0-9]{4,8}", maxlength: 8, autocomplete: "off" });
     const form = formulaire(creation ? "Créer la famille" : "Entrer dans le jeu", creation ? [code, login, mdp, pin] : [login, mdp], async () => {

@@ -45,6 +45,8 @@ export type Quest = {
 export type Child = { id: string; pseudo: string; skin: string };
 export type Session = { connecte: boolean; login?: string; parentJusqua?: number; enfants: Child[]; creationOuverte: boolean };
 export type Position = { x: number; y: number };
+/** Corps de `equip`. `compagnon: null` : le héros laisse son compagnon au village. */
+export type Equipement = { skin?: string; compagnon?: string | null };
 export type QuestStatus = "verrouillee" | "disponible" | "reussie";
 export type Voucher = {
   id: string; enfantId: string; pseudo: string; nom: string; minutes?: number; prix: number;

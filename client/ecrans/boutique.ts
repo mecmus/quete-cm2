@@ -34,7 +34,9 @@ export function ouvrirBoutique(etatInitial: GameState, surEtat: (e: GameState) =
     const apercu = a.sprite && a.type === "skin" ? perso(a.sprite, 4) : a.sprite && a.type === "compagnon" ? animal(a.sprite, 4)
       : h("span", { class: `icone ${a.type}`, "aria-hidden": "true" }, a.type === "ecran" ? `${a.minutes} min` : "★");
     let action: HTMLElement;
-    if (a.possede && porte) action = h("p", { class: "porte" }, a.type === "skin" ? "✓ Tu la portes" : "✓ Il te suit");
+    if (a.possede && porte && a.type === "compagnon")
+      action = h("div", {}, h("p", { class: "porte" }, "✓ Il te suit"), bouton("Laisser au village", () => void agir(() => api.equiper(id, { compagnon: null }), "Accept"), { class: "laisser" }));
+    else if (a.possede && porte) action = h("p", { class: "porte" }, "✓ Tu la portes");
     else if (a.possede) action = bouton(a.type === "skin" ? "Porter" : "Emmener", () => void agir(() => api.equiper(id, a.type === "skin" ? { skin: a.sprite } : { compagnon: a.sprite }), "Accept"));
     else if (manque > 0) action = h("button", { type: "button", disabled: true }, `Il te manque ${manque} points`);
     else

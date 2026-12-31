@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { agir, bonneReponse, commencer, COMPTE, entrerDansLeJeu, maintenir, mauvaiseReponse, repondre, seConnecter, tactile } from "./outils";
 import type { Page } from "@playwright/test";
+import { TENUES_DE_DEPART } from "../shared/boutique";
 import type { AnswerResult, Challenge, PublicQuestion } from "../shared/contract";
 
 /** Aucune erreur dans la console, donc rien qui enfreigne la politique de sécurité. */
@@ -51,14 +52,14 @@ test("aller parler à un personnage avec le clavier ou les doigts", async ({ pag
   await page.evaluate(() => window.__quete.devant("OldMan", 2));
   await expect(page.locator(".invite")).toBeHidden();
   const avant = await page.evaluate(() => window.__quete.position().y);
-  if (await tactile(page)) await maintenir(page, "Monter", 700);
+  const arrive = () => expect(page.locator(".invite")).toContainText("Papi Léon");
+  if (await tactile(page)) await maintenir(page, "Monter", arrive);
   else {
     await page.keyboard.down("ArrowUp");
-    await page.waitForTimeout(700);
+    await arrive();
     await page.keyboard.up("ArrowUp");
   }
   expect(await page.evaluate(() => window.__quete.position().y)).toBeLessThan(avant - 16);
-  await expect(page.locator(".invite")).toContainText("Papi Léon");
   await agir(page);
   await expect(page.getByRole("dialog", { name: "Papi Léon" })).toContainText("Bienvenue au village");
   await page.keyboard.press("Escape");
@@ -169,15 +170,43 @@ test("session expirée : retour à la connexion", async ({ page }) => {
   await expect(page.locator("dialog, canvas")).toHaveCount(0);
 });
 
+for (const [cas, attendu] of [["périmée (410)", "duré trop longtemps"], ["remplacée ailleurs (404)", "remplacée"]] as const)
+  test(`épreuve ${cas} : message, retour au personnage`, async ({ page }) => {
+    await entrerDansLeJeu(page);
+    const c = await commencer(page, "Monk");
+    const juste = String(await bonneReponse(page, c.id));
+    if (cas.includes("410")) await page.request.post("/__test/perimer");
+    else {
+      const id = await page.evaluate(() => window.__quete.etat().enfant.id);
+      await page.request.post(`/api/children/${id}/challenges`, { headers: { "X-Requested-With": "quete" }, data: { training: "foret" } });
+    }
+    await page.getByLabel("Ta réponse").fill(juste);
+    await page.getByRole("button", { name: "Ouvrir le cadenas" }).click();
+    await expect(page.getByRole("dialog", { name: "Cette épreuve est à recommencer" })).toContainText(attendu);
+    await page.getByRole("button", { name: "D'accord" }).click();
+    await expect(page.locator("dialog")).toHaveCount(0);
+    await expect(page.locator(".invite")).toContainText("Frère Basile");
+    expect((await commencer(page, "Monk")).index).toBe(0);
+  });
+
+test("tenues de départ : celles du catalogue partagé", async ({ page }) => {
+  await seConnecter(page);
+  await page.getByRole("button", { name: "Espace parent" }).click();
+  await page.getByLabel("Code parent").fill(COMPTE.pin);
+  await page.getByRole("button", { name: "Ouvrir l'espace parent" }).click();
+  await expect(page.locator(".tenues input")).toHaveCount(TENUES_DE_DEPART.length);
+  expect(await page.locator(".tenues input").evaluateAll((l) => l.map((i) => (i as HTMLInputElement).value))).toEqual(TENUES_DE_DEPART);
+});
+
 test("acheter une tenue et la porter", async ({ page }) => {
   await entrerDansLeJeu(page);
   await page.locator(".ouvrir-boutique").click();
-  const article = page.locator('[data-id="skin-ninja"]');
+  const article = page.locator('[data-id="skin-NinjaRed"]');
   await article.getByRole("button", { name: "Acheter" }).click();
   await page.getByRole("button", { name: "Oui, j'achète" }).click();
   await article.getByRole("button", { name: "Porter" }).click();
   await expect(article).toContainText("Tu la portes");
-  await expect(page.locator(".solde")).toHaveText("700 points");
+  await expect(page.locator(".solde")).toHaveText("400 points");
   expect(await page.evaluate(() => window.__quete.etat().enfant.skin)).toBe("NinjaRed");
 });
 
@@ -194,7 +223,7 @@ test("demander un bon, puis le parent le valide", async ({ page }) => {
   await page.getByRole("button", { name: "Espace parent" }).click();
   await page.getByLabel("Code parent").fill("0000");
   await page.getByRole("button", { name: "Ouvrir l'espace parent" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Code parent incorrect.");
+  await expect(page.getByRole("alert")).toHaveText("Ce code parent n'est pas le bon.");
   await page.getByLabel("Code parent").fill(COMPTE.pin);
   await page.getByRole("button", { name: "Ouvrir l'espace parent" }).click();
   await page.getByRole("button", { name: "Valider" }).click();

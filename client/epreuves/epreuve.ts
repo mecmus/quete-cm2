@@ -118,6 +118,14 @@ export async function jouerEpreuve(d: Demande): Promise<void> {
       try {
         r = await persister(() => api.repondre(d.enfantId, cid, index, choisie), "Ta réponse est gardée : elle partira dès que la connexion revient.");
       } catch (e) {
+        // Épreuve périmée (410) ou remplacée depuis un autre appareil (404) : on retourne voir le personnage.
+        if (e instanceof ErreurApi && (e.statut === 410 || e.statut === 404)) {
+          await message("Cette épreuve est à recommencer", e.statut === 410 ? e.message : "Elle a été remplacée, peut-être depuis un autre appareil. Recommence-la !");
+          f.fermer();
+          const etat = await persister(() => api.etat(d.enfantId));
+          if (etat) d.surEtat(etat);
+          break;
+        }
         if (e instanceof ErreurApi && e.statut === 409) {
           const etat = await persister(() => api.etat(d.enfantId));
           if (etat) d.surEtat(etat);

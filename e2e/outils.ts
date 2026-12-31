@@ -4,7 +4,7 @@ import type { Answer, Challenge, PublicQuestion } from "../shared/contract";
 import { COMPTE } from "./compte";
 
 export { COMPTE };
-export type Acces = { pret: boolean; etat(): { points: number; enfant: { skin: string }; quetes: { id: string; statut: string }[] }; position(): { x: number; y: number }; buissons(): number; devant(pnj: string, ecart?: number): void; aller(x: number, y: number): void };
+export type Acces = { pret: boolean; etat(): { points: number; enfant: { id: string; skin: string }; quetes: { id: string; statut: string }[] }; position(): { x: number; y: number }; buissons(): number; devant(pnj: string, ecart?: number): void; aller(x: number, y: number): void };
 declare global {
   interface Window {
     __quete: Acces;
@@ -41,12 +41,12 @@ export async function entrerSansRemise(page: Page) {
 
 export const tactile = (page: Page) => page.evaluate(() => matchMedia("(pointer: coarse)").matches);
 
-/** Garde le doigt posé sur un élément. */
-export async function maintenir(page: Page, nom: string, ms: number) {
+/** Garde le doigt posé sur un élément jusqu'à ce que `jusqua` soit rempli : une durée fixe ne suffit pas sur une machine lente. */
+export async function maintenir(page: Page, nom: string, jusqua: () => Promise<unknown>) {
   const b = (await page.getByRole("button", { name: nom }).boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
-  await page.waitForTimeout(ms);
+  await jusqua();
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await cdp.detach();
 }

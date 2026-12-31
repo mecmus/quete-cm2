@@ -1,5 +1,5 @@
 /** Tous les appels au serveur. Types : shared/contract.ts. */
-import type { AnswerResult, Answer, Challenge, GameState, ParentOverview, Position, Session, ShopItem, Zone } from "../shared/contract";
+import type { AnswerResult, Answer, Challenge, Equipement, GameState, ParentOverview, Position, Session, ShopItem, Zone } from "../shared/contract";
 
 /** Le serveur a répondu « non » avec un message affichable. */
 export class ErreurApi extends Error {
@@ -23,12 +23,14 @@ export class SessionPerdue extends Error {
 let surSessionPerdue: () => void = () => {};
 export const quandSessionPerdue = (f: () => void) => (surSessionPerdue = f);
 
-async function requete(methode: string, chemin: string, corps?: unknown): Promise<Response> {
+/** `garder` : la requête part même si la page se ferme ou se recharge. */
+async function requete(methode: string, chemin: string, corps?: unknown, garder = false): Promise<Response> {
   try {
     return await fetch(`/api${chemin}`, {
       method: methode,
       credentials: "same-origin",
       cache: "no-store",
+      keepalive: garder,
       signal: AbortSignal.timeout(15000),
       headers: { ...(methode !== "GET" && { "X-Requested-With": "quete" }), ...(corps !== undefined && { "Content-Type": "application/json" }) },
       body: corps === undefined ? undefined : JSON.stringify(corps),
@@ -38,8 +40,8 @@ async function requete(methode: string, chemin: string, corps?: unknown): Promis
   }
 }
 
-async function appel<T>(methode: string, chemin: string, corps?: unknown): Promise<T> {
-  const rep = await requete(methode, chemin, corps);
+async function appel<T>(methode: string, chemin: string, corps?: unknown, garder?: boolean): Promise<T> {
+  const rep = await requete(methode, chemin, corps, garder);
   if (rep.status >= 500) throw new ErreurReseau();
   if (rep.status === 204) return undefined as T;
   let donnees: unknown;
@@ -72,12 +74,12 @@ export const api = {
   ajouterEnfant: (pseudo: string, skin: string) => appel<Session>("POST", "/children", { pseudo, skin }),
   supprimerEnfant: (id: string) => appel<Session>("DELETE", enfant(id)),
   etat: (id: string) => appel<GameState>("GET", `${enfant(id)}/state`),
-  position: (id: string, p: Position) => appel<void>("PUT", `${enfant(id)}/position`, p),
+  position: (id: string, p: Position) => appel<void>("PUT", `${enfant(id)}/position`, p, true),
   commencer: (id: string, quoi: { questId: string } | { training: Zone }) => appel<Challenge>("POST", `${enfant(id)}/challenges`, quoi),
   repondre: (id: string, cid: string, index: number, answer: Answer) => appel<AnswerResult>("POST", `${enfant(id)}/challenges/${encodeURIComponent(cid)}/answer`, { index, answer }),
   boutique: (id: string) => appel<ShopItem[]>("GET", `${enfant(id)}/shop`),
   acheter: (id: string, itemId: string) => appel<GameState>("POST", `${enfant(id)}/buy`, { itemId }),
-  equiper: (id: string, choix: { skin?: string; compagnon?: string }) => appel<GameState>("POST", `${enfant(id)}/equip`, choix),
+  equiper: (id: string, choix: Equipement) => appel<GameState>("POST", `${enfant(id)}/equip`, choix),
   parent: () => appel<ParentOverview>("GET", "/parent/overview"),
   decider: (id: string, decision: "valide" | "refuse") => appel<ParentOverview>("POST", `/parent/vouchers/${encodeURIComponent(id)}`, { decision }),
   reglerLimite: (limiteEcranMinutes: number) => appel<ParentOverview>("PUT", "/parent/settings", { limiteEcranMinutes }),
