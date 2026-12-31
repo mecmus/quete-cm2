@@ -1,4 +1,4 @@
-import data from "../content/conjugaison.json";
+import data from "../content/conjugaison.json" with { type: "json" };
 import type { Rng } from "./calcul";
 
 export type Tense = "Présent" | "Imparfait" | "Passé simple" | "Futur simple" | "Passé composé";

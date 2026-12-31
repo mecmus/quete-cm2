@@ -1,4 +1,4 @@
-import data from "../content/grammaire.json";
+import data from "../content/grammaire.json" with { type: "json" };
 import type { Rng } from "./calcul";
 
 export type Nature = "N" | "V" | "A" | "D" | "P" | "ADV" | "PREP" | "C";

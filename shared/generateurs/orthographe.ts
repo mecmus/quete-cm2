@@ -1,4 +1,4 @@
-import data from "../content/orthographe.json";
+import data from "../content/orthographe.json" with { type: "json" };
 import type { Rng } from "./calcul";
 
 export type Faute = { index: number; original: string; fautif: string; type: string; regle: string; cours: string };

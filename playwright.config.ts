@@ -4,6 +4,8 @@ const PORT = 3920;
 
 export default defineConfig({
   testDir: "e2e",
+  // Le vrai serveur a sa propre configuration : playwright.reel.config.ts.
+  testIgnore: "reel.spec.ts",
   // Un seul faux serveur en mémoire pour tous : les tests passent l'un après l'autre.
   workers: 1,
   timeout: 90_000,
