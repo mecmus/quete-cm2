@@ -1,4 +1,4 @@
-import data from "../content/cours.json";
+import data from "../content/cours.json" with { type: "json" };
 import type { Fiche } from "../contract";
 import type { Tense } from "./conjugaison";
 

@@ -38,6 +38,12 @@ Restaurer : arrêter le serveur, supprimer `quete.db-wal` et `quete.db-shm`, pui
     npm run lint
     npm run typecheck
     npm test
+    npm run e2e                      # Playwright : ordinateur et tablette, avec le faux serveur (port 3920)
+    npm run e2e:reel                 # Playwright : parcours complet avec le vrai serveur compilé (port 3930, base temporaire)
+
+La première fois : `npx playwright install chromium`.
+
+Jouer sans le vrai serveur : `npm run factice`, puis http://localhost:3920 (compte dupont / motdepasse, code parent 1234 ; données en mémoire). Captures d'écran : `CAPTURES=dossier npm run e2e`.
 
 ## Structure
 
@@ -49,7 +55,11 @@ Restaurer : arrêter le serveur, supprimer `quete.db-wal` et `quete.db-shm`, pui
     shared/points.ts       barème, bonus, plafond, semaine (Europe/Paris)
     shared/boutique.ts     tenues, compagnons, bons d'écran et leurs prix
     server/                Fastify et SQLite : API, comptes, épreuves, boutique, espace parent
-    client/                Vite (le jeu Phaser viendra ici)
+    client/monde/          carte, scène Phaser, commandes, repères
+    client/epreuves/       les six mises en scène et la correction
+    client/ecrans/         connexion, jeu, boutique, journal, espace parent
+    client/api.ts          appels au serveur
+    e2e/                   faux serveur, tests Playwright, captures
     public/assets/         graphismes et sons
     docs/ARCHITECTURE.md   conception
 

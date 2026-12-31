@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { ARTICLES, TENUES_DE_DEPART, type Article } from "../shared/boutique";
-import type { Answer, Position, ShopItem, Zone } from "../shared/contract";
+import type { Answer, Equipement, Position, ShopItem, Zone } from "../shared/contract";
 import { gardes } from "./comptes";
 import { transaction } from "./db";
 import { commencer, repondre } from "./epreuves";
@@ -80,7 +80,7 @@ export function routesJeu(app: FastifyInstance, ctx: Contexte) {
 
   // `compagnon` vide ou null : le héros repart seul.
   const tenue = { ...objet({ skin: chaine(32), compagnon: { type: ["string", "null"], maxLength: 32 } }, []), minProperties: 1 };
-  app.post<{ Body: { skin?: string; compagnon?: string | null }; Params: { id: string } }>("/api/children/:id/equip", { preHandler, schema: { params, body: tenue } },
+  app.post<{ Body: Equipement; Params: { id: string } }>("/api/children/:id/equip", { preHandler, schema: { params, body: tenue } },
     async (req) => {
       const { skin, compagnon } = req.body, miens = possessions(db, req.enfant.id);
       const aMoi = (type: string, sprite: string) => ARTICLES.some((a) => a.id === `${type}-${sprite}` && possede(a, miens));

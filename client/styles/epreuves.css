@@ -1,0 +1,211 @@
+/* Les six épreuves, la correction et le bilan. */
+.epreuve { width: min(100vw - 12px, 860px); max-width: none; min-height: min(640px, calc(100dvh - 16px)); }
+.epreuve .corps { padding-top: 0; }
+.epreuve .tete h2 { font-size: 1.15rem; min-width: 150px; }
+.avance { font-weight: 700; }
+.coeurs { display: inline-flex; gap: 2px; }
+.coeur { width: 32px; height: 32px; image-rendering: pixelated; background: url("/assets/ui/heart.png") -128px 0 / 160px 32px; }
+.coeur.vide { background-position: 0 0; }
+.tete .quitter { font-size: 1rem; }
+
+.enonce { text-align: center; }
+.consigne { font-size: 1.25rem; font-weight: 800; }
+.texte-enonce { font-size: 1.3rem; padding: 8px 12px; background: #fff; border: 2px solid var(--papier-2); border-radius: 10px; }
+.indices { display: inline-block; margin: 0 0 10px; padding: 4px 14px 4px 30px; text-align: left; background: #dbe8ff; border-radius: 8px; }
+.visuel { display: block; margin: 0 auto 10px; width: 100%; height: auto; }
+.visuel.pizza { height: 150px; }
+.visuel.droite text { font-size: 22px; }
+/* le dessin rétrécit avec l'écran : les nombres grossissent pour rester lisibles */
+@media (max-width: 560px) { .visuel.droite text { font-size: 34px; } }
+.annonce { text-align: center; font-weight: 700; min-height: 1.45em; }
+.mise { display: flex; flex-direction: column; gap: 10px; }
+.saisie { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.valider { min-width: 220px; font-size: 1.2rem; }
+.corrigee .valider, .corrigee .pave, .corrigee .saisie .rangee { display: none; }
+.corrigee .aide { display: none; }
+
+/* choix */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; width: 100%; }
+.option { font-size: 1.15rem; overflow-wrap: anywhere; }
+/* Quatre choix : deux rangées de deux, jamais un choix seul sur sa ligne. */
+@media (min-height: 561px) {
+  .options:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+}
+
+/* saisie et pavé */
+.ligne { display: flex; align-items: center; gap: 8px; width: min(100%, 360px); }
+.saisie .champ { font-size: 1.6rem; text-align: center; font-weight: 700; }
+.unite { font-size: 1.3rem; font-weight: 700; }
+.pave { display: grid; grid-template-columns: repeat(3, 72px); gap: 8px; }
+.pave button { font-size: 1.4rem; }
+
+/* dalles */
+.arene { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 64px 40px; padding: 14px; background: #7d8a5a; border: 4px solid var(--bois); border-radius: 12px; touch-action: none; user-select: none; }
+.arene.n3 .dalle:last-of-type { grid-column: 1 / -1; width: calc(50% - 20px); justify-self: center; }
+.dalle { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 150px; padding: 10px 10px 58px; position: relative; background: #e8e1cf; border-color: #4c4636; box-shadow: 0 6px 0 #4c4636; font-size: 1.15rem; overflow-wrap: anywhere; }
+.dalle:active { translate: none; box-shadow: 0 6px 0 #4c4636; }
+.dalle .lettre { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #4c4636; color: #fff; }
+.dalle .jauge { position: absolute; left: 10px; right: 10px; bottom: 6px; height: 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; }
+.dalle .jauge span { display: block; height: 100%; width: 0; background: var(--accent); }
+.dalle.dessus { background: #ffe08a; border-style: double; border-width: 6px; }
+.dalle.juste { background: #c9efc9; border-color: var(--juste); }
+.dalle.juste::after, .dalle.faux::after { position: absolute; top: 4px; right: 10px; font-size: 2rem; font-weight: 900; }
+.dalle.juste::after { content: "✓"; color: var(--juste); }
+.dalle.faux { background: #f6d0c9; border-color: var(--faux); }
+.dalle.faux::after { content: "✗"; color: var(--faux); }
+.marcheur { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.35)); }
+.aide { text-align: center; }
+@media (max-width: 480px) {
+  .arene { gap: 56px 14px; padding: 8px; }
+  .dalle { font-size: 1rem; padding-inline: 4px; }
+  .arene.n3 .dalle:last-of-type { width: calc(50% - 7px); }
+}
+
+/* duel */
+.ring { display: flex; justify-content: space-between; align-items: flex-end; min-height: 160px; padding: 14px 8%; border: 4px solid var(--bois); border-radius: 12px; background: linear-gradient(#bfe3f5 0 55%, #aebb3c 55%); }
+.ring.foret { background: linear-gradient(#a9cfb4 0 55%, #5f8f34 55%); }
+.ring.montagne { background: linear-gradient(#b9cdea 0 55%, #f6f4fa 55%); }
+.ring.ruines { background: linear-gradient(#f7ddb0 0 55%, #e8a25a 55%); }
+.ring.port { background: linear-gradient(#bfe3f5 0 55%, #f3c9a4 55%); }
+.combattant { filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.3)); }
+.ring .boss { animation: repos 0.9s steps(var(--images)) infinite; }
+@keyframes repos { to { background-position-x: var(--bande); } }
+.ring.frappe .allie { animation: assaut 0.6s; }
+.ring.frappe .ennemi { animation: secousse 0.5s 0.25s; }
+.ring.riposte .ennemi { animation: riposte 0.6s; }
+.ring.riposte .allie { animation: secousse 0.5s 0.25s; }
+@keyframes assaut { 45% { translate: min(48vw, 420px) -10px; } }
+@keyframes riposte { 45% { translate: calc(-1 * min(44vw, 380px)) -10px; } }
+@keyframes secousse { 20%, 60% { translate: -9px 0; opacity: 0.4; } 40%, 80% { translate: 9px 0; } }
+
+/* coffre */
+.coffre-dessin { display: flex; justify-content: center; }
+.cadenas { position: relative; width: 90px; height: 100px; }
+.anse { position: absolute; left: 17px; top: 4px; width: 56px; height: 56px; border: 11px solid #7a7f8a; border-bottom: 0; border-radius: 30px 30px 0 0; transition: translate 0.4s, rotate 0.4s; transform-origin: bottom right; }
+.serrure { position: absolute; bottom: 0; left: 5px; width: 80px; height: 58px; background: #e0a526; border: 4px solid var(--encre); border-radius: 10px; }
+.serrure::after { content: ""; position: absolute; left: 31px; top: 14px; width: 10px; height: 24px; background: var(--encre); border-radius: 5px; }
+.cadenas.ouvert .anse { translate: 0 -12px; rotate: 28deg; }
+.cadenas.bloque { animation: secousse 0.5s; }
+
+/* grenouille */
+.etang { padding: 12px; background: #bfe3f5; border: 4px solid var(--bois); border-radius: 12px; }
+.piste { position: relative; width: 100%; padding-top: 40px; background: var(--papier); border-radius: 10px; cursor: pointer; touch-action: none; }
+.piste .visuel { margin: 0; }
+/* la ligne est à 52/100 de la hauteur du dessin */
+.piste .sprite { position: absolute; top: calc((100% - 40px) * 0.52 - 8px); margin-left: -24px; transition: left 0.18s; pointer-events: none; }
+.piste .joie { animation: joie 0.5s 2; }
+.piste .plouf { animation: secousse 0.6s; }
+.ou { margin: 0; font-weight: 700; }
+@keyframes joie { 50% { translate: 0 -16px; } }
+.marcheur.joie { animation: rebond 0.4s 2; }
+.marcheur.secoue { animation: tremble 0.5s; }
+@keyframes rebond { 50% { margin-top: -14px; } }
+@keyframes tremble { 25% { margin-left: -8px; } 75% { margin-left: 8px; } }
+
+/* mots gravés */
+.ecorce { padding: 14px; background: #8a5a34; border: 4px solid #4d2f18; border-radius: 12px; }
+.ecorce .gravure { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; padding: 14px; background: #f1dcae; border-radius: 10px; }
+.gravure { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mot { font-size: 1.25rem; padding-inline: 12px; }
+.mot[aria-pressed="true"] { text-decoration: underline 3px; padding-inline: 9px; }
+
+/* gué */
+.riviere { display: flex; align-items: stretch; width: 100%; min-height: 190px; border: 4px solid var(--bois); border-radius: 12px; overflow: hidden; background: #6fc3e0; }
+.rive { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 78px; flex: none; background: #aebb3c; font-weight: 700; font-size: 1rem; }
+.pierres { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: space-evenly; gap: 16px 10px; padding: 14px 8px; }
+.pierre { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 0 1 180px; min-height: 80px; padding: 10px; border-radius: 40% / 45%; background: #d8d4cc; border-color: #55524b; box-shadow: 0 5px 0 #55524b; font-size: 1.1rem; overflow-wrap: anywhere; }
+.pierre .rang { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--encre); color: #fff; }
+.pierre .rang:empty { display: none; }
+.pierre[aria-pressed="true"] { padding: 7px; }
+.pierre .sprite { position: absolute; top: -34px; pointer-events: none; }
+.chemin { margin: 0; text-align: center; }
+.riviere .sprite.joie { animation: joie 0.5s 2; }
+.riviere .sprite.plouf { animation: secousse 0.6s; }
+@media (max-width: 480px) {
+  .riviere { flex-direction: column; }
+  .rive { width: 100%; min-height: 56px; flex-direction: row; }
+  .pierres { flex-direction: column; align-items: center; }
+  .pierre { flex: none; width: min(100%, 250px); border-radius: 24px; }
+  .pierre .sprite { left: 4px; top: 12px; }
+}
+
+/* correction et bilan */
+.correction { margin-top: 14px; padding: 14px; border: 4px solid; border-radius: 12px; }
+.correction.juste { border-color: var(--juste); background: #e5f6e3; }
+.correction.faux { border-color: var(--faux); background: #fdeae6; }
+.correction h3 { font-size: 1.3rem; }
+.solution { font-size: 1.25rem; }
+.fiche { padding: 10px 14px; margin-bottom: 10px; background: #fff; border-left: 8px solid var(--focus); border-radius: 8px; }
+.continuer { display: block; margin: 0 auto; }
+.bilan { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 24px; text-align: center; }
+.gains { display: flex; gap: 16px; margin: 0; }
+.gains div { padding: 8px 20px; background: #ffe08a; border: 3px solid var(--bois); border-radius: 10px; }
+.gains dd { margin: 0; font-size: 2rem; font-weight: 900; }
+.medaille, .cristal-gagne { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; }
+
+/* Téléphone debout : l'en-tête tient sur deux lignes. */
+@media (max-width: 560px) {
+  .epreuve .corps { padding-inline: 10px; }
+  .epreuve .tete { margin-inline: -10px; padding: 6px 10px; gap: 4px 8px; }
+  .epreuve .tete h2 { flex: 1 1 calc(100% - 120px); min-width: 0; font-size: 1rem; }
+  .epreuve .quitter { order: 1; padding-inline: 10px; }
+  .epreuve .avance { order: 2; flex: 1; font-size: 1rem; }
+  .epreuve .coeurs { order: 3; }
+  .epreuve:has(.bilan) .tete { display: none; }
+  .consigne { font-size: 1.15rem; }
+  .ring { min-height: 110px; }
+  .options { gap: 8px; }
+}
+
+/* Écran peu haut (téléphone couché) : la question à gauche, le jeu à droite. */
+@media (max-height: 560px) {
+  .epreuve .corps { padding: 0 10px 10px; }
+  .epreuve .tete { margin: 0 -10px 6px; padding: 4px 10px; }
+  .consigne { font-size: 1.05rem; margin-bottom: 6px; }
+  .texte-enonce { font-size: 1.1rem; }
+  .visuel.pizza { height: 90px; }
+  .ring { min-height: 84px; padding-block: 6px; }
+  .ring .sprite { zoom: 0.6; }
+  .annonce { margin: 0; }
+  .mise, .saisie { gap: 6px; }
+  .cadenas { zoom: 0.5; }
+  .arene { gap: 40px 24px; padding: 8px; }
+  .dalle { min-height: 84px; padding: 4px 6px 38px; font-size: 1rem; }
+  .dalle .lettre { position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; font-size: 1rem; }
+  .riviere { min-height: 130px; }
+  .pierre { min-height: 56px; }
+  .pave { grid-template-columns: repeat(6, 48px); }
+  .aide { display: none; }
+}
+@media (max-height: 560px) and (min-width: 640px) {
+  .epreuve .corps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 12px; align-content: start; }
+  .epreuve .tete, .epreuve .correction, .epreuve .bilan { grid-column: 1 / -1; }
+  /* une seule colonne pour les réponses trop larges pour la moitié de l'écran */
+  .epreuve[data-format="droite"] .corps, .epreuve[data-format="ordre"] .corps { display: block; }
+}
+
+@media (max-width: 480px) {
+  .pierres { gap: 10px; padding-block: 10px; }
+  .pierre { min-height: 56px; }
+  .rive { min-height: 48px; }
+  .riviere { min-height: 0; }
+}
+@media (max-height: 560px) {
+  .options { grid-template-columns: 1fr 1fr; }
+  .etang { padding: 4px; }
+  .saisie.grenouille { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .grenouille .piste, .grenouille .ou { flex-basis: 100%; text-align: center; }
+}
+
+/* La validation reste sous le doigt quand il faut faire défiler. */
+@media (max-height: 560px) {
+  .saisie .valider, .saisie.ordre .rangee { position: sticky; bottom: 0; z-index: 4; }
+}
+
+/* Duel sur écran couché : le combat sous la question, les réponses à droite. */
+@media (max-height: 560px) and (min-width: 640px) {
+  .mise.duel { display: contents; }
+  .mise.duel > .ring, .mise.duel > .annonce { grid-column: 1; }
+  .mise.duel > .saisie { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
+  .epreuve[data-format="droite"] .mise.duel, .epreuve[data-format="ordre"] .mise.duel { display: flex; }
+}

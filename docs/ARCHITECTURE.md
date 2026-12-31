@@ -82,7 +82,7 @@ Types dans `shared/contract.ts`, qui fait foi. Erreurs : `{ error: string }` en 
 | POST `/api/children/:id/challenges/:cid/answer` | `{index, answer}` -> `AnswerResult` |
 | GET `/api/children/:id/shop` | -> `ShopItem[]` |
 | POST `/api/children/:id/buy` | `{itemId}` -> `GameState` |
-| POST `/api/children/:id/equip` | `{skin?, compagnon?}` -> `GameState` |
+| POST `/api/children/:id/equip` | `{skin?, compagnon?}` -> `GameState` ; `compagnon: null` : le héros repart seul |
 | GET `/api/parent/overview` (parent) | -> `ParentOverview` |
 | POST `/api/parent/vouchers/:id` (parent) | `{decision:"valide"|"refuse"}` -> `ParentOverview` |
 | PUT `/api/parent/settings` (parent) | `{limiteEcranMinutes}` -> `ParentOverview` |

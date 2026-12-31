@@ -3,7 +3,7 @@
  * Programme : histoire-géographie du cycle 3, CM2, thèmes 1 à 6 (education.gouv.fr, annexe 4).
  * Contenu dans src/content/histoire.json ; les exercices sont tirés de ces données (aucune date inventée).
  */
-import data from "../content/histoire.json";
+import data from "../content/histoire.json" with { type: "json" };
 import type { Rng } from "./calcul";
 
 export type ThemeId = "t1" | "t2" | "t3" | "t4" | "t5" | "t6";

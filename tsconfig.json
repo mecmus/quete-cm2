@@ -12,5 +12,5 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["client", "server", "shared", "scripts", "*.ts"]
+  "include": ["client", "server", "shared", "scripts", "e2e", "*.ts"]
 }
