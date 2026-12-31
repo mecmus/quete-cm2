@@ -20,6 +20,9 @@ Il faut Node 22.13 ou plus récent.
     npm run lint
     npm run typecheck
     npm test
+    npm run e2e                      # Playwright : ordinateur et tablette, avec le faux serveur (port 3920)
+
+Jouer sans le vrai serveur : `npm run factice`, puis http://localhost:3920 (compte dupont / motdepasse, code parent 1234 ; données en mémoire). Captures d'écran : `CAPTURES=dossier npm run e2e`.
 
 ## Structure
 
@@ -30,7 +33,11 @@ Il faut Node 22.13 ou plus récent.
     shared/quetes.ts       catalogue des quêtes et table quête -> sujets/formats
     shared/points.ts       barème, bonus, plafond, semaine (Europe/Paris)
     server/                Fastify (pour l'instant : /healthz et fichiers statiques)
-    client/                Vite (le jeu Phaser viendra ici)
+    client/monde/          carte, scène Phaser, commandes, repères
+    client/epreuves/       les six mises en scène et la correction
+    client/ecrans/         connexion, jeu, boutique, journal, espace parent
+    client/api.ts          appels au serveur
+    e2e/                   faux serveur, tests Playwright, captures
     public/assets/         graphismes et sons
     docs/ARCHITECTURE.md   conception
 
