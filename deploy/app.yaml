@@ -1,0 +1,173 @@
+# https://quete.mous.ovh : image :main. Le Secret `quete-cm2` (clé SIGNUP_CODE) se crée à la main, voir deploy/README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: quete-cm2
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: quete-data
+  namespace: quete-cm2
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: linstor-rwo-r2-poolsnap
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quete-cm2
+  namespace: quete-cm2
+  labels: { app: quete-cm2 }
+spec:
+  replicas: 1 # SQLite : jamais plus d'un réplica
+  strategy: { type: Recreate }
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: { app: quete-cm2 }
+  template:
+    metadata:
+      labels: { app: quete-cm2 }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+      affinity:
+        nodeAffinity: # les noeuds qui portent une copie du volume, sans épinglage
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - { key: kubernetes.io/hostname, operator: In, values: [bmax, dho1] }
+      containers:
+        - name: web
+          image: ghcr.io/mecmus/quete-cm2:main
+          imagePullPolicy: Always
+          env:
+            - name: SIGNUP_CODE
+              valueFrom: { secretKeyRef: { name: quete-cm2, key: SIGNUP_CODE } }
+          ports:
+            - { name: http, containerPort: 3000 }
+          resources:
+            requests: { cpu: 25m, memory: 128Mi }
+            limits: { memory: 384Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: quete-data }
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quete-cm2
+  namespace: quete-cm2
+spec:
+  selector: { app: quete-cm2 }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: quete-tls
+  namespace: quete-cm2
+spec:
+  dnsNames: [quete.mous.ovh]
+  issuerRef: { kind: ClusterIssuer, name: letsencrypt-prod }
+  secretName: quete-tls
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-gateway-tls
+  namespace: quete-cm2
+spec:
+  from:
+    - { group: gateway.networking.k8s.io, kind: Gateway, namespace: ingress }
+  to:
+    - { group: "", kind: Secret, name: quete-tls }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: quete-cm2
+  namespace: quete-cm2
+spec:
+  hostnames: [quete.mous.ovh]
+  parentRefs:
+    - { name: traefik-gateway, namespace: ingress, sectionName: websecure-quete }
+  rules:
+    - backendRefs:
+        - { name: quete-cm2, port: 80 }
+---
+# Copie quotidienne de la base dans le même volume (14 gardées). Tourne sur le noeud du serveur, car le volume est RWO.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sauvegarde
+  namespace: quete-cm2
+spec:
+  schedule: "20 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels: { app: quete-sauvegarde }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector: { matchLabels: { app: quete-cm2 } }
+                  topologyKey: kubernetes.io/hostname
+          containers:
+            - name: sauvegarde
+              image: ghcr.io/mecmus/quete-cm2:main
+              command: [node, scripts/sauvegarde.mjs]
+              resources:
+                requests: { cpu: 10m, memory: 64Mi }
+                limits: { memory: 192Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: [ALL] }
+              volumeMounts:
+                - { name: data, mountPath: /data }
+          volumes:
+            - name: data
+              persistentVolumeClaim: { claimName: quete-data }

@@ -1,0 +1,249 @@
+# https://quete-rec.mous.ovh : image :develop. Le Secret `quete-cm2` (clé SIGNUP_CODE) se crée à la main, voir deploy/README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: quete-cm2-rec
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: quete-data
+  namespace: quete-cm2-rec
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: linstor-rwo-r2-poolsnap
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quete-cm2
+  namespace: quete-cm2-rec
+  labels: { app: quete-cm2 }
+spec:
+  replicas: 1 # SQLite : jamais plus d'un réplica
+  strategy: { type: Recreate }
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: { app: quete-cm2 }
+  template:
+    metadata:
+      labels: { app: quete-cm2 }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+      affinity:
+        nodeAffinity: # les noeuds qui portent une copie du volume, sans épinglage
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - { key: kubernetes.io/hostname, operator: In, values: [bmax, dho1] }
+      containers:
+        - name: web
+          image: ghcr.io/mecmus/quete-cm2:develop
+          imagePullPolicy: Always
+          env:
+            - name: SIGNUP_CODE
+              valueFrom: { secretKeyRef: { name: quete-cm2, key: SIGNUP_CODE } }
+          ports:
+            - { name: http, containerPort: 3000 }
+          resources:
+            requests: { cpu: 25m, memory: 128Mi }
+            limits: { memory: 384Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: quete-data }
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quete-cm2
+  namespace: quete-cm2-rec
+spec:
+  selector: { app: quete-cm2 }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: quete-rec-tls
+  namespace: quete-cm2-rec
+spec:
+  dnsNames: [quete-rec.mous.ovh]
+  issuerRef: { kind: ClusterIssuer, name: letsencrypt-prod }
+  secretName: quete-rec-tls
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-gateway-tls
+  namespace: quete-cm2-rec
+spec:
+  from:
+    - { group: gateway.networking.k8s.io, kind: Gateway, namespace: ingress }
+  to:
+    - { group: "", kind: Secret, name: quete-rec-tls }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: quete-cm2
+  namespace: quete-cm2-rec
+spec:
+  hostnames: [quete-rec.mous.ovh]
+  parentRefs:
+    - { name: traefik-gateway, namespace: ingress, sectionName: websecure-quete-rec }
+  rules:
+    - backendRefs:
+        - { name: quete-cm2, port: 80 }
+---
+# Copie quotidienne de la base dans le même volume (14 gardées). Tourne sur le noeud du serveur, car le volume est RWO.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sauvegarde
+  namespace: quete-cm2-rec
+spec:
+  schedule: "20 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels: { app: quete-sauvegarde }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector: { matchLabels: { app: quete-cm2 } }
+                  topologyKey: kubernetes.io/hostname
+          containers:
+            - name: sauvegarde
+              image: ghcr.io/mecmus/quete-cm2:develop
+              command: [node, scripts/sauvegarde.mjs]
+              resources:
+                requests: { cpu: 10m, memory: 64Mi }
+                limits: { memory: 192Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: [ALL] }
+              volumeMounts:
+                - { name: data, mountPath: /data }
+          volumes:
+            - name: data
+              persistentVolumeClaim: { claimName: quete-data }
+---
+# --- Mise à jour automatique (pull) ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: image-updater
+  namespace: quete-cm2-rec
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: image-updater
+  namespace: quete-cm2-rec
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [quete-cm2]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: image-updater
+  namespace: quete-cm2-rec
+subjects:
+  - { kind: ServiceAccount, name: image-updater, namespace: quete-cm2-rec }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: image-updater }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: image-updater
+  namespace: quete-cm2-rec
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 90
+      ttlSecondsAfterFinished: 600
+      template:
+        spec:
+          serviceAccountName: image-updater
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: updater
+              image: alpine/k8s:1.33.4
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { memory: 128Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: [ALL] }
+              env:
+                - { name: REPO, value: mecmus/quete-cm2 }
+                - { name: TAG, value: develop }
+              command: [/bin/sh, -ec]
+              args:
+                - |
+                  TOKEN=$(curl -fsS "https://ghcr.io/token?scope=repository:$REPO:pull" | jq -r .token)
+                  DIGEST=$(curl -fsSI -H "Authorization: Bearer $TOKEN" \
+                    -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+                    "https://ghcr.io/v2/$REPO/manifests/$TAG" | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest"{print $2}')
+                  [ -n "$DIGEST" ] || { echo "digest introuvable"; exit 1; }
+                  CURRENT=$(kubectl -n quete-cm2-rec get deploy quete-cm2 -o jsonpath='{.spec.template.metadata.annotations.quete/digest}')
+                  if [ "$DIGEST" = "$CURRENT" ]; then echo "à jour ($DIGEST)"; exit 0; fi
+                  echo "nouvelle image $DIGEST (avant: ${CURRENT:-aucune}) -> redéploiement"
+                  kubectl -n quete-cm2-rec patch deploy quete-cm2 --type=merge \
+                    -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"quete/digest\":\"$DIGEST\"}}}}}"
