@@ -1,0 +1,1344 @@
+[
+  {
+    "id": "conjugaison/present",
+    "matiere": "Conjugaison",
+    "titre": "Le présent de l'indicatif",
+    "regle": "Le présent exprime ce qui se passe au moment où l'on parle, une habitude ou une vérité générale.",
+    "points": [
+      "1er groupe (verbes en -er) : -e, -es, -e, -ons, -ez, -ent → je chante, nous chantons.",
+      "2e groupe (verbes en -ir, nous -issons) : -is, -is, -it, -issons, -issez, -issent → je finis, nous finissons.",
+      "3e groupe : souvent -s, -s, -t (ou -d), -ons, -ez, -ent → je prends, il prend.",
+      "À connaître par cœur : être (suis, es, est, sommes, êtes, sont), avoir (ai, as, a, avons, avez, ont), aller (vais, vas, va, allons, allez, vont), faire (vous faites, ils font), dire (vous dites)."
+    ],
+    "exemples": [
+      "Tous les matins, je prends le bus.",
+      "La Terre tourne autour du Soleil.",
+      "Nous mangeons à la cantine."
+    ],
+    "pieges": [
+      "-cer et -ger : on garde le son devant -ons : nous commençons, nous mangeons.",
+      "appeler, jeter doublent la consonne : j'appelle, il jette ; acheter prend un accent : j'achète.",
+      "Pas de -s à « il » : il chante, il finit."
+    ],
+    "astuce": "Pour trouver la terminaison, cherche d'abord le sujet, puis remplace-le par un pronom (je, tu, il…).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "conjugaison/imparfait",
+    "matiere": "Conjugaison",
+    "titre": "L'imparfait de l'indicatif",
+    "regle": "L'imparfait sert à décrire dans le passé (le décor, les personnages) ou à parler d'une action qui dure ou se répète.",
+    "points": [
+      "Les terminaisons sont les mêmes pour TOUS les verbes : -ais, -ais, -ait, -ions, -iez, -aient.",
+      "On prend le radical du verbe à « nous » au présent : nous finiss-ons → je finissais ; nous pren-ons → je prenais.",
+      "Seule exception : être → j'étais, nous étions."
+    ],
+    "exemples": [
+      "Quand j'étais petit, je jouais dans le jardin.",
+      "Le vent soufflait très fort."
+    ],
+    "pieges": [
+      "manger, commencer : je mangeais, il commençait, mais nous mangions, nous commencions.",
+      "Ne pas oublier le i à « nous » et « vous » : nous étudiions, vous criiez."
+    ],
+    "astuce": "Dis la phrase avec « autrefois… » : si ça sonne juste, c'est souvent l'imparfait.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "conjugaison/passe-simple",
+    "matiere": "Conjugaison",
+    "titre": "Le passé simple",
+    "regle": "Le passé simple est le temps du récit écrit : il raconte des actions courtes et terminées dans le passé, souvent l'une après l'autre.",
+    "points": [
+      "1er groupe : -ai, -as, -a, -âmes, -âtes, -èrent → il chanta, ils chantèrent.",
+      "2e groupe et beaucoup de verbes du 3e : -is, -is, -it, -îmes, -îtes, -irent → il finit, ils prirent, il fit, il dit.",
+      "Autres verbes : -us, -us, -ut, -ûmes, -ûtes, -urent → il fut, il eut, il put, il voulut.",
+      "venir : il vint, ils vinrent.",
+      "Au CM2, on l'emploie surtout à la 3e personne (il, elle, ils, elles)."
+    ],
+    "exemples": [
+      "Le loup sortit du bois et courut vers la chèvre.",
+      "Elle ne regarda plus un seul étalage de marchand. (Hugo)"
+    ],
+    "pieges": [
+      "Ne pas confondre il chanta (passé simple) et il chantait (imparfait).",
+      "Accent circonflexe à nous et vous : nous chantâmes, vous finîtes."
+    ],
+    "astuce": "Imparfait = le décor (ce qui dure) ; passé simple = les actions de l'histoire (ce qui arrive d'un coup).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "conjugaison/futur",
+    "matiere": "Conjugaison",
+    "titre": "Le futur simple",
+    "regle": "Le futur simple exprime une action qui se passera plus tard.",
+    "points": [
+      "Terminaisons pour tous les verbes : -ai, -as, -a, -ons, -ez, -ont.",
+      "1er et 2e groupes : infinitif + terminaison → je chanterai, je finirai.",
+      "Verbes en -re : on enlève le e → je prendrai, je dirai, je mettrai.",
+      "Radicaux irréguliers : être → je serai, avoir → j'aurai, aller → j'irai, faire → je ferai, venir → je viendrai, pouvoir → je pourrai, voir → je verrai, vouloir → je voudrai."
+    ],
+    "exemples": [
+      "Demain, nous irons à la piscine.",
+      "Plus tard, Sarah sera astronaute."
+    ],
+    "pieges": [
+      "On entend toujours un r avant la terminaison : je chanterai (pas « je chantrai »).",
+      "appeler, jeter : j'appellerai, je jetterai ; acheter : j'achèterai."
+    ],
+    "astuce": "Ajoute « demain » au début de la phrase pour vérifier.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "conjugaison/passe-compose",
+    "matiere": "Conjugaison",
+    "titre": "Le passé composé",
+    "regle": "Le passé composé exprime une action terminée dans le passé. C'est un temps composé de deux mots : l'auxiliaire (être ou avoir) au présent + le participe passé du verbe.",
+    "points": [
+      "Avec avoir (la plupart des verbes) : j'ai chanté, nous avons fini, ils ont pris.",
+      "Avec être (aller, venir, partir, arriver, entrer, sortir, naître, mourir, rester, tomber, monter, descendre…) : je suis allé, elle est partie.",
+      "Participes passés : 1er groupe → -é (chanté) ; 2e groupe → -i (fini) ; 3e groupe : à apprendre (pris, fait, dit, mis, vu, pu, voulu, venu, eu, été)."
+    ],
+    "exemples": [
+      "Hier, nous avons visité un château.",
+      "Ma sœur est montée tout en haut de la tour."
+    ],
+    "pieges": [
+      "Avec être, le participe s'accorde avec le sujet : elle est partie, ils sont venus, elles sont allées.",
+      "Avec avoir, pas d'accord avec le sujet : elles ont chanté."
+    ],
+    "astuce": "Pour savoir si c'est -é ou -er, remplace par « vendu » : j'ai vendu → j'ai chanté (é).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/accord",
+    "matiere": "Orthographe",
+    "titre": "Les accords",
+    "regle": "Certains mots changent de forme selon le mot qui les commande : on dit qu'ils s'accordent.",
+    "points": [
+      "Dans le groupe nominal, le déterminant et l'adjectif s'accordent avec le nom, en genre et en nombre : les feuilles jaunes, une petite maison.",
+      "Le verbe s'accorde avec son sujet : les enfants bavardent (-nt) ; tu chantes (-s).",
+      "Le participe passé avec être s'accorde avec le sujet : elles sont parties."
+    ],
+    "exemples": [
+      "Les feuilles jaunes et rousses tombent.",
+      "Les dauphins jouent près des bateaux."
+    ],
+    "pieges": [
+      "Le sujet peut être loin du verbe : « Les baleines, qui sont de grands mammifères, chantent. »",
+      "Le sujet peut être après le verbe : « Dans l'océan vivent des animaux étonnants. »",
+      "Au pluriel, certains noms prennent -x : des châteaux, des jeux."
+    ],
+    "astuce": "Pose la question « Qui est-ce qui… ? » devant le verbe pour trouver le sujet, puis fais une flèche du sujet vers le verbe.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/homophones",
+    "matiere": "Orthographe",
+    "titre": "Les homophones grammaticaux",
+    "regle": "Les homophones se prononcent pareil mais s'écrivent différemment. Pour choisir, on les remplace par un autre mot.",
+    "points": [
+      "a / à : a = verbe avoir → on peut dire « avait ». Il a faim → il avait faim. Sinon : à.",
+      "et / est : est = verbe être → on peut dire « était ». Et = « et puis ».",
+      "son / sont : sont → « étaient » ; son → « mon ».",
+      "on / ont : ont → « avaient » ; on → « il ».",
+      "ces / ses : ses → « mes » (à lui, à elle) ; ces → « ceux-là ».",
+      "ou / où : ou → « ou bien » ; où indique le lieu ou le moment.",
+      "la / là / l'a : là → « ici » ; l'a → « l'avait »."
+    ],
+    "exemples": [
+      "Il a mal à la tête.",
+      "Le marchand est très gentil et il sourit.",
+      "Ils sont partis avec son frère."
+    ],
+    "pieges": [
+      "« Ils ont » (avoir) mais « on a » (pronom + avoir).",
+      "« À l'heure où » : où indique le moment."
+    ],
+    "astuce": "Remplace le mot par un mot test (avait, était, étaient, mon…). Si la phrase reste juste, tu as trouvé le bon.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/accents",
+    "matiere": "Orthographe",
+    "titre": "Les accents",
+    "regle": "L'accent change le son de la voyelle ou permet de distinguer deux mots.",
+    "points": [
+      "é (accent aigu) se prononce [e] : été, école.",
+      "è (accent grave) se prononce [ɛ] : mère, il achète ; à, là, où distinguent des mots.",
+      "ê (accent circonflexe) : forêt, fête, château — souvent un s ancien (forest → forêt).",
+      "ç (cédille) devant a, o, u pour faire [s] : leçon, nous commençons."
+    ],
+    "exemples": [
+      "La forêt est très étendue.",
+      "Il achète des pommes."
+    ],
+    "pieges": [
+      "Pas d'accent sur le e devant deux consonnes : belle, terre, mettre.",
+      "« ou » et « où », « a » et « à » ne se distinguent que par l'accent."
+    ],
+    "astuce": "Lis le mot à voix haute : le son t'aide à choisir l'accent ; pour ê, cherche un mot de la même famille avec s (forêt → forestier).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/majuscules",
+    "matiere": "Orthographe",
+    "titre": "Les majuscules",
+    "regle": "On met une majuscule au début d'une phrase et aux noms propres.",
+    "points": [
+      "Début de phrase : après un point, un point d'interrogation ou d'exclamation.",
+      "Noms propres : prénoms (Léa), noms de famille (M. Seguin), villes et pays (Paris, la France), fleuves, montagnes.",
+      "Pas de majuscule après une virgule, un point-virgule ou deux-points (sauf nom propre)."
+    ],
+    "exemples": [
+      "Ce matin, les élèves de CM2 retrouvent leur école.",
+      "M. Hamel nous interrogera sur les participes."
+    ],
+    "pieges": [
+      "Les jours et les mois s'écrivent sans majuscule : lundi, octobre.",
+      "Les habitants prennent une majuscule (les Français), pas l'adjectif (un livre français)."
+    ],
+    "astuce": "Cherche les points dans ta dictée : chaque mot qui suit un point commence par une majuscule.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/ponctuation",
+    "matiere": "Orthographe",
+    "titre": "La ponctuation",
+    "regle": "La ponctuation découpe le texte et aide à le lire. Dans une dictée, elle est dictée : « virgule », « point »…",
+    "points": [
+      "Le point (.) termine une phrase.",
+      "La virgule (,) sépare des mots ou des groupes de mots.",
+      "Le point-virgule (;) et les deux-points (:) relient deux parties d'une phrase ; les deux-points annoncent une explication ou une énumération.",
+      "Le point d'interrogation (?) et le point d'exclamation (!) terminent une question ou une exclamation."
+    ],
+    "exemples": [
+      "Il les perdait toutes de la même façon : un beau matin, elles cassaient leur corde."
+    ],
+    "pieges": [
+      "Ne pas oublier le point final.",
+      "Après une virgule, pas de majuscule."
+    ],
+    "astuce": "Quand tu entends un signe de ponctuation dicté, écris-le tout de suite avant le mot suivant.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/mots-oublies",
+    "matiere": "Orthographe",
+    "titre": "Les mots oubliés ou en trop",
+    "regle": "Un mot oublié ou écrit en trop change le sens de la phrase. Il faut se relire.",
+    "points": [
+      "Relis ta dictée phrase par phrase, en suivant avec le doigt.",
+      "Vérifie les petits mots : le, la, de, ne… pas, et.",
+      "Écoute de nouveau le morceau si tu as un doute (bouton ▶️)."
+    ],
+    "exemples": [
+      "« Il ne regarda plus » : le « ne » est souvent oublié."
+    ],
+    "pieges": [
+      "Dans une négation, il faut deux mots : ne … pas, ne … plus, n' … jamais.",
+      "Ne pas écrire deux fois un mot en passant à la ligne."
+    ],
+    "astuce": "Compte les mots de chaque phrase à la relecture, en te la redisant dans ta tête.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "orthographe/mots",
+    "matiere": "Orthographe",
+    "titre": "L'orthographe des mots",
+    "regle": "Beaucoup de mots ont une orthographe à apprendre : on les mémorise et on s'aide des mots de la même famille.",
+    "points": [
+      "Les mots de la même famille s'écrivent souvent pareil : terre → terrain, enterrer.",
+      "Une lettre muette à la fin se retrouve dans un mot de la famille : chant → chanter, lent → lente.",
+      "m devant m, b, p : champignon, tomber, emmener."
+    ],
+    "exemples": [
+      "des champignons, une châtaigne"
+    ],
+    "pieges": [
+      "gn, ill, ph, qu : montagne, feuille, photo, quand.",
+      "Les doubles consonnes : pomme, terre, belle."
+    ],
+    "astuce": "Écris le mot plusieurs fois en l'épelant à voix haute, puis cache-le et réécris-le.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "grammaire/natures",
+    "matiere": "Grammaire",
+    "titre": "La nature des mots",
+    "regle": "La nature (ou classe) d'un mot ne change pas : c'est ce que le mot est, comme dans le dictionnaire.",
+    "points": [
+      "Nom : désigne une personne, un animal, une chose, une idée (chat, Léa, joie). Nom propre = majuscule.",
+      "Déterminant : se place devant le nom (le, une, des, mon, ce, chaque, du).",
+      "Adjectif : précise le nom et s'accorde avec lui (petit, blanche, fatigués).",
+      "Verbe : se conjugue, il change selon le temps (dort, partirons).",
+      "Pronom : remplace un nom (il, elle, nous, ils).",
+      "Adverbe : mot invariable qui précise un verbe ou un adjectif (souvent, très, lentement).",
+      "Préposition : mot invariable qui introduit un complément (à, de, dans, sur, pendant).",
+      "Conjonction de coordination : relie deux mots ou groupes (mais, ou, et, donc, or, ni, car)."
+    ],
+    "exemples": [
+      "Le (déterminant) petit (adjectif) chat (nom) dort (verbe) sur (préposition) le canapé."
+    ],
+    "pieges": [
+      "« le » devant un nom est un déterminant ; devant un verbe, c'est un pronom : je le vois.",
+      "Beaucoup d'adverbes finissent par -ment (lentement)."
+    ],
+    "astuce": "Pour trouver le verbe, change le temps de la phrase : le mot qui change est le verbe (dort → dormait).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "grammaire/fonctions",
+    "matiere": "Grammaire",
+    "titre": "Les fonctions dans la phrase",
+    "regle": "La fonction d'un mot ou d'un groupe, c'est son rôle dans la phrase.",
+    "points": [
+      "Sujet : fait l'action ou est ce dont on parle. Question : « Qui est-ce qui … ? » avant le verbe.",
+      "COD (complément d'objet direct) : se place après le verbe sans préposition. Question : verbe + « quoi ? » ou « qui ? ».",
+      "COI (complément d'objet indirect) : introduit par à, de… Question : verbe + « à qui ? à quoi ? de quoi ? ».",
+      "Compléments circonstanciels : où ? (lieu), quand ? (temps), comment ? (manière). On peut souvent les déplacer ou les supprimer.",
+      "Attribut du sujet : après être, sembler, devenir, paraître, rester ; il dit quelque chose du sujet."
+    ],
+    "exemples": [
+      "Le facteur (sujet) apporte (verbe) une lettre (COD) à mon voisin (COI).",
+      "Demain (CCT), nous partirons à la montagne (CCL).",
+      "Cette maison est très ancienne (attribut du sujet)."
+    ],
+    "pieges": [
+      "Le COD et le COI ne peuvent pas être déplacés ni supprimés facilement, contrairement au complément circonstanciel.",
+      "Au passé composé, le verbe est formé de deux mots : avons visité."
+    ],
+    "astuce": "Essaie de déplacer le groupe en début de phrase : si c'est possible, c'est un complément circonstanciel.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/mental",
+    "matiere": "Mathématiques",
+    "titre": "Le calcul mental",
+    "regle": "Calculer de tête vite et juste, grâce aux tables et à quelques techniques.",
+    "points": [
+      "Tables de multiplication de 2 à 9 : à savoir par cœur.",
+      "× 10, × 100, × 1 000 d'un nombre entier : on ajoute 1, 2 ou 3 zéros.",
+      "Compléments à 100 : 37 + 63 = 100 (37 → 40 → 100).",
+      "Diviser, c'est chercher dans la table : 56 : 7 = 8 car 7 × 8 = 56."
+    ],
+    "exemples": [
+      "25 × 4 = 100",
+      "48 × 10 = 480"
+    ],
+    "pieges": [
+      "× 10 sur un nombre décimal : on n'ajoute pas un zéro, la virgule se déplace (2,5 × 10 = 25)."
+    ],
+    "astuce": "Décompose : 9 × 12 = 9 × 10 + 9 × 2 = 108.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/operations",
+    "matiere": "Mathématiques",
+    "titre": "Les opérations posées",
+    "regle": "Pour les grands nombres, on pose l'opération en colonnes.",
+    "points": [
+      "Addition et soustraction : unités sous les unités, dizaines sous les dizaines… et on gère les retenues.",
+      "Multiplication : on multiplie par les unités, puis par les dizaines en décalant d'un rang (on écrit un 0), puis on additionne.",
+      "Division : on cherche combien de fois le diviseur va dans les premiers chiffres du dividende, on soustrait, on abaisse le chiffre suivant."
+    ],
+    "exemples": [
+      "1 245 × 23 = 1 245 × 3 + 1 245 × 20 = 3 735 + 24 900 = 28 635"
+    ],
+    "pieges": [
+      "Oublier une retenue.",
+      "Dans la soustraction, mettre le plus petit nombre en haut."
+    ],
+    "astuce": "Vérifie avec un ordre de grandeur : 1 245 × 23 ≈ 1 000 × 20 = 20 000 (le résultat doit être proche).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/decimaux",
+    "matiere": "Mathématiques",
+    "titre": "Les nombres décimaux",
+    "regle": "Un nombre décimal a une partie entière et une partie décimale, séparées par la virgule.",
+    "points": [
+      "12,35 : 12 unités, 3 dixièmes, 5 centièmes.",
+      "Pour additionner ou soustraire, on aligne les virgules.",
+      "× 10 : chaque chiffre prend une valeur 10 fois plus grande (3,25 × 10 = 32,5).",
+      "Comparer : d'abord la partie entière, puis les dixièmes, puis les centièmes."
+    ],
+    "exemples": [
+      "4,7 > 4,65 car 7 dixièmes > 6 dixièmes."
+    ],
+    "pieges": [
+      "4,65 n'est pas plus grand que 4,7 même s'il a plus de chiffres.",
+      "On peut ajouter des zéros à la fin : 4,7 = 4,70."
+    ],
+    "astuce": "Écris les deux nombres avec autant de chiffres après la virgule avant de comparer.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/fractions",
+    "matiere": "Mathématiques",
+    "titre": "Les fractions",
+    "regle": "Une fraction représente un partage : le dénominateur dit en combien de parts on coupe, le numérateur combien on en prend.",
+    "points": [
+      "3/4 : on coupe en 4 parts égales et on en prend 3.",
+      "Prendre 3/4 de 20 : 20 : 4 = 5, puis 5 × 3 = 15.",
+      "Additionner deux fractions de même dénominateur : on additionne les numérateurs (2/5 + 1/5 = 3/5).",
+      "Fractions décimales : 1/10 = 0,1 ; 1/100 = 0,01 ; 1/2 = 0,5 ; 1/4 = 0,25."
+    ],
+    "exemples": [
+      "2/3 de 12 = 8"
+    ],
+    "pieges": [
+      "On n'additionne pas les dénominateurs : 2/5 + 1/5 ≠ 3/10."
+    ],
+    "astuce": "Dessine une barre et partage-la : la fraction devient visible.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/grands-nombres",
+    "matiere": "Mathématiques",
+    "titre": "Les grands nombres",
+    "regle": "On lit et écrit les grands nombres par classes de trois chiffres : millions, milliers, unités.",
+    "points": [
+      "752 304 180 : 752 millions 304 mille 180.",
+      "Chaque classe a des centaines, des dizaines et des unités.",
+      "Arrondir au million : on regarde le chiffre des centaines de mille (5 ou plus → au-dessus)."
+    ],
+    "exemples": [
+      "Le chiffre des centaines de mille de 7 452 000 est 4."
+    ],
+    "pieges": [
+      "« mille » est invariable : trois mille.",
+      "« million » prend un s : deux millions."
+    ],
+    "astuce": "Sépare toujours les classes par un espace en écrivant le nombre.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/problemes",
+    "matiere": "Mathématiques",
+    "titre": "Résoudre un problème",
+    "regle": "Un problème se résout en plusieurs étapes : comprendre, chercher, calculer, vérifier.",
+    "points": [
+      "1. Lis l'énoncé deux fois et souligne la question.",
+      "2. Repère les données utiles (et celles qui ne servent à rien).",
+      "3. Cherche les étapes : « Que dois-je calculer d'abord ? »",
+      "4. Écris chaque calcul avec une phrase-réponse.",
+      "5. Vérifie que le résultat est vraisemblable."
+    ],
+    "exemples": [
+      "3 boîtes de 12 biscuits, on en mange 10 : 3 × 12 = 36, puis 36 − 10 = 26 biscuits."
+    ],
+    "pieges": [
+      "Dans une division, le reste peut obliger à prendre un de plus (cars, boîtes…).",
+      "Ne pas oublier l'unité dans la réponse."
+    ],
+    "astuce": "Fais un petit schéma ou un dessin de la situation.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/proportionnalite",
+    "matiere": "Mathématiques",
+    "titre": "La proportionnalité",
+    "regle": "Deux grandeurs sont proportionnelles quand on passe de l'une à l'autre en multipliant toujours par le même nombre.",
+    "points": [
+      "Si 2 cahiers coûtent 3 €, 6 cahiers (3 fois plus) coûtent 3 fois plus : 9 €.",
+      "Passage par l'unité : prix d'un cahier = 3 : 2 = 1,50 €, puis × la quantité.",
+      "On peut additionner : prix de 5 = prix de 2 + prix de 3."
+    ],
+    "exemples": [
+      "4 kg coûtent 6 € → 12 kg coûtent 18 €."
+    ],
+    "pieges": [
+      "Tout n'est pas proportionnel : l'âge et la taille d'un enfant ne le sont pas."
+    ],
+    "astuce": "Range les données dans un tableau à deux lignes.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "calcul/durees",
+    "matiere": "Mathématiques",
+    "titre": "Les durées et les horaires",
+    "regle": "Un horaire indique un moment ; une durée indique combien de temps passe.",
+    "points": [
+      "1 h = 60 min ; 1 min = 60 s ; 1 jour = 24 h.",
+      "Horaire d'arrivée = horaire de départ + durée.",
+      "Durée = horaire de fin − horaire de début.",
+      "Ajoute d'abord les heures, puis les minutes ; si on dépasse 60 min, on ajoute 1 h."
+    ],
+    "exemples": [
+      "14 h 45 + 30 min = 15 h 15",
+      "De 9 h 40 à 11 h 10 : 1 h 30 min = 90 min"
+    ],
+    "pieges": [
+      "Ne pas calculer comme avec des nombres décimaux : 1 h 30 ≠ 1,30 h.",
+      "45 min + 30 min = 75 min = 1 h 15 min."
+    ],
+    "astuce": "Utilise une frise : avance jusqu'à l'heure pile, puis compte le reste.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "geometrie/figures",
+    "matiere": "Mathématiques",
+    "titre": "Les figures planes",
+    "regle": "On reconnaît une figure à ses côtés (nombre, longueurs, parallèles) et à ses angles.",
+    "points": [
+      "Carré : 4 côtés égaux, 4 angles droits.",
+      "Rectangle : 4 angles droits, côtés opposés égaux.",
+      "Losange : 4 côtés égaux.",
+      "Parallélogramme : côtés opposés parallèles et égaux.",
+      "Trapèze : 2 côtés parallèles.",
+      "Triangle rectangle (1 angle droit), isocèle (2 côtés égaux), équilatéral (3 côtés égaux).",
+      "Cercle : tous les points sont à la même distance du centre (le rayon) ; diamètre = 2 × rayon."
+    ],
+    "exemples": [
+      "Un carré est aussi un rectangle et un losange."
+    ],
+    "pieges": [
+      "Un losange « posé sur la pointe » n'est pas un carré s'il n'a pas d'angle droit."
+    ],
+    "astuce": "Vérifie les angles droits avec l'équerre et les longueurs avec la règle ou le compas.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "geometrie/angles",
+    "matiere": "Mathématiques",
+    "titre": "Les angles",
+    "regle": "Un angle est formé par deux demi-droites de même origine (le sommet).",
+    "points": [
+      "Angle droit : comme le coin d'une équerre (90°).",
+      "Angle aigu : plus petit qu'un angle droit.",
+      "Angle obtus : plus grand qu'un angle droit (mais moins qu'un demi-tour)."
+    ],
+    "exemples": [
+      "Le coin d'une feuille est un angle droit."
+    ],
+    "pieges": [
+      "La longueur des traits ne change pas la taille de l'angle."
+    ],
+    "astuce": "Place l'équerre sur le sommet, un côté sur un trait : regarde où tombe l'autre trait.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "geometrie/symetrie",
+    "matiere": "Mathématiques",
+    "titre": "La symétrie axiale",
+    "regle": "Deux figures sont symétriques par rapport à un axe si elles se superposent quand on plie le long de cet axe.",
+    "points": [
+      "Chaque point et son symétrique sont à la même distance de l'axe, de part et d'autre.",
+      "Le segment qui les relie est perpendiculaire à l'axe.",
+      "Sur quadrillage, on compte les carreaux jusqu'à l'axe et on reporte de l'autre côté."
+    ],
+    "exemples": [
+      "Un papillon, la lettre A ont un axe de symétrie vertical."
+    ],
+    "pieges": [
+      "Une figure peut avoir plusieurs axes (le carré en a 4) ou aucun."
+    ],
+    "astuce": "Imagine que tu plies la feuille sur l'axe.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "mesures/conversions",
+    "matiere": "Mathématiques",
+    "titre": "Les conversions d'unités",
+    "regle": "Pour changer d'unité, on utilise le tableau de conversion : chaque unité vaut 10 fois l'unité à sa droite.",
+    "points": [
+      "Longueurs : km | hm | dam | m | dm | cm | mm.",
+      "Masses : kg | hg | dag | g (et 1 t = 1 000 kg).",
+      "Contenances : hL | daL | L | dL | cL | mL.",
+      "Vers une unité plus petite : on multiplie (1 m = 100 cm). Vers une plus grande : on divise (250 cm = 2,5 m)."
+    ],
+    "exemples": [
+      "3 km = 3 000 m",
+      "450 g = 0,45 kg",
+      "2 L = 200 cL"
+    ],
+    "pieges": [
+      "Bien placer le chiffre des unités dans la colonne de l'unité de départ."
+    ],
+    "astuce": "Écris le nombre dans le tableau, puis lis-le dans la nouvelle unité (la virgule se place après la colonne de l'unité voulue).",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "mesures/perimetre-aire",
+    "matiere": "Mathématiques",
+    "titre": "Périmètre et aire",
+    "regle": "Le périmètre est la longueur du tour d'une figure ; l'aire est la surface qu'elle recouvre.",
+    "points": [
+      "Périmètre du rectangle = 2 × (longueur + largeur).",
+      "Périmètre du carré = 4 × côté.",
+      "Aire du rectangle = longueur × largeur.",
+      "Aire du carré = côté × côté.",
+      "Le périmètre s'exprime en cm, m… ; l'aire en cm², m²…"
+    ],
+    "exemples": [
+      "Rectangle 5 cm × 3 cm : périmètre 16 cm, aire 15 cm²."
+    ],
+    "pieges": [
+      "Ne pas confondre : deux figures peuvent avoir le même périmètre et des aires différentes.",
+      "Les deux côtés doivent être dans la même unité."
+    ],
+    "astuce": "Périmètre = je fais le tour avec mon doigt ; aire = je colorie l'intérieur.",
+    "source": "Programme du cycle 3 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "anglais/be",
+    "matiere": "Anglais",
+    "titre": "To be (être) au présent",
+    "regle": "« To be » veut dire être. Il sert à dire qui on est, son âge, d'où l'on vient, comment on va. Il change à chaque personne.",
+    "points": [
+      "I am · you are · he is · she is · it is · we are · you are · they are.",
+      "Formes courtes : I'm, you're, he's, she's, it's, we're, they're.",
+      "Négation : on ajoute not après le verbe → He is not = He isn't ; They are not = They aren't ; I am not = I'm not (« amn't » n'existe pas).",
+      "Question : on inverse le sujet et le verbe → Are you ready ? Is she happy ?",
+      "Réponse courte : Yes, I am. / No, she isn't. (on ne met pas la suite de la phrase ; on ne contracte jamais « Yes, I'm »)."
+    ],
+    "exemples": [
+      "I am ten years old. → I'm ten.",
+      "She is from Spain. → She isn't from Italy.",
+      "Are they at school ? – Yes, they are.",
+      "Where are you from ? – I'm from France."
+    ],
+    "pieges": [
+      "En anglais, on dit I am ten (j'ai dix ans), pas « I have ten ».",
+      "Le pronom est toujours écrit : « am happy » est faux, il faut I am happy.",
+      "« I » prend toujours une majuscule.",
+      "Yes, I am (et non « Yes, I'm »)."
+    ],
+    "astuce": "Retiens trois formes seulement : am (pour I), is (he, she, it), are (tous les autres).",
+    "source": "Programme du cycle 3, attendus de fin d'année de CM2 en anglais (BO n°31 du 30 juillet 2020) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "anglais/have",
+    "matiere": "Anglais",
+    "titre": "To have et have got (avoir) au présent",
+    "regle": "Pour dire ce qu'on possède ou ce qu'on a (frère, animal, objet), on utilise have got (très courant à l'oral) ou have tout seul.",
+    "points": [
+      "Avec have got : I have got · you have got · he/she/it has got · we have got · they have got. Formes courtes : I've got, he's got.",
+      "Négation avec have got : haven't got / hasn't got → I haven't got a bike. She hasn't got a cat.",
+      "Question avec have got : Have you got a pen ? Has he got a sister ? Réponses : Yes, I have. / No, he hasn't.",
+      "Avec have seul, on utilise do / does : I have a brother. She has a dog. I don't have… / She doesn't have… Do you have…? Does he have…? Réponses : Yes, I do. / No, she doesn't.",
+      "À la 3e personne (he, she, it) : has (jamais « haves »)."
+    ],
+    "exemples": [
+      "I have got two brothers. / I have two brothers.",
+      "He has got a red beard. / He has a red beard.",
+      "Have you got a pet ? – Yes, I have.",
+      "Does she have a bike ? – No, she doesn't."
+    ],
+    "pieges": [
+      "He has (et non « he have »).",
+      "Avec have got, la négation est haven't got ; avec have seul, c'est don't have : on ne mélange pas (« I don't have got » est faux).",
+      "Dans la réponse courte, on ne répète pas « got » : Yes, I have.",
+      "Ne pas confondre : « I have ten years » est faux, on dit I am ten."
+    ],
+    "astuce": "Si tu vois got, la question commence par Have / Has. Si tu ne vois pas got, elle commence par Do / Does.",
+    "source": "Programme du cycle 3, attendus de fin d'année de CM2 en anglais (BO n°31 du 30 juillet 2020) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "anglais/can",
+    "matiere": "Anglais",
+    "titre": "Can (pouvoir, savoir faire)",
+    "regle": "« Can » dit ce qu'on sait ou peut faire (capacité), et aussi ce qu'on a le droit de faire (autorisation).",
+    "points": [
+      "Can est un verbe modal : il ne change jamais (I can, you can, he can, she can, we can, they can).",
+      "Après can, on met le verbe à l'infinitif sans « to » : I can swim.",
+      "Négation : can't ou cannot (en un seul mot) → She can't swim.",
+      "Question : on met can en premier → Can you swim ? Réponses : Yes, I can. / No, I can't.",
+      "Autorisation : Can I borrow your pen ? – Yes, you can."
+    ],
+    "exemples": [
+      "I can ride a bike.",
+      "He can't play the guitar.",
+      "Can your dog run fast ? – Yes, it can.",
+      "Can I go to the toilet, please ?"
+    ],
+    "pieges": [
+      "On dit « can », jamais « to can » : le verbe n'existe pas à l'infinitif.",
+      "Pas de -s à he / she / it : he can (et non « he cans »).",
+      "Pas de « to » après can : I can swim (et non « I can to swim »).",
+      "Au négatif, on écrit can't ou cannot (en un seul mot)."
+    ],
+    "astuce": "Can a un seul visage : il est identique pour tous les sujets. Il n'y a rien à conjuguer !",
+    "source": "Programme du cycle 3, attendus de fin d'année de CM2 en anglais (BO n°31 du 30 juillet 2020) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/republique-1792",
+    "matiere": "Histoire",
+    "titre": "1792 : la chute du roi et la naissance de la République",
+    "regle": "En septembre 1792, la France devient une République : le pouvoir n'appartient plus à un roi héréditaire mais à des représentants du peuple, dans un pays en guerre.",
+    "points": [
+      "Depuis 1789, le roi Louis XVI doit partager son pouvoir avec une assemblée. Beaucoup de Français se méfient de lui.",
+      "Avril 1792 : la France déclare la guerre à l'Autriche. Le pays est menacé par des armées étrangères.",
+      "Avril 1792 : Rouget de Lisle compose à Strasbourg un chant de guerre, qui deviendra La Marseillaise.",
+      "10 août 1792 : le peuple de Paris attaque le palais des Tuileries ; le roi perd son pouvoir.",
+      "Septembre 1792 : la royauté est abolie, c'est la naissance de la République. Louis XVI est jugé puis exécuté en janvier 1793.",
+      "Dans cette République en guerre, les Français élisent une nouvelle assemblée, la Convention."
+    ],
+    "exemples": [
+      "Mars 1792 : Pauline Léon et 318 autres femmes demandent par pétition le droit de former une garde nationale pour défendre Paris.",
+      "La Marseillaise, composée en avril 1792, est chantée par les soldats puis par les volontaires venus de Marseille."
+    ],
+    "pieges": [
+      "La Marseillaise n'a pas été écrite à Marseille mais à Strasbourg ; son nom vient des volontaires marseillais qui la chantent en arrivant à Paris.",
+      "La République n'est pas née le 14 juillet 1789 : en 1789 on prend la Bastille, mais la France reste une monarchie jusqu'en 1792."
+    ],
+    "astuce": "Retiens 1792 = « guerre + République ». Le roi tombe (août), la République naît (septembre).",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 1 : de la République à l'Empire (1792-1815) (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/citoyens-citoyennes",
+    "matiere": "Histoire",
+    "titre": "Participer à la vie politique depuis 1789",
+    "regle": "Depuis 1789, les Français participent à la vie politique (cahiers, élections, pétitions), mais les femmes restent longtemps exclues du vote.",
+    "points": [
+      "Printemps 1789 : le roi demande aux Français de rédiger des cahiers de doléances (leurs plaintes et leurs souhaits) avant de réunir les États généraux.",
+      "Nuit du 4 août 1789 : l'Assemblée abolit les privilèges. 26 août 1789 : la Déclaration des Droits de l'Homme et du Citoyen proclame la liberté, l'égalité des droits et la souveraineté de la nation.",
+      "1791 : seuls certains hommes, assez riches, ont le droit de voter. Les femmes n'ont aucun droit politique.",
+      "1792 : pour élire la Convention, tous les hommes adultes peuvent voter (c'est le suffrage universel masculin).",
+      "Les femmes ne votent pas, mais elles agissent : marche des femmes sur Versailles (5-6 octobre 1789), pétition de Pauline Léon (mars 1792), textes d'Olympe de Gouges (Déclaration des droits de la femme et de la citoyenne, 1791).",
+      "Les femmes devront attendre 1944 pour obtenir le droit de vote."
+    ],
+    "exemples": [
+      "Octobre 1789 : des milliers de Parisiennes marchent sur Versailles pour demander du pain et ramener le roi à Paris.",
+      "Olympe de Gouges écrit en 1791 que la femme a les mêmes droits que l'homme."
+    ],
+    "pieges": [
+      "« Suffrage universel masculin » veut dire « tous les hommes » : les femmes en sont exclues.",
+      "Ne pas croire que le vote pour tous existe dès 1789 : il faudra plus de 150 ans pour que toutes les femmes votent."
+    ],
+    "astuce": "Fais une frise des droits de vote : 1792 (hommes), 1848 (hommes, de façon durable), 1944 (femmes).",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 1 : de la République à l'Empire (1792-1815) (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/esclavage-abolition",
+    "matiere": "Histoire",
+    "titre": "Le combat pour l'abolition de l'esclavage (1794-1802)",
+    "regle": "L'esclavage est aboli une première fois en 1794 par la République, puis rétabli par Napoléon Bonaparte en 1802.",
+    "points": [
+      "Dans les colonies françaises (comme Saint-Domingue), des centaines de milliers de personnes sont réduites en esclavage dans les plantations de sucre et de café.",
+      "Les esclaves se révoltent. À Saint-Domingue, Toussaint Louverture, ancien esclave, devient un chef de la révolte.",
+      "1794 : la Convention abolit l'esclavage dans toutes les colonies françaises : c'est la première abolition.",
+      "1802 : Napoléon Bonaparte rétablit l'esclavage dans la plupart des colonies, par exemple en Guadeloupe.",
+      "L'esclavage ne sera aboli de façon définitive qu'en 1848 (décret du 27 avril 1848, préparé par Victor Schœlcher)."
+    ],
+    "exemples": [
+      "Toussaint Louverture est capturé en 1802 et meurt en France en 1803, au fort de Joux.",
+      "Saint-Domingue devient Haïti, premier État fondé par d'anciens esclaves, en 1804."
+    ],
+    "pieges": [
+      "Il y a eu deux abolitions : 1794 (rétablie en 1802) puis 1848 (définitive). Ne pas les confondre.",
+      "Napoléon Bonaparte ne continue pas toute l'œuvre de la Révolution : il revient sur l'abolition."
+    ],
+    "astuce": "Mémorise « 94 libère, 02 retire, 48 abolit pour de bon ».",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 1 : de la République à l'Empire (1792-1815) (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/bonaparte-empereur",
+    "matiere": "Histoire",
+    "titre": "Comment Bonaparte devient empereur",
+    "regle": "Général victorieux, Napoléon Bonaparte prend le pouvoir en 1799, puis se fait sacrer empereur le 2 décembre 1804 : la République laisse la place à l'Empire.",
+    "points": [
+      "Bonaparte est d'abord un général des armées de la République : il remporte des victoires en Italie puis part en Égypte.",
+      "Novembre 1799 (18 brumaire) : il prend le pouvoir par un coup d'État et devient Premier consul.",
+      "1802 : il se fait nommer consul à vie.",
+      "2 décembre 1804 : il est sacré empereur des Français à Notre-Dame de Paris, en présence du pape. Il se couronne lui-même.",
+      "Napoléon Ier mène de nombreuses guerres et domine une grande partie de l'Europe : victoire d'Austerlitz (2 décembre 1805).",
+      "Il est vaincu à Waterloo le 18 juin 1815 : c'est la fin de l'Empire. Il est exilé à Sainte-Hélène, où il meurt en 1821."
+    ],
+    "exemples": [
+      "1792 République → 1799 Bonaparte au pouvoir → 1804 Empire → 1815 chute de l'Empire.",
+      "Le tableau du sacre de Napoléon peint par David se trouve au musée du Louvre."
+    ],
+    "pieges": [
+      "Le sacre date de 1804 (pas de 1799) : en 1799 il est « Premier consul », pas encore empereur.",
+      "Dans une République, le chef n'est pas un souverain héréditaire ; dans un Empire, l'empereur dirige seul et son titre peut se transmettre."
+    ],
+    "astuce": "Une phrase pour tout retenir : « Un général de la République finit par devenir empereur. »",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 1 : de la République à l'Empire (1792-1815) (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/reformes-napoleon",
+    "matiere": "Histoire",
+    "titre": "Les grandes réformes de Napoléon",
+    "regle": "Napoléon Bonaparte organise la France par de grandes réformes (Code civil, lycées, préfets) mais il rétablit l'esclavage et limite la liberté de la presse.",
+    "points": [
+      "Le Code civil (1804) rassemble les lois qui règlent la vie des Français : égalité de tous devant la loi, droit de propriété, mariage et famille. Mais il place la femme mariée sous l'autorité de son mari.",
+      "Les lycées (1802) : des écoles pour former les futurs cadres de l'État.",
+      "Les préfets (1800) : un représentant de l'État dirige chaque département.",
+      "Il crée aussi la Banque de France (1800) et la Légion d'honneur (1802).",
+      "Il rétablit l'esclavage en 1802 et contrôle les journaux : la liberté de la presse est supprimée.",
+      "Certaines réformes existent encore aujourd'hui (préfets, lycées, Légion d'honneur), d'autres ont été abandonnées."
+    ],
+    "exemples": [
+      "Il y a un préfet dans chaque département aujourd'hui, comme au temps de Napoléon.",
+      "Le Code civil de 1804 a inspiré les lois de nombreux autres pays."
+    ],
+    "pieges": [
+      "Le Code civil n'est pas « un code pour la guerre » : il règle la vie quotidienne (propriété, famille, contrats).",
+      "Ne pas dire que Napoléon a « tout gardé » de la Révolution : il a supprimé la liberté de la presse et rétabli l'esclavage."
+    ],
+    "astuce": "Retiens les trois mots du programme : Code civil, lycée, préfet — et un recul : l'esclavage rétabli.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 1 : de la République à l'Empire (1792-1815) (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/iie-republique",
+    "matiere": "Histoire",
+    "titre": "La IIe République (1848-1852)",
+    "regle": "En 1848, la IIe République instaure le suffrage universel masculin et abolit définitivement l'esclavage, mais elle ne dure que quatre ans.",
+    "points": [
+      "Février 1848 : une révolution renverse le roi Louis-Philippe et proclame la IIe République.",
+      "Mars 1848 : tous les hommes de plus de 21 ans obtiennent le droit de vote : c'est le suffrage universel masculin.",
+      "27 avril 1848 : l'esclavage est aboli de façon définitive dans les colonies, grâce à Victor Schœlcher.",
+      "Décembre 1848 : le premier président de la République élu par tous les hommes est Louis-Napoléon Bonaparte, neveu de Napoléon Ier.",
+      "2 décembre 1851 : il prend le pouvoir par la force ; en 1852 il se proclame empereur (Napoléon III) : c'est la fin de la IIe République."
+    ],
+    "exemples": [
+      "Victor Schœlcher, écrivain et homme politique, se bat pendant des années pour l'abolition de l'esclavage.",
+      "Les femmes sont exclues du vote en 1848."
+    ],
+    "pieges": [
+      "Les mots « abolition définitive » en 1848 : il y a eu une première abolition en 1794, supprimée en 1802.",
+      "En 1848, ce sont les hommes qui votent. Il faudra attendre 1944 pour les femmes."
+    ],
+    "astuce": "1848 = deux grandes conquêtes : « tous les hommes votent » et « plus d'esclavage ».",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/iiie-republique",
+    "matiere": "Histoire",
+    "titre": "La IIIe République (1870-1914) : une République qui s'installe",
+    "regle": "Proclamée le 4 septembre 1870, la IIIe République s'installe durablement et fait voter de grandes lois qui protègent les droits et les libertés.",
+    "points": [
+      "Septembre 1870 : Napoléon III est vaincu par la Prusse à Sedan. À Paris, la République est proclamée le 4 septembre 1870.",
+      "En 1875, des lois organisent le régime : un président de la République et deux assemblées (Chambre des députés et Sénat).",
+      "Les députés sont élus par les hommes (suffrage universel masculin). Les femmes ne votent toujours pas.",
+      "1881 : loi sur la liberté de la presse, loi sur la liberté de réunion. 1884 : les syndicats sont autorisés.",
+      "1881-1882 : lois de Jules Ferry sur l'école. 1905 : séparation des Églises et de l'État.",
+      "La IIIe République dure jusqu'en 1940 ; le programme s'arrête en 1914."
+    ],
+    "exemples": [
+      "La loi de 1881 permet de publier un journal sans autorisation préalable du pouvoir.",
+      "Aujourd'hui encore, le Sénat et l'Assemblée nationale sont les deux chambres du Parlement, comme sous la IIIe République."
+    ],
+    "pieges": [
+      "La République n'est pas gagnée en 1870 : elle s'installe peu à peu, jusqu'aux lois des années 1880.",
+      "Ne pas confondre la IIe République (1848-1852) et la IIIe (1870-1940)."
+    ],
+    "astuce": "Retiens la suite des régimes : Ire République (1792) → Empire (1804) → IIe République (1848) → IIIe République (1870).",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/symboles-republique",
+    "matiere": "Histoire",
+    "titre": "Les symboles et les rites de la République",
+    "regle": "La République se reconnaît à ses symboles : le drapeau tricolore, Marianne, La Marseillaise, la devise « Liberté, Égalité, Fraternité » et le 14 juillet.",
+    "points": [
+      "Le drapeau tricolore (bleu, blanc, rouge) est le drapeau de la France.",
+      "Marianne est le visage de la République : son buste est dans les mairies.",
+      "La Marseillaise (composée en 1792) est l'hymne national, officiel depuis 1879.",
+      "La devise de la République est « Liberté, Égalité, Fraternité » : elle est écrite sur les mairies et les écoles.",
+      "Le 14 juillet est la fête nationale depuis 1880 : on commémore la prise de la Bastille (1789) et la fête de la Fédération (1790).",
+      "Rites : le défilé du 14 juillet, les cérémonies du 11 novembre, le vote, le buste de Marianne en mairie…"
+    ],
+    "exemples": [
+      "Dans ta mairie, tu peux voir le drapeau, la devise et le buste de Marianne.",
+      "Le 14 juillet 1880, la première fête nationale est célébrée dans toute la France."
+    ],
+    "pieges": [
+      "Marianne n'est pas une personne réelle : c'est une figure qui représente la République.",
+      "Le 14 juillet n'est pas le jour où la République est née (1792) : c'est le souvenir de 1789."
+    ],
+    "astuce": "Compte sur tes doigts : 5 symboles — drapeau, Marianne, Marseillaise, devise, 14 juillet.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/ecole-jules-ferry",
+    "matiere": "Histoire",
+    "titre": "L'école de Jules Ferry (1881-1882)",
+    "regle": "Les lois de Jules Ferry rendent l'école primaire gratuite (1881), obligatoire et laïque (1882) pour les filles et les garçons.",
+    "points": [
+      "Avant, beaucoup d'enfants, surtout les filles et les enfants pauvres, n'allaient pas à l'école.",
+      "1881 : l'école publique devient gratuite.",
+      "1882 : l'école devient obligatoire pour les enfants de 6 à 13 ans, filles et garçons, et laïque (on n'y enseigne plus la religion).",
+      "Jules Ferry est alors ministre de l'Instruction publique. Les maîtres sont appelés les instituteurs.",
+      "Dans la classe : on écrit à la plume, on récite des leçons, on prépare le certificat d'études, on porte souvent une blouse.",
+      "Le but : former des citoyens qui savent lire, écrire et compter, et leur apprendre les valeurs de la République."
+    ],
+    "exemples": [
+      "Aujourd'hui, l'école publique est toujours gratuite et laïque, et l'instruction est obligatoire.",
+      "Dans les salles de classe de l'époque, on trouve un tableau noir, une carte de France et un buste de Marianne."
+    ],
+    "pieges": [
+      "« Gratuite » (1881) et « obligatoire et laïque » (1882) : ne pas mélanger les deux années.",
+      "Laïque ne veut pas dire « contre la religion » : l'école est neutre, chaque famille garde sa liberté de croire ou non."
+    ],
+    "astuce": "81 = gratuit, 82 = obligatoire et laïque : « 1 an pour la gratuité, 2 pour l'obligation ».",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/laicite-1905",
+    "matiere": "Histoire",
+    "titre": "La laïcité et la loi de 1905",
+    "regle": "La loi du 9 décembre 1905 sépare les Églises et l'État : la République garantit la liberté de croire ou de ne pas croire.",
+    "points": [
+      "Avant 1905, l'Église catholique est très liée à l'État.",
+      "9 décembre 1905 : la loi de séparation des Églises et de l'État est votée.",
+      "L'État garantit la liberté de conscience : chacun est libre de croire, de ne pas croire ou de changer de religion.",
+      "L'État ne finance plus les religions et ne favorise aucune croyance. La religion relève de la vie privée.",
+      "C'est le principe de laïcité : il permet à tous les citoyens de vivre ensemble, quelles que soient leurs croyances."
+    ],
+    "exemples": [
+      "Dans une école publique, on n'enseigne pas une religion, mais on apprend à respecter les croyances de chacun.",
+      "Les lieux de culte restent libres : les gens peuvent y pratiquer leur religion."
+    ],
+    "pieges": [
+      "Laïcité ne veut pas dire « interdire la religion » : elle protège justement la liberté de religion.",
+      "Ne pas confondre la loi de 1905 (séparation des Églises et de l'État) avec les lois scolaires de 1881-1882."
+    ],
+    "astuce": "Retiens la date : 9 décembre 1905 — séparation des Églises et de l'État.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/colonisation",
+    "matiere": "Histoire",
+    "titre": "La constitution d'un empire colonial",
+    "regle": "Sous la IIIe République, la France conquiert de nouveaux territoires en Afrique et en Asie : elle construit un empire colonial.",
+    "points": [
+      "La colonisation consiste à conquérir un territoire et à y imposer sa domination.",
+      "La France a conquis l'Algérie à partir de 1830. Sous la IIIe République, elle s'installe aussi en Tunisie (1881), en Indochine, à Madagascar, en Afrique de l'Ouest…",
+      "Les raisons : richesses, puissance, prestige, mais aussi idées de l'époque que l'on sait fausses aujourd'hui, comme la prétendue « supériorité » des Européens.",
+      "Les habitants des colonies n'ont en général pas les mêmes droits que les citoyens français et subissent souvent des violences et le travail forcé.",
+      "Il y a donc une contradiction : la République proclame l'égalité et la liberté, mais elle les refuse aux peuples colonisés."
+    ],
+    "exemples": [
+      "Sur les cartes de l'époque, les colonies françaises d'Afrique occupent de très grandes surfaces.",
+      "Des soldats venus des colonies combattront pour la France pendant la Première Guerre mondiale."
+    ],
+    "pieges": [
+      "Ne pas confondre « empire colonial » (des territoires dominés) et « Empire » de Napoléon (un régime politique).",
+      "La colonisation n'est pas une « aventure » seulement positive : elle repose sur la domination et l'inégalité."
+    ],
+    "astuce": "Cherche la contradiction : une République qui défend l'égalité mais domine d'autres peuples.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/progres-techniques",
+    "matiere": "Histoire",
+    "titre": "Les progrès techniques et scientifiques au XIXe siècle",
+    "regle": "Au XIXe siècle, la machine à vapeur, le chemin de fer, l'électricité et la médecine transforment la vie des Français.",
+    "points": [
+      "Le charbon (la houille) alimente les machines à vapeur des usines et des locomotives.",
+      "Début du XIXe siècle : l'ingénieur britannique George Stephenson met au point des locomotives. En France, la première ligne au départ de Paris ouvre en 1837 (Paris – Saint-Germain-en-Laye).",
+      "Le train raccourcit les trajets, transporte les marchandises et les gens et change la vie quotidienne.",
+      "Fin du XIXe siècle : l'électricité apparaît ; l'Exposition universelle de 1889 présente la tour Eiffel.",
+      "La médecine progresse : en 1885, Louis Pasteur met au point le vaccin contre la rage. Marie Curie découvre avec son mari le radium (1898).",
+      "Les vaccins et l'hygiène permettent de mieux soigner et de vivre plus longtemps."
+    ],
+    "exemples": [
+      "Un voyage en diligence de plusieurs jours devient un trajet de quelques heures en train.",
+      "Pasteur soigne le jeune Joseph Meister, mordu par un chien enragé, en 1885."
+    ],
+    "pieges": [
+      "Pasteur n'a pas inventé « tous » les vaccins : il met au point celui contre la rage (programme), parmi d'autres travaux.",
+      "La machine à vapeur n'est pas électrique : elle fonctionne avec du charbon et de l'eau chauffée."
+    ],
+    "astuce": "Liste trois inventions : locomotive, électricité, vaccin. Chacune a changé les modes de vie.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 3 : l'âge industriel en France au XIXe siècle (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/ouvriers-bourgeois",
+    "matiere": "Histoire",
+    "titre": "Ouvriers et bourgeois au temps des usines",
+    "regle": "Au XIXe siècle, la société change : les ouvriers travaillent dur dans les mines et les usines, tandis que les bourgeois, souvent riches, dirigent les affaires.",
+    "points": [
+      "L'industrialisation, c'est la naissance des grandes usines et des mines ; l'urbanisation, c'est la croissance des villes.",
+      "Les ouvriers travaillent 10 à 14 heures par jour pour un petit salaire, dans des conditions dures et dangereuses. Des enfants travaillent aussi.",
+      "Les mineurs descendent à la mine : le coup de grisou (explosion de gaz) est un grand danger.",
+      "Les bourgeois sont des patrons, banquiers, commerçants, médecins… Leur vie est confortable ; les bourgeoises s'occupent surtout de la maison.",
+      "Les ouvriers luttent pour améliorer leur sort : la grève est autorisée en 1864 et les syndicats en 1884.",
+      "La société reste pourtant majoritairement rurale : beaucoup de Français vivent encore à la campagne."
+    ],
+    "exemples": [
+      "Dans le roman Germinal, Émile Zola raconte la vie des mineurs du Nord (1885).",
+      "En 1841, une loi interdit le travail des enfants de moins de 8 ans dans les usines."
+    ],
+    "pieges": [
+      "Une grève n'est pas une émeute : c'est un arrêt collectif du travail pour obtenir de meilleures conditions.",
+      "Un syndicat est une association qui défend les droits des travailleurs."
+    ],
+    "astuce": "Pense en deux colonnes : OUVRIER (travail dur, luttes) et BOURGEOIS (aisance, direction).",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 3 : l'âge industriel en France au XIXe siècle (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/guerre-14-18-front",
+    "matiere": "Histoire",
+    "titre": "La vie des soldats sur le front (1914-1918)",
+    "regle": "De 1914 à 1918, les poilus se battent dans le nord et l'est de la France, dans les tranchées, au prix de terribles souffrances.",
+    "points": [
+      "1914-1918 : la Première Guerre mondiale. En France, les combats se déroulent surtout dans le nord et dans l'est du pays (front occidental).",
+      "28 juin 1914 : l'attentat de Sarajevo déclenche l'engrenage vers la guerre, qui éclate en août. Au début, c'est la guerre de mouvement. Puis, à partir de la fin 1914, guerre de position : les armées s'enterrent dans des tranchées.",
+      "Les soldats français sont appelés les poilus.",
+      "Dans les tranchées : boue, froid, rats, poux, bruit des obus, peur et fatigue.",
+      "Grande bataille de Verdun (1916) : l'une des plus longues et des plus meurtrières.",
+      "11 novembre 1918 : l'armistice met fin aux combats."
+    ],
+    "exemples": [
+      "Les poilus écrivent des lettres à leur famille, qui leur envoie des colis.",
+      "Le 11 novembre, chaque année, on rend hommage aux morts devant le monument aux morts de la commune."
+    ],
+    "pieges": [
+      "Ne pas confondre « armistice » (arrêt des combats, 11 novembre 1918) et traité de paix (traité de Versailles, 28 juin 1919).",
+      "Guerre de mouvement ≠ guerre de position : dans la première on avance vite, dans la seconde on reste dans les tranchées."
+    ],
+    "astuce": "Mots à retenir : poilu, tranchée, Verdun, armistice.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 4 : la France dans la Première Guerre mondiale (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/guerre-14-18-arriere",
+    "matiere": "Histoire",
+    "titre": "Une guerre qui mobilise toute la population",
+    "regle": "La Première Guerre mondiale mobilise aussi l'arrière : les femmes, les usines et les colonies aident l'armée ; la guerre fait environ 10 millions de morts.",
+    "points": [
+      "Les hommes sont mobilisés au front. Les femmes les remplacent dans les champs, les usines et les écoles, et soignent les blessés comme infirmières.",
+      "Les usines fabriquent des armes et des obus : les ouvrières des usines d'armement sont les « munitionnettes ».",
+      "Des soldats et des travailleurs venus des colonies (Afrique, Asie) participent à l'effort de guerre.",
+      "L'économie, les journaux et la culture sont mobilisés pour soutenir l'effort de guerre.",
+      "Bilan : environ 10 millions de morts au combat dans le monde, dont 1,4 million de Français. Des millions de blessés et de nombreuses gueules cassées.",
+      "Presque chaque commune de France a un monument aux morts pour se souvenir."
+    ],
+    "exemples": [
+      "Des femmes conduisent des tramways, travaillent aux champs ou fabriquent des obus pendant que les hommes sont au front.",
+      "Les tirailleurs sénégalais, les soldats algériens et d'autres combattent aux côtés des Français."
+    ],
+    "pieges": [
+      "La guerre ne concerne pas seulement les soldats : tout le pays est mobilisé.",
+      "Ne pas confondre 10 millions de morts dans le monde et 1,4 million de morts français."
+    ],
+    "astuce": "Les deux chiffres à retenir : 10 millions de morts au total, dont 1,4 million de Français.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 4 : la France dans la Première Guerre mondiale (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/defaite-occupation",
+    "matiere": "Histoire",
+    "titre": "La défaite de 1940 et la vie sous l'Occupation",
+    "regle": "En 1940, la France est vaincue et occupée par l'Allemagne nazie : la vie quotidienne est faite de privations, de contrôle et de peur.",
+    "points": [
+      "1939-1945 : Seconde Guerre mondiale. La France entre en guerre en septembre 1939, mais pendant plusieurs mois il ne se passe presque rien : c'est la « drôle de guerre ».",
+      "Mai-juin 1940 : l'armée allemande attaque et c'est la défaite de juin 1940. Une grande partie de la France est occupée.",
+      "Le maréchal Philippe Pétain dirige l'État français installé à Vichy : c'est le régime de Vichy. Il choisit de collaborer avec l'Allemagne nazie : c'est la collaboration.",
+      "Sous l'Occupation, on manque de tout : on utilise des tickets de rationnement pour le pain, la viande, le lait.",
+      "La vie est surveillée : couvre-feu, affiches de propagande, arrestations."
+    ],
+    "exemples": [
+      "Les familles font la queue devant les magasins avec des tickets de rationnement.",
+      "Des enfants portent des chaussures à semelles de bois car le cuir manque."
+    ],
+    "pieges": [
+      "Occupation ≠ collaboration : l'occupation est imposée par l'ennemi ; la collaboration est une politique choisie par le régime de Vichy.",
+      "Tous les Français n'ont pas été collaborateurs : beaucoup ont résisté ou subi."
+    ],
+    "astuce": "Quatre mots : drôle de guerre, défaite, occupation, collaboration.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 5 : la France pendant la Seconde Guerre mondiale (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/resistance-liberation",
+    "matiere": "Histoire",
+    "titre": "La Résistance et la Libération",
+    "regle": "Dès le 18 juin 1940, des hommes et des femmes refusent la défaite et résistent à l'occupant. Les Alliés débarquent le 6 juin 1944 et la guerre prend fin en Europe le 8 mai 1945.",
+    "points": [
+      "18 juin 1940 : depuis Londres, le général de Gaulle appelle les Français à continuer le combat.",
+      "Jean Moulin unifie les mouvements de résistance en France : le Conseil national de la Résistance se réunit pour la première fois le 27 mai 1943.",
+      "Les résistants distribuent des journaux interdits, cachent des personnes poursuivies, sabotent des voies ferrées, renseignent les Alliés.",
+      "6 juin 1944 : débarquement des Alliés en Normandie. Août 1944 : libération de Paris.",
+      "8 mai 1945 : capitulation de l'Allemagne nazie. La guerre en Europe est terminée.",
+      "Bilan humain : entre 60 et 70 millions de morts dans le monde."
+    ],
+    "exemples": [
+      "Des Français aident des familles juives à se cacher : certains ont été reconnus « Justes parmi les Nations ».",
+      "Le 8 mai est un jour férié en France pour commémorer la victoire de 1945."
+    ],
+    "pieges": [
+      "Ne pas confondre le 18 juin 1940 (appel de De Gaulle) avec le 6 juin 1944 (débarquement).",
+      "Ne pas confondre l'armistice de juin 1940 (défaite française) et la capitulation allemande du 8 mai 1945."
+    ],
+    "astuce": "Trois dates : 18 juin 1940 (l'appel), 6 juin 1944 (le débarquement), 8 mai 1945 (la fin).",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 5 : la France pendant la Seconde Guerre mondiale (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/vichy-shoah",
+    "matiere": "Histoire",
+    "titre": "Le régime de Vichy et l'extermination des Juifs",
+    "regle": "Le régime de Vichy mène une politique antisémite et participe à l'arrestation et à la déportation de Juifs : c'est une partie du génocide commis par les nazis, la Shoah.",
+    "points": [
+      "Les nazis veulent exterminer les Juifs d'Europe parce qu'ils sont juifs : c'est l'antisémitisme poussé jusqu'au génocide (la Shoah). Les Tsiganes sont aussi persécutés.",
+      "Le régime de Vichy, dirigé par Philippe Pétain, adopte dès 1940 des lois antisémites qui excluent les Juifs de la société.",
+      "16-17 juillet 1942 : la rafle du Vél' d'Hiv' à Paris, menée par la police française : plus de 13 000 personnes sont arrêtées, dont de nombreux enfants.",
+      "Les personnes arrêtées sont envoyées dans des camps puis déportées vers des camps d'extermination comme Auschwitz.",
+      "Bilan : 6 millions de Juifs sont assassinés, soit 60 % des Juifs d'Europe.",
+      "Des hommes et des femmes ont risqué leur vie pour sauver des Juifs : on les appelle les « Justes parmi les Nations »."
+    ],
+    "exemples": [
+      "Le Mémorial de la Shoah, à Paris, rappelle les noms des Juifs déportés de France.",
+      "Chaque année, en juillet, on se souvient de la rafle du Vél' d'Hiv'."
+    ],
+    "pieges": [
+      "Ne pas dire que tous les Français ont participé : la responsabilité du régime de Vichy est établie, mais beaucoup d'autres Français ont aidé ou protégé les Juifs.",
+      "Antisémitisme = haine des Juifs. Ce n'est pas une opinion mais un délit puni par la loi."
+    ],
+    "astuce": "Retiens 3 repères : Vichy (régime de 1940), Vél' d'Hiv' (1942), 6 millions de Juifs assassinés.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 5 : la France pendant la Seconde Guerre mondiale (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/societe-1945",
+    "matiere": "Histoire",
+    "titre": "La société française depuis 1945",
+    "regle": "Depuis 1945, la France devient une République démocratique et sociale et sa société change profondément (droits, transports, modes de vie).",
+    "points": [
+      "1944 : les femmes obtiennent le droit de vote. Elles votent pour la première fois en 1945.",
+      "1945 : création de la Sécurité sociale : elle rembourse les soins et protège les familles.",
+      "1946 : IVe République ; 1958 : fondation de la Ve République avec le général de Gaulle (la République actuelle).",
+      "1965 : les femmes mariées peuvent travailler et ouvrir un compte bancaire sans l'autorisation de leur mari.",
+      "Les modes de vie changent : voitures, TGV (1981), trains, avions, électroménager, télévision, loisirs, vacances, société de consommation.",
+      "Depuis 1945, la France vit en paix avec ses voisins d'Europe. Elle a pourtant connu d'autres guerres, dans ses colonies : en Indochine, puis en Algérie (1954-1962)."
+    ],
+    "exemples": [
+      "Un exemple de réforme sociale : la Sécurité sociale (1945). Un exemple de droit des femmes : le droit de vote (1944).",
+      "Dans les années 1950, la télévision entre peu à peu dans les foyers."
+    ],
+    "pieges": [
+      "Droit de vote des femmes : décidé en 1944, utilisé pour la 1re fois en 1945.",
+      "La Ve République (1958) n'est pas la IVe (1946) : la Ve est le régime actuel."
+    ],
+    "astuce": "Pour les femmes : 1944 (vote), 1965 (travail sans l'accord du mari). Pour la République : 1958 (Ve).",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 6 : la France depuis 1945 (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/construction-europeenne",
+    "matiere": "Histoire",
+    "titre": "La construction européenne",
+    "regle": "Après deux guerres mondiales, des pays européens s'unissent : traité de Rome (1957), puis Union européenne ; l'euro remplace le franc.",
+    "points": [
+      "Après la guerre, la France et ses voisins veulent la paix et décident de coopérer : c'est la construction européenne.",
+      "1950 : Robert Schuman propose de mettre en commun le charbon et l'acier (déclaration du 9 mai 1950).",
+      "1957 : le traité de Rome crée la Communauté économique européenne (CEE), entre six pays dont la France.",
+      "Un traité est un accord signé entre des États.",
+      "1992 : le traité de Maastricht crée l'Union européenne (UE).",
+      "L'euro remplace le franc : le programme retient la date de 2000 (l'euro existe dès 1999, les pièces et billets arrivent en 2002)."
+    ],
+    "exemples": [
+      "La France fait partie des six pays fondateurs de la CEE avec l'Allemagne de l'Ouest, l'Italie, la Belgique, les Pays-Bas et le Luxembourg.",
+      "Tu peux payer avec des euros dans de nombreux pays d'Europe."
+    ],
+    "pieges": [
+      "CEE (1957) et UE (1992) ne sont pas la même chose : l'UE est la suite de la CEE.",
+      "Le traité de Rome n'a pas été signé à Paris : à Rome, en Italie."
+    ],
+    "astuce": "1957 : Rome et la CEE. Après : l'Union européenne et l'euro.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 6 : la France depuis 1945 (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+  {
+    "id": "histoire/regimes",
+    "matiere": "Histoire",
+    "titre": "République, monarchie, Empire : s'y retrouver",
+    "regle": "Une monarchie est dirigée par un roi, une République par des représentants élus, un Empire par un empereur ; la France a connu ces régimes depuis 1789.",
+    "points": [
+      "Monarchie : un roi dirige le pays et son pouvoir se transmet dans la famille. Avant 1789, c'est une monarchie absolue.",
+      "République : le pouvoir est exercé par des représentants du peuple, élus ; le chef de l'État n'est pas un roi héréditaire.",
+      "Empire : un empereur dirige le pays ; Napoléon Ier (1804-1815) puis Napoléon III (1852-1870).",
+      "Ire République : 1792-1804. Premier Empire : 1804-1815. IIe République : 1848-1852. Second Empire : 1852-1870 (pour comprendre). IIIe République : 1870-1940.",
+      "Après la défaite de 1940 : régime de Vichy. Depuis 1946 : IVe République, puis Ve République (1958).",
+      "Le vote s'étend peu à peu : hommes (1792, puis 1848), femmes (1944)."
+    ],
+    "exemples": [
+      "1792 → République ; 1804 → Empire ; 1848 → République ; 1852 → Empire ; 1870 → République.",
+      "Aujourd'hui, la France est une République : le président est élu."
+    ],
+    "pieges": [
+      "Un empereur n'est pas un roi, mais dans les deux cas le pouvoir est héréditaire ou concentré dans les mains d'un seul.",
+      "Il y a eu plusieurs Républiques : on les numérote (Ire, IIe, IIIe, IVe, Ve)."
+    ],
+    "astuce": "Alterner République – Empire – République – Empire – République : ce « jeu de bascule » est la grande histoire politique du XIXe siècle.",
+    "source": "Programme d'histoire-géographie du cycle 3, CM2, thème 2 : vers une France républicaine (education.gouv.fr, annexe 4) — fiche rédigée pour l'application, à relire par le parent",
+    "valide": false
+  },
+ {
+  "id": "fractions/lire",
+  "matiere": "Mathématiques",
+  "titre": "Fractions : lire et représenter",
+  "regle": "Le dénominateur (en bas) dit en combien de parts égales on partage l'unité ; le numérateur (en haut) dit combien de parts on prend.",
+  "points": [
+   "3/4 se lit « trois quarts » : une pizza coupée en 4 parts égales, on en prend 3.",
+   "1/2 : un demi ; 1/3 : un tiers ; 1/4 : un quart ; ensuite on ajoute « -ième » (cinquième, sixième, dixième).",
+   "Quand le numérateur est égal au dénominateur, on a l'unité entière : 4/4 = 1."
+  ],
+  "exemples": [
+   "2/5 : deux cinquièmes.",
+   "7/10 : sept dixièmes, qui s'écrit aussi 0,7."
+  ],
+  "pieges": [
+   "Les parts doivent être égales, sinon on ne peut pas écrire de fraction.",
+   "Au dénominateur, on compte toutes les parts, pas seulement les parts blanches."
+  ],
+  "astuce": "Le dénominateur « nomme » les parts (des quarts), le numérateur les compte (3 quarts).",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "fractions/droite",
+  "matiere": "Mathématiques",
+  "titre": "Fractions sur une demi-droite graduée",
+  "regle": "Une fraction est aussi un nombre : on peut la placer sur une demi-droite graduée, parfois entre deux nombres entiers.",
+  "points": [
+   "On partage chaque unité (de 0 à 1, de 1 à 2…) en autant de parts égales que le dénominateur.",
+   "On compte ensuite les graduations depuis 0 : c'est le numérateur.",
+   "5/4 : on fait 5 sauts d'un quart ; on dépasse 1."
+  ],
+  "exemples": [
+   "1/2 est au milieu entre 0 et 1.",
+   "3/2 est au milieu entre 1 et 2."
+  ],
+  "pieges": [
+   "On compte les intervalles (les sauts), pas les petits traits : le trait du 0 ne compte pas."
+  ],
+  "astuce": "Regarde d'abord en combien de sauts l'unité est partagée.",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "fractions/entier",
+  "matiere": "Mathématiques",
+  "titre": "Entiers et fractions",
+  "regle": "Une fraction plus grande que 1 peut s'écrire comme un entier + une fraction plus petite que 1.",
+  "points": [
+   "4/4 = 1 ; 8/4 = 2 ; 12/4 = 3.",
+   "9/4 = 8/4 + 1/4 = 2 + 1/4.",
+   "Dans l'autre sens : 3 + 2/5 = 15/5 + 2/5 = 17/5.",
+   "Encadrer : 9/4 est entre 2 et 3."
+  ],
+  "exemples": [
+   "7/3 = 2 + 1/3, donc 7/3 est entre 2 et 3.",
+   "1 + 3/8 = 11/8."
+  ],
+  "pieges": [
+   "Dans « entier + fraction », la fraction doit être plus petite que 1 : on écrit 2 + 1/4, pas 1 + 5/4."
+  ],
+  "astuce": "Cherche combien de fois le dénominateur « rentre » dans le numérateur : c'est l'entier.",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "fractions/comparer",
+  "matiere": "Mathématiques",
+  "titre": "Comparer des fractions",
+  "regle": "Pour comparer des fractions, on regarde d'abord ce qu'elles ont en commun.",
+  "points": [
+   "Même dénominateur : la plus grande a le plus grand numérateur (5/8 > 3/8).",
+   "Même numérateur : la plus grande a le plus petit dénominateur (1/3 > 1/5).",
+   "Un dénominateur multiple de l'autre : on écrit les deux avec le même (2/3 = 4/6, donc 2/3 < 5/6).",
+   "On peut comparer à 1 : 7/6 > 1 et 4/5 < 1, donc 7/6 > 4/5."
+  ],
+  "exemples": [
+   "3/4 = 6/8 : ce sont des fractions égales.",
+   "2/7 < 2/5."
+  ],
+  "pieges": [
+   "1/8 n'est pas plus grand que 1/4, même si 8 > 4 : les parts sont plus petites."
+  ],
+  "astuce": "Imagine une pizza : plus il y a d'invités, plus la part est petite !",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "fractions/calculer",
+  "matiere": "Mathématiques",
+  "titre": "Additionner et soustraire des fractions",
+  "regle": "On additionne ou on soustrait des parts de même taille : il faut le même dénominateur.",
+  "points": [
+   "Même dénominateur : on calcule avec les numérateurs (3/10 + 4/10 = 7/10).",
+   "Dénominateurs différents, l'un multiple de l'autre : on transforme d'abord (1/2 + 1/4 = 2/4 + 1/4 = 3/4).",
+   "Pour transformer, on multiplie le numérateur ET le dénominateur par le même nombre."
+  ],
+  "exemples": [
+   "5/6 − 1/3 = 5/6 − 2/6 = 3/6.",
+   "2/5 + 1/5 = 3/5."
+  ],
+  "pieges": [
+   "On n'additionne jamais les dénominateurs : 2/5 + 1/5 ne fait pas 3/10."
+  ],
+  "astuce": "Dis-le à voix haute : « 2 cinquièmes + 1 cinquième = 3 cinquièmes ».",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "fractions/quantite",
+  "matiere": "Mathématiques",
+  "titre": "Fraction d'une quantité et produit",
+  "regle": "Pour prendre une fraction d'une quantité, on la partage selon le dénominateur puis on prend le nombre de parts donné par le numérateur.",
+  "points": [
+   "2/3 de 12 € : 12 : 3 = 4, puis 2 × 4 = 8 €.",
+   "3/4 de 100 m : 100 : 4 = 25, puis 3 × 25 = 75 m.",
+   "Multiplier une fraction par un entier : 3 × 2/7 = 2/7 + 2/7 + 2/7 = 6/7."
+  ],
+  "exemples": [
+   "La moitié de 30 perles : 15 perles.",
+   "5 × 3/4 = 15/4."
+  ],
+  "pieges": [
+   "Dans 3 × 2/7, on multiplie le numérateur seulement, pas le dénominateur."
+  ],
+  "astuce": "Partager (avec le bas), puis prendre (avec le haut).",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ }
+]
