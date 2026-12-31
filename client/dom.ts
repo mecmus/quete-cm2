@@ -82,10 +82,12 @@ export function caseSprite(el: HTMLElement, colonne: number, ligne: number) {
   el.style.backgroundPosition = `-${colonne * parseFloat(el.style.width)}px -${ligne * parseFloat(el.style.height)}px`;
 }
 
+/** Certaines planches n'ont que deux lignes (marche), sans image de coup d'épée. */
+export const lignesDe = (cle: string) => (cle === "Child" || cle === "OldWoman" ? 2 : 7);
+
 /** Sprite d'un héros ou d'un personnage de 16 px (4 directions en colonnes). */
 export function perso(cle: string, echelle = 3, colonne = 0) {
-  const courte = cle === "Child" || cle === "OldWoman";
-  const el = sprite(`/assets/heros/${cle}/SpriteSheet.png`, 16, 16, 4, courte ? 2 : 7, echelle);
+  const el = sprite(`/assets/heros/${cle}/SpriteSheet.png`, 16, 16, 4, lignesDe(cle), echelle);
   caseSprite(el, colonne, 0);
   return el;
 }

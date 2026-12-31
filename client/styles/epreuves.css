@@ -27,6 +27,10 @@
 /* choix */
 .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; width: 100%; }
 .option { font-size: 1.15rem; overflow-wrap: anywhere; }
+/* Quatre choix : deux rangées de deux, jamais un choix seul sur sa ligne. */
+@media (min-height: 561px) {
+  .options:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+}
 
 /* saisie et pavé */
 .ligne { display: flex; align-items: center; gap: 8px; width: min(100%, 360px); }

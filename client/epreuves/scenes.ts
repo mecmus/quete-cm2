@@ -1,6 +1,6 @@
 /** Les mises en scène autres que les dalles : duel, coffre, grenouille, mots, gué. */
 import type { Zone } from "../../shared/contract";
-import { attendre, caseSprite, h, perso, sprite } from "../dom";
+import { attendre, caseSprite, h, lignesDe, perso, sprite } from "../dom";
 import { BOSS } from "../monde/boss";
 import { son } from "../son";
 import { grenouille, mots, ordre, saisieDe, texte } from "./saisies";
@@ -39,7 +39,7 @@ export const duel: FabriqueMise = (c) => {
     async reagir(correct) {
       son(correct ? "Sword" : "Hit");
       scene.classList.add(correct ? "frappe" : "riposte");
-      caseSprite(heros, 3, correct ? 4 : 0);
+      caseSprite(heros, 3, correct && lignesDe(c.skin) > 4 ? 4 : 0);
       annonce.textContent = correct ? `Touché ! Tu fais reculer ${nom}.` : `${nom[0].toUpperCase()}${nom.slice(1)} t'a touché.`;
       await attendre(700);
     },

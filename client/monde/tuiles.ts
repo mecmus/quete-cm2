@@ -12,7 +12,7 @@ export const eau = (c: number, r: number) => EAU + r * 28 + c;
 export const SOLS: Record<Zone, { uni: number; decor: number[]; chemin: [number, number] }> = {
   village: { uni: sol(0, 12), decor: [sol(1, 12), sol(2, 12), sol(3, 12), sol(4, 12)], chemin: [0, 7] },
   foret: { uni: sol(11, 12), decor: [sol(12, 12), sol(13, 12), sol(14, 12), sol(15, 12)], chemin: [11, 7] },
-  montagne: { uni: sol(0, 19), decor: [sol(1, 19), sol(2, 19), sol(3, 19), sol(4, 19)], chemin: [0, 14] },
+  montagne: { uni: sol(0, 19), decor: [sol(1, 19), sol(2, 19), sol(3, 19), sol(4, 19)], chemin: [11, 14] }, // terre brune : un chemin blanc se confondait avec la neige
   ruines: { uni: sol(0, 5), decor: [sol(1, 5), sol(2, 5), sol(3, 5), sol(4, 5)], chemin: [0, 0] },
   port: { uni: sol(11, 5), decor: [sol(12, 5), sol(13, 5), sol(14, 5), sol(15, 5)], chemin: [11, 0] },
 };

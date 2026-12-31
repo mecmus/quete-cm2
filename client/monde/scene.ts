@@ -1,11 +1,11 @@
 /** La scène Phaser : carte, héros, compagnon, personnages, monstres et épée. */
 import Phaser from "phaser";
 import type { Position, QuestStatus, Zone } from "../../shared/contract";
-import { reduit } from "../dom";
+import { lignesDe, reduit } from "../dom";
 import { son } from "../son";
 import { BOSS } from "./boss";
 import { type Carte, construireCarte, H, idx, L, type Personnage, TUILE, zoneDe } from "./carte";
-import { avancer, COLONNE, type Direction, directionDe, VECTEUR, zoomEntier } from "./deplacement";
+import { avancer, COLONNE, collision, type Direction, directionDe, VECTEUR, zoomEntier } from "./deplacement";
 import type { Entrees } from "./entrees";
 import { EAU, MODELES, type Planche } from "./tuiles";
 
@@ -34,6 +34,8 @@ export class Monde extends Phaser.Scene {
   readonly carte: Carte = construireCarte();
   private hero!: Phaser.GameObjects.Sprite;
   private ami?: Phaser.GameObjects.Sprite;
+  private skin: string;
+  private compagnon?: string;
   private epee!: Phaser.GameObjects.Rectangle;
   private monstres: Monstre[] = [];
   private marques = new Map<string, Phaser.GameObjects.Image>();
@@ -49,6 +51,7 @@ export class Monde extends Phaser.Scene {
 
   constructor(private readonly liens: Liens) {
     super("monde");
+    this.skin = liens.skin;
   }
 
   preload() {
@@ -98,7 +101,8 @@ export class Monde extends Phaser.Scene {
   }
 
   private positionSure(p?: Position) {
-    if (p && !this.bloque(Math.floor(p.x / TUILE), Math.floor(p.y / TUILE)) && p.x > 8 && p.y > 8) return p;
+    // Les buissons coupés repoussent : un héros posé dedans resterait coincé.
+    if (p && !collision(p.x, p.y, this.bloque)) return p;
     return { x: this.carte.depart.x * TUILE + 8, y: this.carte.depart.y * TUILE + 8 };
   }
 
@@ -175,25 +179,33 @@ export class Monde extends Phaser.Scene {
   }
 
   changerSkin(skin: string) {
+    this.skin = skin;
+    const poser = () => {
+      // Une tenue chargée en retard ne remplace pas celle choisie depuis.
+      if (this.skin === skin) this.hero.setTexture(`h-${skin}`, COLONNE[this.direction]);
+    };
+    if (this.textures.exists(`h-${skin}`)) return poser();
+    this.load.once(`filecomplete-spritesheet-h-${skin}`, poser);
     this.chargerHeros(skin);
-    this.load.once("complete", () => this.hero.setTexture(`h-${skin}`, COLONNE[this.direction]));
     this.load.start();
-    if (this.textures.exists(`h-${skin}`)) this.hero.setTexture(`h-${skin}`, COLONNE[this.direction]);
   }
 
   changerCompagnon(cle?: string) {
+    if (cle === this.compagnon && this.ami) return;
+    this.compagnon = cle;
     this.ami?.destroy();
     this.ami = undefined;
     if (!cle) return;
     const creer = () => {
+      if (this.compagnon !== cle) return;
       this.ami?.destroy();
       const anim = `a-${cle}`;
       if (!this.anims.exists(anim)) this.anims.create({ key: anim, frames: this.anims.generateFrameNumbers(anim, {}), frameRate: 4, repeat: -1 });
       this.ami = this.add.sprite(this.hero.x, this.hero.y + 12, anim).play(anim);
     };
     if (this.textures.exists(`a-${cle}`)) return creer();
+    this.load.once(`filecomplete-spritesheet-a-${cle}`, creer);
     this.chargerAnimal(cle);
-    this.load.once("complete", creer);
     this.load.start();
   }
 
@@ -266,7 +278,9 @@ export class Monde extends Phaser.Scene {
     this.hero.setPosition(apres.x, apres.y);
     const bouge = apres.x !== avant.x || apres.y !== avant.y;
     const col = COLONNE[this.direction];
-    this.hero.setFrame(this.coup > 0 ? 16 + col : bouge ? (Math.floor(temps / 130) % 4) * 4 + col : col).setDepth(apres.y);
+    const lignes = lignesDe(this.skin);
+    const marche = bouge ? (Math.floor(temps / 130) % Math.min(4, lignes)) * 4 + col : col;
+    this.hero.setFrame(this.coup > 0 && lignes > 4 ? 16 + col : marche).setDepth(apres.y);
 
     if (bouge) this.trace.push({ x: apres.x, y: apres.y });
     if (this.trace.length > 14) {

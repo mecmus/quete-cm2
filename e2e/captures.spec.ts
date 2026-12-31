@@ -133,3 +133,95 @@ test("boutique et parent", async ({ page }, info) => {
   await page.locator(".bons").waitFor();
   await shot("parent");
 });
+
+test("compagnon, épée, tenues et monstre", async ({ page }, info) => {
+  const shot = (n: string) => page.screenshot({ path: `${DOSSIER}/${info.project.name}-${n}.png` });
+  const { construireCarte } = await import("../client/monde/carte");
+  const marcher = async (touche: string, ms: number) => {
+    await page.keyboard.down(touche);
+    await page.clock.runFor(ms);
+    await page.keyboard.up(touche);
+  };
+  const boutique = async (rayon: string, id: string) => {
+    await page.locator(".ouvrir-boutique").click();
+    await page.getByRole("button", { name: rayon }).click();
+    await page.locator(`[data-id="${id}"]`).getByRole("button", { name: "Acheter" }).click();
+    await page.getByRole("button", { name: "Oui, j'achète" }).click();
+    await page.locator(`[data-id="${id}"]`).getByRole("button", { name: /Porter|Emmener/ }).click();
+    await shot(`boutique-${id}`);
+    await page.getByRole("button", { name: "Fermer" }).click();
+  };
+  // L'horloge est pilotée : le coup d'épée reste à l'écran le temps de la capture.
+  await page.clock.install();
+  await entrerDansLeJeu(page);
+  await boutique("Compagnons", "compagnon-Dog");
+  await page.clock.runFor(300);
+  for (const [touche, nom] of [["ArrowRight", "droite"], ["ArrowLeft", "gauche"], ["ArrowDown", "bas"]]) {
+    await marcher(touche, 900);
+    await shot(`compagnon-${nom}`);
+  }
+  for (const touche of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]) {
+    await marcher(touche, 50);
+    await page.clock.runFor(300);
+    await page.keyboard.press("Space");
+    await page.clock.runFor(60);
+    await shot(`epee-${touche}`);
+    await page.clock.runFor(400);
+  }
+  await boutique("Tenues", "skin-Eskimo");
+  await page.clock.runFor(300);
+  await marcher("ArrowRight", 500);
+  await shot("tenue-changee");
+
+  // Monstre : on attend la fin du répit puis on va à sa rencontre.
+  const monstre = construireCarte().monstres.find((m) => m.zone === "montagne")!;
+  await page.evaluate(([x, y]) => window.__quete.aller(x, y + 3), [monstre.x, monstre.y]);
+  await page.clock.runFor(500);
+  await shot("monstre-approche");
+  for (let i = 0; i < 40 && !(await page.locator("dialog.epreuve").count()); i++) {
+    await page.evaluate(([x, y]) => window.__quete.aller(x, y), [monstre.x, monstre.y]);
+    await page.clock.runFor(2500);
+  }
+  await page.locator("dialog.epreuve").waitFor();
+  await page.clock.runFor(500);
+  await shot("monstre-rencontre");
+});
+
+test("échec puis Recommencer, avec la tenue à deux lignes", async ({ page }, info) => {
+  const shot = (n: string) => page.screenshot({ path: `${DOSSIER}/${info.project.name}-${n}.png` });
+  await seConnecter(page);
+  await page.getByRole("button", { name: "Espace parent" }).click();
+  await page.getByLabel("Code parent").fill("1234");
+  await page.getByRole("button", { name: "Ouvrir l'espace parent" }).click();
+  await page.locator(".tenues label", { hasText: "Petit explorateur" }).click();
+  await shot("tenues-depart");
+  await page.getByLabel("Pseudo").fill("Zoé");
+  await page.getByRole("button", { name: "Ajouter ce joueur" }).click();
+  await page.getByRole("button", { name: "Fermer l'espace parent" }).click();
+  await page.getByRole("button", { name: "Zoé" }).click();
+  await page.waitForFunction(() => window.__quete.pret);
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(400);
+  await shot("enfant-marche");
+  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.press("Space");
+  await shot("enfant-epee");
+  const c = await commencer(page, "OldWoman");
+  await page.waitForTimeout(400);
+  await shot("enfant-duel");
+  let q = c.question;
+  for (;;) {
+    const attente = page.waitForResponse((r) => r.url().endsWith("/answer"));
+    await repondre(page, q, mauvaiseReponse(q, await bonneReponse(page, c.id)));
+    const r = (await (await attente).json()) as AnswerResult;
+    await page.locator(".continuer").click();
+    if (!r.suivante) break;
+    q = r.suivante.question;
+  }
+  await page.locator(".recommencer").waitFor();
+  await shot("echec");
+  await page.locator(".recommencer").click();
+  await page.locator("dialog.epreuve .avance").waitFor();
+  await page.waitForTimeout(400);
+  await shot("recommence");
+});

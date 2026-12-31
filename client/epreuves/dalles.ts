@@ -1,5 +1,5 @@
 /** Arène : le héros marche sur la dalle de sa réponse et y reste le temps que la jauge se remplisse. */
-import { bouton, caseSprite, h, perso } from "../dom";
+import { bouton, caseSprite, h, lignesDe, perso } from "../dom";
 import { COLONNE, type Direction, directionDe } from "../monde/deplacement";
 import { directionDeTouche } from "../monde/entrees";
 import { son } from "../son";
@@ -88,7 +88,7 @@ export function dalles(c: Contexte): Mise {
       direction = directionDe(dx, dy, direction);
     }
     heros.style.translate = `${x - 24}px ${y - 24}px`;
-    caseSprite(heros, COLONNE[direction], bouge ? Math.floor(temps / 130) % 4 : 0);
+    caseSprite(heros, COLONNE[direction], bouge ? Math.floor(temps / 130) % Math.min(4, lignesDe(c.skin)) : 0);
 
     // En route vers une autre dalle, celles que l'on traverse ne comptent pas.
     const dessus = but ? null : tuiles.findIndex((t) => x > t.offsetLeft && x < t.offsetLeft + t.offsetWidth && y > t.offsetTop && y < t.offsetTop + t.offsetHeight);
