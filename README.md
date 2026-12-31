@@ -39,6 +39,9 @@ Restaurer : arrêter le serveur, supprimer `quete.db-wal` et `quete.db-shm`, pui
     npm run typecheck
     npm test
     npm run e2e                      # Playwright : ordinateur et tablette, avec le faux serveur (port 3920)
+    npm run e2e:reel                 # Playwright : parcours complet avec le vrai serveur compilé (port 3930, base temporaire)
+
+La première fois : `npx playwright install chromium`.
 
 Jouer sans le vrai serveur : `npm run factice`, puis http://localhost:3920 (compte dupont / motdepasse, code parent 1234 ; données en mémoire). Captures d'écran : `CAPTURES=dossier npm run e2e`.
 
