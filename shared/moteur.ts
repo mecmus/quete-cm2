@@ -457,12 +457,12 @@ function fauxAnglais(q: anglais.Question, bonne: string): string[] {
   }
   const got = q.consigne.includes("got");
   if (q.theme === "be") return { affirmatif: ["am", "is", "are", "be"], negatif: ["am not", "isn't", "aren't", "don't be", "not is"], question: ["Am", "Is", "Are", "Do", "Does"] }[q.kind];
-  if (q.theme === "can") return { affirmatif: ["can", "cans", "can to", "to can"], negatif: ["can't", "don't can", "can't to", "cans not"], question: ["Can", "Do", "Does", "Cans"] }[q.kind];
+  if (q.theme === "can") return { affirmatif: ["can", "can't", "cans", "can to"], negatif: ["can't", "don't can", "can't to", "cans not"], question: ["Can", "Do", "Does", "Cans"] }[q.kind];
   if (got) return { affirmatif: ["have got", "has got", "haves got", "is got"], negatif: ["haven't got", "hasn't got", "don't got", "isn't got"], question: ["Have", "Has", "Is", "Do", "Are"] }[q.kind];
   return { affirmatif: ["have", "has", "haves", "is", "having"], negatif: ["don't have", "doesn't have", "haven't have", "doesn't has", "not have"], question: ["Do", "Does", "Is", "Are", "Has"] }[q.kind];
 }
 
-/** Anglais. 1 : phrases affirmatives. 2 : négatif et question. 3 : réponse courte (comprendre la question, puis répondre). */
+/** Anglais. 1 : phrases affirmatives (pour can : choisir can ou can't d'après la réponse Yes ou No). 2 : négatif et question. 3 : réponse courte (comprendre la question, puis répondre). */
 const langue = (theme: anglais.Theme): Def => ({
   formats: ["choix", "saisie"], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
@@ -490,15 +490,15 @@ const DEFS: Record<Sujet, Def> = {
 export const SUJETS = Object.keys(DEFS) as Sujet[];
 export const formatsDe = (sujet: Sujet): Format[] => DEFS[sujet].formats;
 
-type Options = { difficulte: Difficulte; n: number; rng?: Rng; formats?: Format[] };
+type Options = { difficulte: Difficulte; n: number; rng?: Rng; formats?: Format[]; /** Questions déjà posées, complétée au passage. */ vues?: Set<string> };
 
 /** Série mêlant plusieurs sujets à parts égales, sans doublon. Lève une erreur si elle ne peut pas atteindre `n` questions. */
-export function genererSerie({ sujets, difficulte, n, rng = Math.random, formats }: Options & { sujets: Sujet[] }): Question[] {
+export function genererSerie({ sujets, difficulte, n, rng = Math.random, formats, vues = new Set() }: Options & { sujets: Sujet[] }): Question[] {
   let actifs = shuffle(rng, sujets).map((s) => {
     const def = DEFS[s];
     return { def, formats: formats ? def.formats.filter((f) => formats.includes(f)) : def.usuels[difficulte - 1] };
   }).filter((a) => a.formats.length);
-  const out: Question[] = [], vues = new Set<string>();
+  const out: Question[] = [];
   for (let tour = 0; out.length < n && actifs.length; tour++) {
     const a = actifs[tour % actifs.length];
     let trouve = false;
@@ -515,6 +515,13 @@ export function genererSerie({ sujets, difficulte, n, rng = Math.random, formats
   }
   if (out.length < n) throw new Error(`Impossible de préparer ${n} questions (${sujets.join(", ")}, difficulté ${difficulte}).`);
   return shuffle(rng, out);
+}
+
+/** Examen d'un professeur : les bases (★) d'abord, puis le niveau du CM2 (★★), sans doublon entre les deux. */
+export function genererExamen(sujets: Sujet[], rng: Rng = Math.random): Question[] {
+  const vues = new Set<string>();
+  // le tour de rôle des sujets garantit à la grammaire une nature et une fonction dès les trois premières
+  return ([[1, 3], [2, 5]] as const).flatMap(([difficulte, n]) => genererSerie({ sujets, difficulte, n, rng, vues }));
 }
 
 export function genererQuestions({ sujet, ...opts }: Options & { sujet: string }): Question[] {

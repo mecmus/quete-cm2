@@ -65,6 +65,16 @@ describe.each(SUJETS)("sujet %s", (sujet) => {
     if (d === 3 && formatsDe(sujet).includes("saisie")) expect(formats).toContain("saisie");
   }, 60_000);
 
+  it.each([1, 2, 3] as const)("difficulté %i : aucune solution ne dépasse 70 % des questions", (d) => {
+    const r = graine(500 + d), vues = new Map<string, number>(), total = 1000;
+    for (let i = 0; i < total; i++) {
+      const solution = genererQuestions({ sujet, difficulte: d, n: 1, rng: r })[0].solution.toLowerCase();
+      vues.set(solution, (vues.get(solution) ?? 0) + 1);
+    }
+    const [frequente, fois] = [...vues].sort((a, b) => b[1] - a[1])[0];
+    expect(fois / total, frequente).toBeLessThanOrEqual(0.7);
+  }, 60_000);
+
   it("chaque format annoncé est produit", () => {
     for (const format of formatsDe(sujet)) {
       const essais = ([1, 2, 3] as const).map((d) => { try { return genererQuestions({ sujet, difficulte: d, n: 1, formats: [format as PublicQuestion["format"]], rng: graine(9) }); } catch { return []; } });
@@ -91,6 +101,20 @@ describe("moteur", () => {
     for (const q of serie("decimaux")) expect(q.corriger(q.solution.replace(",", "."))).toBe(true);
     for (const q of serie("fractions-calculer")) { const [n, d] = q.solution.split("/").map(Number); expect(q.corriger(`${n * 2}/${d * 2}`)).toBe(true); }
     for (const q of serie("can").filter((x) => x.solution.includes("can't"))) expect(q.corriger(q.solution.replace("'", "’"))).toBe(true);
+  });
+  it("can ★ : il faut lire Yes ou No, les deux réponses sortent à parts égales", () => {
+    const r = graine(11);
+    let oui = 0;
+    for (let i = 0; i < 1000; i++) {
+      const q = genererQuestions({ sujet: "can", difficulte: 1, n: 1, rng: r })[0], p = q.publique;
+      const lu = p.enonce!.match(/^Can (.+?) [a-zA-Z ]+\? (Yes|No)! .+ … [a-zA-Z ]+\.$/);
+      expect(lu, p.enonce).not.toBeNull();
+      expect(q.solution).toBe(lu![2] === "Yes" ? "can" : "can't");
+      expect([...(p as { choix: string[] }).choix].sort()).toEqual(["can", "can to", "can't", "cans"]);
+      if (q.solution === "can") oui++;
+    }
+    expect(oui).toBeGreaterThan(450);
+    expect(oui).toBeLessThan(550);
   });
   it("au passé composé avec être, le féminin est accepté", () => {
     const r = graine(3);
