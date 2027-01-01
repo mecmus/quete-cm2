@@ -48,6 +48,45 @@ export const SECRETS: Secret[] = [
   { id: "ile", nom: "L'île au trésor", zone: "port", outil: "rame", tresor: "Tresor-port", coffre: { x: 72, y: 60 }, dedans: { x: 69, y: 59, w: 6, h: 7 } },
 ];
 
+/**
+ * La mine et la crypte ne sont pas des rectangles : leur plan, case par case, depuis deux cases au-dessus et à gauche
+ * de `dedans`. « # » : paroi, « . » : sol, espace : rien de changé (dehors, ou le passage).
+ */
+const PLANS: Partial<Record<IdSecret, string[]>> = {
+  mine: [
+    "    #####    ",
+    "  ########## ",
+    " ###....#####",
+    "###......####",
+    "##.........##",
+    "##.........##",
+    " ##.......###",
+    "###......### ",
+    " ####  ##### ",
+    "   ##  ###   ",
+  ],
+  crypte: [
+    "   ###  ###   ",
+    " ############ ",
+    " ###..##..### ",
+    "###........###",
+    "  ..........##",
+    "  ..........##",
+    "###........###",
+    "####......####",
+    " ###..##..### ",
+    " ############ ",
+    "    ##  ##    ",
+  ],
+};
+
+/** Les cases d'un lieu secret : son sol et son enceinte. La clairière et l'île restent des rectangles. */
+export function plan(s: Secret): { x: number; y: number; sol: boolean }[] {
+  const { x, y, w, h } = s.dedans;
+  const lignes = PLANS[s.id] ?? Array.from({ length: h + 4 }, (_, j) => Array.from({ length: w + 4 }, (_, i) => (i >= 2 && j >= 2 && i < w + 2 && j < h + 2 ? "." : "#")).join(""));
+  return lignes.flatMap((l, j) => [...l].flatMap((c, i) => (c === " " ? [] : [{ x: x - 2 + i, y: y - 2 + j, sol: c === "." }])));
+}
+
 /** Les passages fermés, dans l'enceinte de chaque zone secrète. La barque n'est jamais retirée. */
 export const OBSTACLES: Obstacle[] = [
   { id: "tronc", outil: "hache", x: 11, y: 61, w: 2, h: 2 },
@@ -100,9 +139,13 @@ export const POSES: [NomModele, number, number][] = [
   ["cabane", 35, 50], ["filet", 38, 63], ["caisse", 44, 63], ["tonneau", 45, 63], ["tonneau", 51, 64], ["panneau", 51, 52], ["panneau", 61, 63], ["tonneau", 62, 64], ["caisse", 60, 64],
   ["navire", 38, 68], ["navire", 53, 69], ["nenuphar", 11, 52], ["nenuphar", 14, 53], ["nenuphar", 56, 30],
   // les trésors : ce qui entoure les coffres
-  ["geantRose", 7, 59], ["minerai", 11, 4], ["mineraiBleu", 12, 4], ["geode", 16, 4], ["cristal", 17, 7], ["cristalRose", 10, 8], ["minerai", 18, 9], ["cristal", 11, 6],
-  ["statueOrbe", 83, 57], ["statueOrbe", 90, 57], ["colonne", 82, 61], ["colonne", 91, 61], ["crane", 85, 62], ["osselets", 88, 63], ["gravats", 84, 58],
+  ["geantRose", 7, 59], ["minerai", 12, 4], ["mineraiBleu", 13, 4], ["geode", 16, 6], ["cristal", 17, 7], ["cristalRose", 11, 7], ["minerai", 15, 9], ["cristal", 11, 6],
+  ["statueOrbe", 84, 57], ["statueOrbe", 88, 57], ["colonne", 84, 61], ["colonne", 89, 61], ["crane", 85, 62], ["osselets", 88, 63], ["gravats", 84, 58],
   ["geantVert", 72, 56], ["bambou", 74, 58], ["bambou", 69, 58], ["arbreRond", 69, 64], ["arbrePale", 73, 63], ["cailloux", 70, 61], ["cailloux", 74, 62], ["caisse", 74, 61], ["tonneau", 70, 59], ["herbes", 71, 63], ["touffe", 69, 61], ["fougere", 72, 64],
+  // la clairière : des arbres en fleurs et un tapis de fleurs, qu'on ne voit nulle part ailleurs
+  ["arbreRose", 2, 58], ["arbreRose", 10, 57], ["arbreRose", 1, 62], ["arbreRose", 5, 64], ["arbreRose", 9, 64],
+  ...[[4, 60], [5, 60], [6, 60], [8, 60], [9, 60], [4, 61], [7, 61], [10, 60], [4, 62], [8, 62], [9, 62], [4, 63], [5, 63], [7, 63], [9, 63], [10, 63]]
+    .map(([x, y], i): [NomModele, number, number] => [(["tulipe", "marguerite", "fleurette", "tournesol"] as const)[i % 4], x, y]),
   // les maisons sans professeur : porte close (posée après la maison, en bas, deuxième colonne)
   ["porteClose", 45, 11], ["porteClose", 32, 9], ["porteClose", 36, 52],
 ];

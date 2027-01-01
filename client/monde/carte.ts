@@ -4,7 +4,7 @@ import type { Domaine } from "../../shared/professeurs";
 import { QUETES } from "../../shared/quetes";
 import { semer, type Objet } from "./decor";
 import { dedans, H, hasard, idx, L, type Point, type Rect, zoneDe } from "./geo";
-import { DEPART, EAUX, FALAISES, FONTAINE, HUBS, ILE, MAISONS, OBSTACLES, type Obstacle, PLACE, PLACES, PONTON, POSES, QUAIS, SECRETS } from "./lieux";
+import { DEPART, EAUX, FALAISES, FONTAINE, HUBS, ILE, MAISONS, OBSTACLES, type Obstacle, PLACE, PLACES, plan, PONTON, POSES, QUAIS, SECRETS } from "./lieux";
 import { MODELES, type NomModele } from "./tuiles";
 
 export * from "./geo";
@@ -117,9 +117,8 @@ export function construireCarte(quetes: Quest[] = QUETES): Carte {
   paver(PONTON, SOL.ponton);
   paver(ILE, SOL.herbe);
   paver(PLACE, SOL.place);
-  const [mine, crypte] = [SECRETS[1].dedans, SECRETS[2].dedans];
-  paver(mine, SOL.dalles);
-  paver(crypte, SOL.dalles);
+  const [mine, crypte] = [plan(SECRETS[1]), plan(SECRETS[2])];
+  for (const c of [...mine, ...crypte]) if (c.sol) paver({ x: c.x, y: c.y, w: 1, h: 1 }, SOL.dalles);
 
   marquer(murs, FONTAINE);
   marquer(occupe, FONTAINE);
@@ -158,16 +157,13 @@ export function construireCarte(quetes: Quest[] = QUETES): Carte {
   const passage = new Uint8Array(L * H);
   for (const o of OBSTACLES) if (o.id !== "barque") marquer(passage, o);
   for (const s of SECRETS.slice(0, 3)) {
-    const ext = gonfler(s.dedans, 2);
-    for (let y = ext.y; y < ext.y + ext.h; y++)
-      for (let x = ext.x; x < ext.x + ext.w; x++) {
-        const interieur = x >= s.dedans.x && y >= s.dedans.y && x < s.dedans.x + s.dedans.w && y < s.dedans.y + s.dedans.h;
-        if (interieur || passage[idx(x, y)]) continue;
-        murs[idx(x, y)] = 1;
-        if (s.id !== "clairiere") falaises[idx(x, y)] = 1;
-        occupe[idx(x, y)] = s.id === "clairiere" ? 0 : 1;
-      }
-    marquer(reserve, s.dedans);
+    for (const { x, y, sol } of plan(s)) {
+      if (sol) reserve[idx(x, y)] = 1;
+      if (sol || passage[idx(x, y)]) continue;
+      murs[idx(x, y)] = 1;
+      if (s.id !== "clairiere") falaises[idx(x, y)] = 1;
+      occupe[idx(x, y)] = s.id === "clairiere" ? 0 : 1;
+    }
   }
   passage.forEach((libre, i) => {
     if (!libre) return;
@@ -185,12 +181,11 @@ export function construireCarte(quetes: Quest[] = QUETES): Carte {
   for (const [nom, x, y] of POSES) if (nom === "porteClose") marquer(occupe, { x: x - 3, y: y - 3, w: 7, h: 8 });
 
   // La mine est ceinte de rochers ; les plateaux portent quelques pierres et sapins.
-  const mineExt = gonfler(mine, 2);
-  for (let y = mineExt.y; y < mineExt.y + mineExt.h; y += 2)
-    for (let x = mineExt.x; x < mineExt.x + mineExt.w; x += 2) {
-      const dehors = x < mine.x || y < mine.y || x >= mine.x + mine.w - 1 || y >= mine.y + mine.h;
-      if (dehors && murs[idx(x, y)] && murs[idx(x + 1, y + 1)] && !passage[idx(x, y)] && !passage[idx(x + 1, y)]) poser(r() < 0.7 ? "rocherGris" : "aiguilleGrise", x, y - (r() < 0.3 ? 1 : 0));
-    }
+  const solMine = new Set(mine.filter((c) => c.sol).map((c) => idx(c.x, c.y)));
+  const paroi = (x: number, y: number) => murs[idx(x, y)] === 1 && !solMine.has(idx(x, y)) && !passage[idx(x, y)];
+  for (const { x, y } of mine)
+    // Un rocher tous les deux pas, décalé d'une rangée à l'autre : la silhouette reste irrégulière.
+    if (x % 2 === (y >> 1) % 2 && y % 2 === 0 && paroi(x, y) && paroi(x + 1, y) && paroi(x, y + 1) && paroi(x + 1, y + 1)) poser(r() < 0.7 ? "rocherGris" : "aiguilleGrise", x, y - (r() < 0.4 ? 1 : 0));
   for (const f of FALAISES)
     for (let n = 0; n < (f.w * f.h) / 7; n++) {
       const x = f.x + Math.floor(r() * (f.w - 1)), y = f.y + Math.floor(r() * (f.h - 2));

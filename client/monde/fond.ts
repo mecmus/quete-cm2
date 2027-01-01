@@ -1,7 +1,7 @@
 /** Le sol, peint une seule fois dans une grande image : transitions douces, chemins, eau, falaises et ombres. */
 import type Phaser from "phaser";
 import { type Carte, dedans, grain, H, idx, L, SOL, TUILE, zoneDe, zonePeinte } from "./carte";
-import { ILE, PLACE, PONTON, SECRETS, EAUX } from "./lieux";
+import { ILE, plan, PLACE, PONTON, SECRETS, EAUX } from "./lieux";
 import { MODELES, raccord, RIVES, SOLS } from "./tuiles";
 
 type Source = CanvasImageSource;
@@ -86,6 +86,21 @@ function peindreEauEtChemins(g: Dessin, carte: Carte, floor: Source, water: Sour
     for (let x = PONTON.x; x < PONTON.x + PONTON.w; x++) if (dedans(x, y)) tuile(g, water, x - PONTON.x, y === PONTON.y + PONTON.h - 1 ? 14 : 13, x, y);
 }
 
+/** La clairière secrète : une herbe claire en rond, dorée au centre, que l'herbe sombre de la forêt n'a pas. */
+function peindreClairiere(g: Dessin, floor: Source) {
+  const { x, y, w, h } = SECRETS[0].dedans;
+  const cx = (x + w / 2) * TUILE, cy = (y + h / 2) * TUILE;
+  for (let j = y - 1; j < y + h + 1; j++)
+    for (let i = x - 1; i < x + w + 1; i++)
+      if (Math.hypot((i + 0.5 - x - w / 2) / (w / 2 + 1), (j + 0.5 - y - h / 2) / (h / 2 + 1)) < 0.9 + grain(i, j) * 0.15)
+        tuile(g, floor, ...(grain(i, j) < 0.35 ? SOLS.village.decor[(i + j) % SOLS.village.decor.length] : SOLS.village.uni), i, j);
+  const halo = g.createRadialGradient(cx, cy, 4, cx, cy, (w / 2) * TUILE);
+  halo.addColorStop(0, "rgba(255,240,150,0.55)");
+  halo.addColorStop(1, "rgba(255,240,150,0)");
+  g.fillStyle = halo;
+  g.fillRect(cx - w * TUILE, cy - w * TUILE, 2 * w * TUILE, 2 * w * TUILE);
+}
+
 /** La place du village, le sol des salles secrètes et le sable de l'île. */
 function peindrePaves(g: Dessin, floor: Source, pave: Source) {
   const bord = (v: number, debut: number, n: number) => (v === debut ? 0 : v === debut + n - 1 ? 2 : 1);
@@ -95,7 +110,8 @@ function peindrePaves(g: Dessin, floor: Source, pave: Source) {
   for (let y = PLACE.y + 1; y < PLACE.y + PLACE.h - 1; y++) for (let x = PLACE.x + 1; x < PLACE.x + PLACE.w - 1; x++) tuile(g, pave, 1, 1, x, y);
   g.drawImage(pave, 15 * TUILE, 0, 4 * TUILE, 4 * TUILE, 46.5 * TUILE, 36 * TUILE, 4 * TUILE, 4 * TUILE);
   for (const [s, c, r] of [[SECRETS[1], 12, 13], [SECRETS[2], 1, 13]] as const)
-    for (let y = s.dedans.y; y < s.dedans.y + s.dedans.h; y++) for (let x = s.dedans.x; x < s.dedans.x + s.dedans.w; x++) tuile(g, pave, c, r, x, y);
+    for (const p of plan(s)) if (p.sol) tuile(g, pave, c, r, p.x, p.y);
+  peindreClairiere(g, floor);
   for (let y = ILE.y; y < ILE.y + ILE.h; y++) for (let x = ILE.x; x < ILE.x + ILE.w; x++) tuile(g, floor, ...SOLS.port.uni, x, y);
 }
 

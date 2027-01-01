@@ -22,9 +22,9 @@ function animer(scene: Phaser.Scene, cle: string, debut: number, fin: number, fr
 
 const DRAPEAUX: [string, number, number][] = [
   ["drapeau", 43, 33], ["drapeau", 53, 33], ["drapeau-jaune", 43, 40], ["drapeau-jaune", 53, 40], ["drapeau", 46, 24], ["drapeau", 50, 24],
-  ["drapeau-jaune", 46, 63], ["drapeau", 48, 63], ["drapeau-jaune", 63, 62], ["drapeau", 74, 59], ["drapeau", 82, 58], ["drapeau", 91, 58],
+  ["drapeau-jaune", 46, 63], ["drapeau", 48, 63], ["drapeau-jaune", 63, 62], ["drapeau", 74, 59], ["drapeau", 82, 59], ["drapeau", 91, 59],
 ];
-const TORCHES: [number, number][] = [[82, 57], [91, 57], [10, 4], [18, 4]];
+const TORCHES: [number, number][] = [[85, 58], [90, 58], [11, 5], [16, 5]];
 
 /** Rend les images du décor, à montrer seulement près de la caméra. */
 export function poserDecor(scene: Phaser.Scene, carte: Carte): Phaser.GameObjects.Image[] {
