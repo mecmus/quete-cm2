@@ -1,11 +1,12 @@
 /** Espace parent : suivi, validation des bons, réglages, récompenses. */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import type { Matiere, ParentOverview } from "../shared/contract";
+import type { Domaine, Matiere, ParentOverview } from "../shared/contract";
 import { getCours } from "../shared/generateurs/cours";
+import { DOMAINES } from "../shared/professeurs";
 import { gardes } from "./comptes";
 import { transaction } from "./db";
-import { bons, minutesPrises, mouvement, points } from "./etat";
+import { badges, bons, domainesActifs, minutesPrises, mouvement, points } from "./etat";
 import { chaine, entier, Erreur, ids, objet, type Contexte } from "./outils";
 
 const NOTIONS_MAX = 5;
@@ -13,7 +14,7 @@ const RECOMPENSES_MAX = 30;
 
 export function routesParent(app: FastifyInstance, ctx: Contexte) {
   const { db, maintenant } = ctx;
-  const { parent } = gardes(ctx);
+  const { parent, monEnfant } = gardes(ctx);
   const preHandler = parent;
 
   const vue = (familleId: string): ParentOverview => {
@@ -33,6 +34,7 @@ export function routesParent(app: FastifyInstance, ctx: Contexte) {
         return {
           enfant: { ...e }, points: p.solde, pointsCumules: p.cumules,
           minutesCetteSemaine: minutesPrises(db, e.id, maintenant()),
+          domaines: domainesActifs(db, e.id), badges: badges(db, e.id),
           matieres: matieres.map((m) => ({ ...m })),
           notionsARevoir: erreurs.map((n) => ({ cours: n.cours, titre: getCours(n.cours)?.titre ?? n.cours, erreurs: n.erreurs })),
         };
@@ -60,6 +62,20 @@ export function routesParent(app: FastifyInstance, ctx: Contexte) {
   app.put<{ Body: { limiteEcranMinutes: number } }>("/api/parent/settings", { preHandler, schema: { body: objet({ limiteEcranMinutes: entier(0, 7 * 24 * 60) }) } },
     async (req) => {
       db.prepare("UPDATE familles SET limite_ecran = ? WHERE id = ?").run(req.body.limiteEcranMinutes, req.compte.famille_id);
+      return vue(req.compte.famille_id);
+    });
+
+  const domaines = { type: "array", maxItems: DOMAINES.length, uniqueItems: true, items: { type: "string", enum: DOMAINES } };
+  app.put<{ Body: { domaines: Domaine[] }; Params: { id: string } }>("/api/parent/children/:id/domaines",
+    { preHandler: [parent, monEnfant], schema: { params: ids("id"), body: objet({ domaines }) } },
+    async (req) => {
+      const actifs = req.body.domaines;
+      if (!actifs.length) throw new Erreur(400, "Gardez au moins un domaine.");
+      transaction(db, () => {
+        db.prepare("DELETE FROM domaines_coupes WHERE enfant_id = ?").run(req.enfant.id);
+        const couper = db.prepare("INSERT INTO domaines_coupes VALUES (?, ?)");
+        for (const d of DOMAINES) if (!actifs.includes(d)) couper.run(req.enfant.id, d);
+      });
       return vue(req.compte.famille_id);
     });
 

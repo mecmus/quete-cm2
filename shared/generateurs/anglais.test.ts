@@ -73,8 +73,12 @@ describe("anglais : règles de forme", () => {
     expect(check(q, "Do")).toBe(false);
   });
   it("can : une seule forme, can't / cannot acceptés, jamais « cans »", () => {
-    const he = get("can", "affirmatif", (q) => q.phrase.startsWith("He "));
+    const he = get("can", "affirmatif", (q) => q.phrase.startsWith("Can he ") && q.phrase.includes("? Yes! He … "));
     expect(check(he, "can")).toBe(true);
+    expect(check(he, "can't")).toBe(false);
+    const non = get("can", "affirmatif", (q) => q.phrase.includes("? No! "));
+    expect(check(non, "can't") && check(non, "cannot")).toBe(true);
+    expect(check(non, "can")).toBe(false);
     expect(check(he, "cans")).toBe(false);
     expect(check(he, "to can")).toBe(false);
     const n = get("can", "negatif", () => true);

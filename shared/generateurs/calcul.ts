@@ -54,7 +54,7 @@ const FACILE: Record<Theme, (r: Rng) => Q> = {
 const NORMAL: Record<Theme, (r: Rng) => Q> = {
   mental: (r) => {
     const k = pick(r, ["table", "x10", "div", "complement"]);
-    if (k === "table") { const a = int(r, 2, 9), b = int(r, 2, 9); return q("mental", `${a} × ${b} = ?`, String(a * b), "Récite la table.", nb(a * (b + 1), a * (b - 1), (a + 1) * b, a + b)); }
+    if (k === "table") { const a = int(r, 3, 9), b = int(r, 6, 9); return q("mental", `${a} × ${b} = ?`, String(a * b), "Récite la table.", nb(a * (b + 1), a * (b - 1), (a + 1) * b, a + b)); }
     if (k === "x10") { const a = int(r, 2, 99), m = pick(r, [10, 100, 1000]); return q("mental", `${a} × ${fr(m)} = ?`, fr(a * m), `Multiplier par ${fr(m)}, c'est ajouter ${String(m).length - 1} zéro(s) à un nombre entier.`, nb(a * m * 10, (a * m) / 10, a + m)); }
     if (k === "div") { const b = int(r, 2, 9), x = int(r, 2, 9); return q("mental", `${b * x} : ${b} = ?`, String(x), `Cherche dans la table de ${b}.`, nb(x + 1, x - 1, b * x - b, b)); }
     const a = int(r, 1, 99); return q("mental", `${a} + ? = 100`, String(100 - a), "Complète d'abord jusqu'à la dizaine suivante, puis jusqu'à 100.", nb(110 - a, 90 - a, 100 + a));
@@ -113,11 +113,12 @@ const EXPERT: Record<Theme, (r: Rng) => Q> = {
   },
   fractions: (r) => NORMAL.fractions(r),
   "grands-nombres": (r) => {
-    const m = int(r, 2, 999), k = int(r, 1, 999), u = int(r, 1, 999);
+    // des classes à compléter par des zéros
+    const m = int(r, 2, 999), k = int(r, 1, 99), u = int(r, 1, 99);
     const n = m * 1e6 + k * 1e3 + u;
     if (r() < 0.5) return q("grands-nombres", `Écris en chiffres : ${m} millions ${k} mille ${u}.`, fr(n), "Trois chiffres par classe : on complète avec des zéros.", [`${m}${k}${u}`, ...nb(n + 1000 * 9, m * 1e6 + k + u * 1000, m * 1e5 + k * 1e3 + u)]);
-    const ajout = pick(r, [10_000, 100_000, 1_000_000]);
-    return q("grands-nombres", `Combien font ${fr(n)} + ${fr(ajout)} ?`, fr(n + ajout), "Seuls certains chiffres changent : repère la bonne classe.", nb(n + ajout * 10, n + ajout / 10, n - ajout));
+    const cible = (m + 1) * 1e6, reste = cible - n;
+    return q("grands-nombres", `${fr(n)} + ? = ${fr(cible)}`, fr(reste), "Complète d'abord les unités, puis la classe des mille.", nb(reste + 1000, reste - 1000, reste + 1_000_000));
   },
 };
 

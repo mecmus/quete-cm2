@@ -4,7 +4,7 @@ import { QUETES } from "../../shared/quetes";
 import { bouton, fenetre, h } from "../dom";
 
 export const REGIONS: Record<Zone, string> = { village: "Le village", foret: "La forêt des mots", montagne: "La montagne des nombres", ruines: "Les ruines du temps", port: "Le port anglais" };
-export const ETATS: Record<QuestStatus, string> = { disponible: "! À faire", verrouillee: "🔒 Verrouillée", reussie: "✓ Réussie" };
+export const ETATS: Record<QuestStatus, string> = { disponible: "! À faire", verrouillee: "🔒 Verrouillée", reussie: "✓ Réussie", hors_programme: "Hors programme" };
 
 export function ouvrirJournal(etat: GameState, suivie: string | undefined, suivre: (id: string) => void): void {
   const f = fenetre("panneau journal", "Journal des quêtes");
