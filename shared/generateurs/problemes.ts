@@ -68,17 +68,26 @@ function facile(r: Rng): Probleme {
   return { ...base, enonce: `${p} remplit ${a} sachets avec ${b} bonbons dans chaque sachet.`, question: "Combien de bonbons cela fait-il ?", reponse: String(a * b), unite: "bonbons", etapes: [`${a} × ${b} = ${a * b}`], pieges: [String(a + b), String(a * (b + 1)), String(a * (b - 1))] };
 }
 
-/** Niveau 3 : plusieurs calculs à enchaîner, grands nombres. */
+/** Niveau 3 : trois calculs ou plus à enchaîner, grands nombres. */
 function expert(r: Rng): Probleme {
   const c = int(r, 4, 12), e = int(r, 22, 31), a = int(r, 6, 15), place = int(r, 7, 19), car = int(r, 24, 95) * 10;
-  const billets = c * e * place, [p] = pick(r, PRENOMS);
-  const base = { type: "etapes" as const, cours: "calcul/problemes",
-    enonce: `L'école de ${p} emmène au musée ${c} classes de ${e} élèves et ${a} adultes. Le billet coûte ${place} € par élève, c'est gratuit pour les adultes. Le car coûte ${fr(car)} €.` };
-  if (r() < 0.5) return { ...base, question: "Combien coûte la sortie en tout ?", reponse: fr(billets + car), unite: "€",
-    etapes: [`Élèves : ${c} × ${e} = ${c * e}`, `Billets : ${c * e} × ${place} = ${fr(billets)} €`, `Total : ${fr(billets)} + ${fr(car)} = ${fr(billets + car)} €`],
+  const billets = c * e * place, total = billets + car, [p] = pick(r, PRENOMS);
+  const base = { type: "etapes" as const, cours: "calcul/problemes" };
+  const debut = `L'école ${/^[AEIOUYH]/.test(p) ? `d'${p}` : `de ${p}`} emmène au musée ${c} classes de ${e} élèves et ${a} adultes.`;
+  const prix = `${debut} Le billet coûte ${place} € par élève, c'est gratuit pour les adultes. Le car coûte ${fr(car)} €.`;
+  const couts = [`Élèves : ${c} × ${e} = ${c * e}`, `Billets : ${c * e} × ${place} = ${fr(billets)} €`, `Total : ${fr(billets)} + ${fr(car)} = ${fr(total)} €`];
+  const k = pick(r, ["total", "reste", "cars"]);
+  if (k === "total") return { ...base, enonce: prix, question: "Combien coûte la sortie en tout ?", reponse: fr(total), unite: "€", etapes: couts,
     pieges: [fr(billets), fr((c * e + a) * place + car), fr(c * e + car)] };
-  return { ...base, question: "Combien de personnes partent au musée ?", reponse: String(c * e + a), unite: "personnes",
-    etapes: [`Élèves : ${c} × ${e} = ${c * e}`, `Personnes : ${c * e} + ${a} = ${c * e + a}`], pieges: [String(c * e), String(c + e + a), String(e * a + c)] };
+  if (k === "reste") {
+    const aide = int(r, 10, 30) * 10;
+    return { ...base, enonce: `${prix} La coopérative de l'école paie ${fr(aide)} €.`, question: "Combien reste-t-il à payer ?", reponse: fr(total - aide), unite: "€",
+      etapes: [...couts, `Reste : ${fr(total)} − ${fr(aide)} = ${fr(total - aide)} €`], pieges: [fr(total), fr(total + aide), fr(billets - aide)] };
+  }
+  const gens = c * e + a, places = pick(r, [45, 50, 55]), cars = Math.ceil(gens / places);
+  return { ...base, enonce: `${debut} Un car a ${places} places.`, question: "Combien de cars faut-il au minimum ?", reponse: String(cars), unite: "cars",
+    etapes: [`Élèves : ${c} × ${e} = ${c * e}`, `Personnes : ${c * e} + ${a} = ${gens}`, `${gens} : ${places} = ${Math.floor(gens / places)} reste ${gens % places}`, `Il faut ${cars} cars`],
+    pieges: [String(cars - 1), String(cars + 1), String(gens)] };
 }
 
 export function makeProblemes(n: number, types: Type[], r: Rng = Math.random, niveau: Niveau = 2): Probleme[] {
