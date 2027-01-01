@@ -1,0 +1,7 @@
+[
+  {"op": "add", "path": "/spec/listeners/-", "value": {
+    "name": "websecure-quete", "hostname": "quete.mous.ovh", "port": 8443, "protocol": "HTTPS",
+    "allowedRoutes": {"namespaces": {"from": "All"}},
+    "tls": {"mode": "Terminate", "certificateRefs": [{"group": "", "kind": "Secret", "name": "quete-tls", "namespace": "quete-cm2"}]}
+  }}
+]
