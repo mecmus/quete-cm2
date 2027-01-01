@@ -5,7 +5,7 @@ import { bouton, fenetre, h, sprite, visage } from "../dom";
 import { BOSS } from "../monde/boss";
 import { SECRETS } from "../monde/lieux";
 import { son } from "../son";
-import { aReussirDabord, OU, profDeLOutil } from "./logique";
+import { aReussirDabord, invitation, OU, profDeLOutil } from "./logique";
 import { choixDuNiveau } from "./niveaux";
 
 const EPREUVES: Record<Mode, string> = { dalles: "Les dalles", duel: "Un duel", coffre: "Le cadenas", grenouille: "La grenouille", mots: "Les mots gravés", gue: "Le gué" };
@@ -50,7 +50,7 @@ export function parler(q: Quest, etat: GameState, commencer: (n: Difficulte) => 
   const lignes = statut === "hors_programme"
     ? ["Cette aventure n'est pas à ton programme en ce moment.", q.gardien ? "Ce n'est pas un souci : le grand défi ne te demandera pas mon cristal." : "Va voir les autres habitants, ils t'attendent !"]
     : statut === "verrouillee" ? ["Pas encore ! J'ai besoin que tu sois plus fort.", aReussirDabord(q, etat)]
-      : statut === "reussie" ? [...q.dialogue.succes, "Tu veux rejouer ? Un niveau plus difficile rapporte bien plus."] : q.dialogue.intro;
+      : statut === "reussie" ? [...q.dialogue.succes, invitation(q, e)] : q.dialogue.intro;
   replique({
     nom: q.pnjNom,
     portrait: portrait(q.pnj),

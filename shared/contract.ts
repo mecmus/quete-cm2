@@ -63,8 +63,8 @@ export type Voucher = {
 };
 export type GameState = {
   enfant: Child; points: number; pointsCumules: number; reductibleRestantAujourdhui: number;
-  /** `niveau` : meilleur niveau réussi. `gains` : le maximum encore à gagner à chaque niveau, sans faute compris. */
-  quetes: { id: string; statut: QuestStatus; sansFaute: boolean; niveau?: Difficulte; gains: { niveau: Difficulte; max: number }[] }[];
+  /** `niveau` : meilleur niveau réussi. `gains` : à chaque niveau, le maximum encore à gagner (sans faute compris) et s'il est maîtrisé. */
+  quetes: { id: string; statut: QuestStatus; sansFaute: boolean; niveau?: Difficulte; gains: { niveau: Difficulte; max: number; maitrise: boolean }[] }[];
   badges: Domaine[]; outils: Outil[];
   /** Domaines actifs, choisis par un parent. */
   domaines: Domaine[];

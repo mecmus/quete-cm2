@@ -24,11 +24,14 @@ export const OUTILS: Record<Outil, { effet: string; ou: string }> = {
   bottes: { effet: "Tu marches bien plus vite.", ou: "Elles agissent toutes seules, partout." },
 };
 
-export type ChoixNiveau = { niveau: Difficulte; max: number; reussi: boolean; part: number };
+export type ChoixNiveau = { niveau: Difficulte; max: number; reussi: boolean; maitrise: boolean; part: number };
 
 /** Les niveaux jouables avec ce qu'ils peuvent encore rapporter ; `part` compare chacun au plus généreux. */
 export function choixNiveaux(q: Quest, e: EtatQuete | undefined): ChoixNiveau[] {
-  const gains = q.niveaux.map((niveau) => ({ niveau, max: e?.gains.find((g) => g.niveau === niveau)?.max ?? 0 }));
+  const gains = q.niveaux.map((niveau) => {
+    const g = e?.gains.find((x) => x.niveau === niveau);
+    return { niveau, max: g?.max ?? 0, maitrise: !!g?.maitrise };
+  });
   const plus = Math.max(1, ...gains.map((g) => g.max));
   return gains.map((g) => ({ ...g, reussi: e?.niveau !== undefined && g.niveau <= e.niveau, part: g.max / plus }));
 }
@@ -36,6 +39,14 @@ export function choixNiveaux(q: Quest, e: EtatQuete | undefined): ChoixNiveau[] 
 /** Après une réussite : le niveau juste au-dessus, s'il n'a jamais été réussi. */
 export function niveauAuDessus(q: Quest, e: EtatQuete | undefined, joue: Difficulte): ChoixNiveau | undefined {
   return choixNiveaux(q, e).find((c) => c.niveau > joue && !c.reussi);
+}
+
+/** Ce que propose le personnage d'une quête déjà réussie. Maîtriser est une réussite : on félicite, puis on propose. */
+export function invitation(q: Quest, e: EtatQuete | undefined): string {
+  const choix = choixNiveaux(q, e);
+  if (choix.every((c) => c.maitrise)) return "Tu maîtrises toute cette quête, bravo ! D'autres quêtes t'attendent.";
+  if (choix.some((c) => c.maitrise)) return "Bravo pour ce que tu maîtrises ! Essaie un niveau plus difficile : il rapporte bien plus.";
+  return choix.length > 1 ? "Tu veux rejouer ? Un niveau plus difficile rapporte bien plus." : "Tu veux rejouer ?";
 }
 
 /** La marque d'un personnage, d'après les quêtes qu'il donne. */

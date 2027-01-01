@@ -2,7 +2,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { TENUES_DE_DEPART } from "../shared/boutique";
 import type { Difficulte, Domaine, GameState, Outil, Voucher, Zone } from "../shared/contract";
-import { debutSemaineParis, gainMaximum, jourParis, minutesCetteSemaine, reductibleRestant } from "../shared/points";
+import { debutSemaineParis, estMaitrise, gainMaximum, jourParis, minutesCetteSemaine, type Reussite, reductibleRestant } from "../shared/points";
 import { DOMAINES, PROFESSEURS } from "../shared/professeurs";
 import { QUETES } from "../shared/quetes";
 import { statuts } from "../shared/regles";
@@ -39,10 +39,18 @@ export function minutesPrises(db: DatabaseSync, enfantId: string, instant: numbe
   return minutesCetteSemaine(lignes, instant);
 }
 
-/** Quêtes et examens (« examen-<domaine> ») réussis, avec le meilleur niveau. */
-export function reussites(db: DatabaseSync, enfantId: string): Map<string, { sansFaute: boolean; niveau: Difficulte }> {
-  const lignes = db.prepare("SELECT quete_id, sans_faute, niveau FROM reussites WHERE enfant_id = ?").all(enfantId) as { quete_id: string; sans_faute: number; niveau: Difficulte }[];
-  return new Map(lignes.map((l) => [l.quete_id, { sansFaute: !!l.sans_faute, niveau: l.niveau }]));
+/** Quêtes et examens (« examen-<domaine> ») réussis : le meilleur niveau et le détail par niveau. */
+export function reussites(db: DatabaseSync, enfantId: string): Map<string, Reussite> {
+  const lignes = db.prepare(`SELECT r.quete_id, r.sans_faute, r.niveau, n.niveau AS joue, n.nombre, n.sans_faute AS parfait
+    FROM reussites r LEFT JOIN reussites_niveaux n USING (enfant_id, quete_id) WHERE r.enfant_id = ?`).all(enfantId) as
+    { quete_id: string; sans_faute: number; niveau: Difficulte; joue: Difficulte | null; nombre: number; parfait: number }[];
+  const faites = new Map<string, Reussite>();
+  for (const l of lignes) {
+    const fait = faites.get(l.quete_id) ?? { sansFaute: !!l.sans_faute, niveau: l.niveau, niveaux: {} };
+    if (l.joue !== null) fait.niveaux[l.joue] = { reussites: l.nombre, sansFaute: !!l.parfait };
+    faites.set(l.quete_id, fait);
+  }
+  return faites;
 }
 
 export function domainesActifs(db: DatabaseSync, enfantId: string): Domaine[] {
@@ -77,7 +85,7 @@ export function etatDeJeu({ db, maintenant }: Contexte, enfantId: string): GameS
       const fait = faites.get(q.id);
       return {
         id: q.id, statut: ouvertes.get(q.id)!, sansFaute: fait?.sansFaute ?? false, ...(fait && { niveau: fait.niveau }),
-        gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait?.niveau, reduit) })),
+        gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait, reduit), maitrise: !!fait && estMaitrise(niveau, fait) })),
       };
     }),
     badges: acquis, outils, domaines: actifs,

@@ -27,7 +27,7 @@ const retour = (page: Page) => page.getByRole("button", { name: "Retourner dans 
 test("choix du niveau : gains, coeurs, bilan et invitation au niveau au-dessus", async ({ page }) => {
   await entrerDansLeJeu(page);
   const dialogue = await parlerA(page, "OldMan");
-  await expect(dialogue.locator(".niveau .gain strong")).toHaveText(["115", "325", "840"]);
+  await expect(dialogue.locator(".niveau .gain strong")).toHaveText(["58", "165", "420"]);
   await expect(dialogue.locator(".meilleur")).toContainText("pas encore réussie");
   const c = await epreuveLancee(page, () => dialogue.locator('[data-niveau="1"]').click());
   expect(c).toMatchObject({ niveau: 1, coeursMax: 3 });
@@ -35,11 +35,38 @@ test("choix du niveau : gains, coeurs, bilan et invitation au niveau au-dessus",
   await expect(page.getByRole("img", { name: "3 coeurs sur 3" })).toBeVisible();
   await jouerTout(page, c);
   await expect(page.locator(".niveau-joue")).toHaveText("★");
-  await expect(page.locator(".bilan .points")).toHaveText("+40");
-  await expect(page.locator(".bilan .bonus")).toHaveText("+75");
+  await expect(page.locator(".bilan .points")).toHaveText("+20");
+  await expect(page.locator(".bilan .bonus")).toHaveText("+38");
   await expect(page.locator(".defi")).toContainText("★★ Moyen");
   const suivant = await epreuveLancee(page, () => page.getByRole("button", { name: "Essayer ★★" }).click());
   expect(suivant.niveau).toBe(2);
+});
+
+test("un niveau maîtrisé le dit, avec le petit gain ; tout maîtrisé, on propose une autre quête", async ({ page }) => {
+  await entrerDansLeJeu(page);
+  const jouer = async (niveau: number) => {
+    const dialogue = await parlerA(page, "OldMan");
+    await jouerTout(page, await epreuveLancee(page, () => dialogue.locator(`[data-niveau="${niveau}"]`).click()));
+  };
+  await jouer(1);
+  await expect(page.locator(".bilan .maitrise")).toHaveText("✓ Niveau ★ Facile maîtrisé, bravo !");
+  await retour(page);
+
+  let dialogue = await parlerA(page, "OldMan");
+  await expect(dialogue.locator(".replique")).toContainText("un niveau plus difficile");
+  await expect(dialogue.locator(".niveau .gain strong")).toHaveText(["2", "127", "383"]);
+  await expect(dialogue.locator('[data-niveau="1"] .deja')).toHaveText("✓ Maîtrisé");
+  await expect(dialogue.locator(".niveau .maitrise")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+
+  // Le niveau le plus haut, sans faute : les trois sont maîtrisés.
+  await jouer(3);
+  await expect(page.locator(".bilan .maitrise")).toContainText("D'autres quêtes t'attendent");
+  await retour(page);
+  dialogue = await parlerA(page, "OldMan");
+  await expect(dialogue.locator(".replique")).toContainText("D'autres quêtes t'attendent");
+  await expect(dialogue.locator(".niveau .maitrise")).toHaveCount(3);
+  await expect(dialogue.locator(".niveau .gain strong")).toHaveText(["2", "5", "12"]);
 });
 
 test("un gardien n'a qu'un niveau : pas de choix, mais le gain est affiché", async ({ page }) => {
@@ -48,7 +75,7 @@ test("un gardien n'a qu'un niveau : pas de choix, mais le gain est affiché", as
   await entrerSansRemise(page);
   const dialogue = await parlerA(page, "GiantBamboo");
   await expect(dialogue.locator(".niveau")).toHaveCount(0);
-  await expect(dialogue.locator(".gain-seul")).toContainText("jusqu'à 600 points");
+  await expect(dialogue.locator(".gain-seul")).toContainText("jusqu'à 308 points");
 });
 
 test("la leçon : une fiche par page, puis l'annonce de l'examen", async ({ page }) => {

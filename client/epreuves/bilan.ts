@@ -21,6 +21,14 @@ const resume = (fin: Fin) => h("dl", { class: "gains" },
 
 const plafond = (fin: Fin) => fin.plafondAtteint && h("p", { class: "douce" }, "Tu as atteint le maximum de points d'entraînement pour aujourd'hui. Les nouvelles quêtes rapportent toujours.");
 
+/** Le niveau qu'on vient de réussir est-il maîtrisé ? Et toute la quête ? */
+function maitrise(q: Quest, fin: Fin) {
+  const gains = fin.etat.quetes.find((x) => x.id === q.id)?.gains ?? [];
+  if (!gains.find((g) => g.niveau === fin.niveau)?.maitrise) return false;
+  const tout = gains.every((g) => g.maitrise);
+  return h("p", { class: "medaille maitrise" }, `✓ Niveau ${etoiles(fin.niveau)} ${NOMS_NIVEAUX[fin.niveau]} maîtrisé, bravo !${tout ? " D'autres quêtes t'attendent." : ""}`);
+}
+
 const confettis = () => h("div", { class: "confettis", "aria-hidden": "true" }, ...Array.from({ length: 18 }, (_, i) => {
   const c = h("span");
   c.style.left = `${(i * 53) % 100}%`;
@@ -75,6 +83,7 @@ export function bilan(f: Fenetre, j: Joue, fin: Fin): Promise<Suite> {
       tenue && h("div", { class: "lot tenue-gagnee" }, perso(tenue.sprite!, 5), h("strong", {}, `Tenue exclusive : ${tenue.nom}`), h("p", {}, "Porte-la depuis la boutique, au rayon Tenues.")),
       resume(fin),
       fin.sansFaute && fin.reussie && h("p", { class: "medaille" }, "★ Sans aucune faute !"),
+      !!q && fin.reussie && maitrise(q, fin),
       fin.cristal && h("p", { class: "cristal-gagne" }, h("span", { class: `cristal ${fin.cristal}`, "aria-hidden": "true" }), "Tu as gagné un cristal !"),
       plafond(fin),
       h("p", {}, `Tu as maintenant ${fin.etat.points} points.`),

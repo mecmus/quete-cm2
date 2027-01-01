@@ -2,24 +2,31 @@ import { describe, expect, it } from "vitest";
 import type { GameState } from "../../shared/contract";
 import { DOMAINES } from "../../shared/professeurs";
 import { QUETES } from "../../shared/quetes";
-import { aReussirDabord, basculerMatiere, choixNiveaux, cocheMatiere, cristaux, issueExamen, niveauAuDessus, resumeCristaux, statutPersonnage } from "./logique";
+import { aReussirDabord, basculerMatiere, choixNiveaux, cocheMatiere, cristaux, invitation, issueExamen, niveauAuDessus, resumeCristaux, statutPersonnage } from "./logique";
 
 const quete = (id: string) => QUETES.find((q) => q.id === id)!;
 const etat = (statuts: Record<string, GameState["quetes"][number]["statut"]> = {}, plus: Partial<GameState> = {}) =>
   ({ quetes: QUETES.map((q) => ({ id: q.id, statut: statuts[q.id] ?? "disponible", sansFaute: false, gains: [] })), cristaux: [], ...plus }) as unknown as GameState;
-const gains = [{ niveau: 1 as const, max: 12 }, { niveau: 2 as const, max: 300 }, { niveau: 3 as const, max: 600 }];
+const gains = [{ niveau: 1 as const, max: 12, maitrise: true }, { niveau: 2 as const, max: 300, maitrise: false }, { niveau: 3 as const, max: 600, maitrise: false }];
 
 describe("choix du niveau", () => {
   const e = { id: "village-bienvenue", statut: "reussie" as const, sansFaute: false, niveau: 1 as const, gains };
   it("compare les gains et marque ce qui est déjà réussi", () => {
     expect(choixNiveaux(quete("village-bienvenue"), e)).toEqual([
-      { niveau: 1, max: 12, reussi: true, part: 0.02 }, { niveau: 2, max: 300, reussi: false, part: 0.5 }, { niveau: 3, max: 600, reussi: false, part: 1 },
+      { niveau: 1, max: 12, reussi: true, maitrise: true, part: 0.02 }, { niveau: 2, max: 300, reussi: false, maitrise: false, part: 0.5 }, { niveau: 3, max: 600, reussi: false, maitrise: false, part: 1 },
     ]);
   });
   it("invite au niveau juste au-dessus, tant qu'il n'est pas réussi", () => {
     expect(niveauAuDessus(quete("village-bienvenue"), e, 1)?.niveau).toBe(2);
     expect(niveauAuDessus(quete("village-bienvenue"), { ...e, niveau: 3 }, 1)).toBeUndefined();
     expect(niveauAuDessus(quete("village-bienvenue"), e, 3)).toBeUndefined();
+  });
+  it("propose plus difficile, puis une autre quête quand tout est maîtrisé", () => {
+    const q = quete("village-bienvenue");
+    const avec = (...maitrises: boolean[]) => ({ ...e, gains: gains.map((g, i) => ({ ...g, maitrise: maitrises[i] })) });
+    expect(invitation(q, avec(false, false, false))).toContain("Tu veux rejouer");
+    expect(invitation(q, avec(true, false, false))).toContain("un niveau plus difficile");
+    expect(invitation(q, avec(true, true, true))).toContain("D'autres quêtes");
   });
   it("ne propose que les niveaux de la quête", () => {
     expect(choixNiveaux(quete("village-final"), undefined).map((c) => c.niveau)).toEqual([3]);

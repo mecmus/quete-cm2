@@ -3,13 +3,13 @@ import { randomUUID } from "node:crypto";
 import type { AnswerResult, Challenge, Child, Difficulte, Domaine, GameState, Matiere, Outil, Position, Quest, Zone } from "../shared/contract";
 import { SUJETS_DOMAINE } from "../shared/domaines";
 import { fiche, genererExamen, genererSerie, type Question } from "../shared/moteur";
-import { coeurs, gainEpreuve, pointsReponse } from "../shared/points";
+import { coeurs, gainEpreuve, pointsReponse, type Reussite } from "../shared/points";
 import { DOMAINES, PROFESSEURS } from "../shared/professeurs";
 import { formatsQuete, QUETES } from "../shared/quetes";
 import { statuts, sujetsEntrainement, tirage } from "../shared/regles";
 
 export type Joueur = {
-  enfant: Child; points: number; cumules: number; reduit: number; reussies: Map<string, { sansFaute: boolean; niveau: Difficulte }>;
+  enfant: Child; points: number; cumules: number; reduit: number; reussies: Map<string, Reussite>;
   skins: Set<string>; compagnons: Set<string>; compagnon?: string; position?: Position; badges: Set<Domaine>; domaines: Domaine[];
   stats: Map<Matiere, [number, number]>; erreurs: Map<string, number>;
 };
@@ -88,14 +88,21 @@ export function repondre(j: Joueur, e: Epreuve, reponse: string, etat: () => Gam
 function terminer(j: Joueur, e: Epreuve, etat: () => GameState): NonNullable<AnswerResult["fin"]> {
   const q = e.quete, reussie = e.coeurs > 0, sansFaute = reussie && e.erreurs === 0;
   const cle = q?.id ?? (e.domaine && `examen-${e.domaine}`);
-  const avant = cle ? j.reussies.get(cle) : undefined, meilleur = avant?.niveau;
-  const record = !!cle && reussie && (!meilleur || e.niveau > meilleur);
-  const premiere = record && !meilleur;
-  const g = gainEpreuve({ pointsReponses: e.gagnes, niveau: e.niveau, record, meilleur, sansFaute, dejaReduitAujourdhui: j.reduit });
+  const avant = cle ? j.reussies.get(cle) : undefined;
+  const acquis = cle ? { ...avant, badge: !!e.domaine && j.badges.has(e.domaine) } : undefined;
+  const g = gainEpreuve({ pointsReponses: e.gagnes, niveau: e.niveau, reussie, acquis, sansFaute, dejaReduitAujourdhui: j.reduit });
+  const premiere = g.tarif === "plein" && !avant;
   j.points += g.points + g.bonus;
   j.cumules += g.points + g.bonus;
   j.reduit += g.reduit;
-  if (cle && reussie) j.reussies.set(cle, { sansFaute: sansFaute || !!avant?.sansFaute, niveau: record ? e.niveau : meilleur! });
+  if (cle && reussie) {
+    const ici = avant?.niveaux[e.niveau];
+    j.reussies.set(cle, {
+      sansFaute: sansFaute || !!avant?.sansFaute,
+      niveau: avant && avant.niveau > e.niveau ? avant.niveau : e.niveau,
+      niveaux: { ...avant?.niveaux, [e.niveau]: { reussites: (ici?.reussites ?? 0) + 1, sansFaute: sansFaute || !!ici?.sansFaute } },
+    });
+  }
   let badge: Domaine | undefined;
   if (e.domaine && reussie && e.erreurs <= 1 && !j.badges.has(e.domaine)) {
     badge = e.domaine;

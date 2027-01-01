@@ -279,12 +279,12 @@ describe("épreuves", () => {
     await repondre(c, url, epreuve.id, 2, bonne(epreuve.id));
     const derniere = bonne(epreuve.id);
     const fin = (await repondre(c, url, epreuve.id, 3, derniere)).corps.fin!;
-    expect(fin).toMatchObject({ reussie: true, sansFaute: true, points: 40, bonus: 75, plafondAtteint: false });
+    expect(fin).toMatchObject({ reussie: true, sansFaute: true, points: 20, bonus: 38, plafondAtteint: false });
     expect((await repondre(c, url, epreuve.id, 3, derniere)).code).toBe(409);
     expect((await repondre(c, url, epreuve.id, 4, derniere)).code).toBe(409);
-    expect(fin.etat).toMatchObject({ points: 115, pointsCumules: 115 });
+    expect(fin.etat).toMatchObject({ points: 58, pointsCumules: 58 });
     expect(fin.etat.quetes.find((q) => q.id === "village-bienvenue")).toMatchObject({ statut: "reussie", sansFaute: true, niveau: 1 });
-    expect(solde(id)).toBe(115);
+    expect(solde(id)).toBe(58);
   });
 
   it("repose une question ratée une seule fois, à moitié prix, avec la fiche", async () => {
@@ -296,7 +296,7 @@ describe("épreuves", () => {
     expect(r.fiche?.regle).toBeTruthy();
     for (let i = 1; i < 4; i++) expect((await repondre(c, url, epreuve.id, i, bonne(epreuve.id))).corps.suivante!.total).toBe(5);
     const fin = (await repondre(c, url, epreuve.id, 4, bonne(epreuve.id))).corps.fin!;
-    expect(fin).toMatchObject({ reussie: true, sansFaute: false, points: 35, bonus: 50 });
+    expect(fin).toMatchObject({ reussie: true, sansFaute: false, points: 17, bonus: 25 });
 
     // Ratée deux fois : elle ne revient pas une troisième.
     const bis = await jouer(c, url, { questId: "village-panier" }, [0, 4]);
@@ -306,11 +306,11 @@ describe("épreuves", () => {
   it("s'arrête à 0 coeur : échec, points réduits, pas de quête réussie", async () => {
     const { c, url, id } = await famille();
     const fin = await jouer(c, url, { questId: "village-bienvenue" }, [2, 3, 4]);
-    expect(fin).toMatchObject({ reussie: false, sansFaute: false, points: 6, bonus: 0, reponses: 5 }); // 30 % de 20
+    expect(fin).toMatchObject({ reussie: false, sansFaute: false, points: 3, bonus: 0, reponses: 5 }); // 30 % de 10
     expect(fin.etat.quetes.find((q) => q.id === "village-bienvenue")!.statut).toBe("disponible");
-    expect(solde(id)).toBe(6);
+    expect(solde(id)).toBe(3);
     // On recommence aussitôt, et la première réussite garde son bonus.
-    expect((await jouer(c, url, { questId: "village-bienvenue" })).bonus).toBe(75);
+    expect((await jouer(c, url, { questId: "village-bienvenue" })).bonus).toBe(38);
   });
 
   it("expire après 2 h, et une nouvelle épreuve remplace l'ouverte", async () => {
@@ -333,7 +333,7 @@ describe("épreuves", () => {
     app = await demarrer();
     expect((await repondre(c, url, epreuve.id, 1, attendue)).corps.correct).toBe(true);
     for (let i = 2; i < 7; i++) expect((await repondre(c, url, epreuve.id, i, bonne(epreuve.id))).code).toBe(200);
-    expect(solde(id)).toBe(5 * 10 + 5 + 50);
+    expect(solde(id)).toBe(5 * 5 + 2 + 25);
   });
 
   it("chaque quête se régénère à l'identique d'après ce qui est figé dans l'épreuve", () => {
@@ -347,20 +347,20 @@ describe("épreuves", () => {
     }
   });
 
-  it("plafonne les rejeux à 150 points par jour de Paris", async () => {
+  it("plafonne les gains réduits à 75 points par jour de Paris", async () => {
     const { c, url, id } = await famille();
     await jouer(c, url, { questId: "village-bienvenue" });
     const rejeu = await jouer(c, url, { questId: "village-bienvenue" });
-    expect(rejeu).toMatchObject({ points: 12, bonus: 0, plafondAtteint: false });
-    expect(rejeu.etat.reductibleRestantAujourdhui).toBe(138);
+    expect(rejeu).toMatchObject({ points: 2, bonus: 0, plafondAtteint: false });
+    expect(rejeu.etat.reductibleRestantAujourdhui).toBe(73);
     let fin = rejeu;
-    for (let i = 0; i < 20 && !fin.plafondAtteint; i++) fin = await jouer(c, url, { questId: "village-bienvenue" });
+    for (let i = 0; i < 20 && !fin.plafondAtteint; i++) fin = await jouer(c, url, { training: "foret" });
     expect(fin.plafondAtteint).toBe(true);
-    expect((await jouer(c, url, { training: "foret" })).points).toBe(0);
-    expect(solde(id)).toBe(115 + 150);
+    expect((await jouer(c, url, { questId: "village-bienvenue" })).points).toBe(0);
+    expect(solde(id)).toBe(58 + 75);
     maintenant += JOUR;
-    expect((await etat(c, url)).reductibleRestantAujourdhui).toBe(150);
-    expect((await jouer(c, url, { training: "foret" })).points).toBe(22); // 30 % de 3 × 25
+    expect((await etat(c, url)).reductibleRestantAujourdhui).toBe(75);
+    expect((await jouer(c, url, { training: "foret" })).points).toBe(11); // 30 % de 3 × 13
   });
 
   it("remet les quatre cristaux, puis ouvre et réussit le combat final", async () => {
@@ -405,22 +405,22 @@ describe("niveaux au choix", () => {
     const { c, url, id } = await famille();
     const jouerNiveau = (niveau: number, rater: number[] = []) => jouer(c, url, { questId: "village-bienvenue", niveau }, rater);
     const gains = async () => (await etat(c, url)).quetes.find((q) => q.id === "village-bienvenue")!.gains.map((g) => g.max);
-    expect(await gains()).toEqual([115, 325, 840]);
-    expect(await jouerNiveau(1)).toMatchObject({ points: 40, bonus: 75, niveau: 1 });
-    expect(await gains()).toEqual([12, 250, 765]);
-    expect(await jouerNiveau(2)).toMatchObject({ points: 100, bonus: 150, niveau: 2 }); // (150 − 50) × 1,5
-    // Un échec au niveau supérieur ne paie que 30 % et ne change pas le meilleur niveau.
+    expect(await gains()).toEqual([58, 165, 420]);
+    expect(await jouerNiveau(1)).toMatchObject({ points: 20, bonus: 38, niveau: 1 });
+    expect(await gains()).toEqual([2, 127, 383]);
+    expect(await jouerNiveau(2)).toMatchObject({ points: 52, bonus: 75, niveau: 2 }); // (75 − 25) × 1,5
+    // Un échec à un niveau supérieur jamais réussi ne paie que 30 % et ne change pas le meilleur niveau.
     expect(await jouerNiveau(3, [0, 1, 2])).toMatchObject({ reussie: false, bonus: 0 });
     expect((await etat(c, url)).quetes.find((q) => q.id === "village-bienvenue")!.niveau).toBe(2);
-    expect(await jouerNiveau(3)).toMatchObject({ points: 240, bonus: 375, niveau: 3 }); // (400 − 150) × 1,5
-    expect(await jouerNiveau(3)).toMatchObject({ points: 72, bonus: 0 });
-    expect(await jouerNiveau(1)).toMatchObject({ points: 12, bonus: 0 });
+    expect(await jouerNiveau(3)).toMatchObject({ points: 120, bonus: 188, niveau: 3 }); // (200 − 75) × 1,5 = 187,5
+    expect(await jouerNiveau(3)).toMatchObject({ points: 12, bonus: 0 });
+    expect(await jouerNiveau(1)).toMatchObject({ points: 2, bonus: 0 });
     expect((await etat(c, url)).points).toBe(solde(id));
   });
 
   it("première réussite directement en ★★★ : tout le bonus ; le niveau par défaut est le plus bas", async () => {
     const { c, url } = await famille();
-    expect(await jouer(c, url, { questId: "village-bienvenue", niveau: 3 })).toMatchObject({ points: 240, bonus: 600 });
+    expect(await jouer(c, url, { questId: "village-bienvenue", niveau: 3 })).toMatchObject({ points: 120, bonus: 300 });
     expect((await commencer(c, url, { questId: "village-panier" })).niveau).toBe(1);
     expect((await commencer(c, url, { questId: "village-panier", niveau: 2 })).question.difficulte).toBe(2);
   });
@@ -443,11 +443,11 @@ describe("professeurs, outils et trésors", () => {
   });
 
   it.each([
-    // 3 questions ★ (10) puis 5 ★★ (25) ; une question reprise vaut la moitié de son propre niveau.
-    [[], { points: 155, bonus: 225 }, "calcul"],
-    [[0], { points: 150, bonus: 150 }, "calcul"],
-    [[3], { points: 142, bonus: 150 }, "calcul"],
-    [[0, 3], { points: 137, bonus: 150 }, undefined],
+    // 3 questions ★ (5) puis 5 ★★ (13) ; une question reprise vaut la moitié de son propre niveau.
+    [[], { points: 80, bonus: 113 }, "calcul"],
+    [[0], { points: 77, bonus: 75 }, "calcul"],
+    [[3], { points: 73, bonus: 75 }, "calcul"],
+    [[0, 3], { points: 70, bonus: 75 }, undefined],
   ])("examen avec les erreurs %j : badge à une erreur au plus", async (rater, gain, badge) => {
     const { c, url, id } = await famille();
     const fin = await examen(c, url, "calcul", rater);
@@ -460,9 +460,10 @@ describe("professeurs, outils et trésors", () => {
   it("donne le badge et l'outil une seule fois, le bonus à la première réussite seulement", async () => {
     const { c, url, id } = await famille();
     expect(await examen(c, url, "anglais", [0, 1, 2])).toMatchObject({ reussie: false, bonus: 0 });
-    expect(await examen(c, url, "anglais", [0, 1])).toMatchObject({ reussie: true, bonus: 150 });
-    expect(await examen(c, url, "anglais")).toMatchObject({ badge: "anglais", outil: "rame", points: 46, bonus: 0 });
+    expect(await examen(c, url, "anglais", [0, 1])).toMatchObject({ reussie: true, bonus: 75 });
+    expect(await examen(c, url, "anglais")).toMatchObject({ badge: "anglais", outil: "rame", points: 24, bonus: 0 }); // 30 % : pas encore maîtrisé
     const encore = await examen(c, url, "anglais");
+    expect(encore.points).toBe(8); // 10 % : le badge vaut maîtrise
     expect([encore.badge, encore.outil, encore.bonus]).toEqual([undefined, undefined, 0]);
     expect(encore.etat).toMatchObject({ badges: ["anglais"], outils: ["rame"], points: solde(id) });
     const vue = (await c<ParentOverview>("GET", "/api/parent/overview")).corps.enfants[0];
@@ -490,7 +491,7 @@ describe("professeurs, outils et trésors", () => {
     await examen(c, url, "conjugaison");
     const fin = await jouer(c, url, { questId: "tresor-foret" });
     expect(fin.epreuve).toMatchObject({ niveau: 3, total: 8 });
-    expect(fin).toMatchObject({ reussie: true, points: 480, bonus: 600, tenue: "Master" });
+    expect(fin).toMatchObject({ reussie: true, points: 240, bonus: 300, tenue: "Master" });
     expect(fin.etat.skins).toContain("Master");
     expect(await boutique()).toEqual([expect.objectContaining({ id: "skin-Master", possede: true })]);
     expect((await c("POST", `${url}/buy`, { itemId: "skin-Master" })).code).toBe(404);
@@ -571,7 +572,7 @@ describe("domaines choisis par le parent", () => {
       expect(r.corps.correct).toBe(true);
       if (r.corps.fin) break;
     }
-    expect(solde(id)).toBe(6 * 25 + 225);
+    expect(solde(id)).toBe(6 * 13 + 113);
     await c("POST", "/api/parent/unlock", { pin: "1234" });
     await regler(c, id, DOMAINES);
     expect((await statutsDe(c, url))["foret-bibliotheque"]).toBe("reussie");
@@ -608,7 +609,7 @@ describe("migration d'une base 0.1", () => {
 
     app = await demarrer();
     db = new DatabaseSync(join(dossier, "quete.db"));
-    expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 2 });
+    expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 3 });
     const c = navigateur();
     expect((await c("POST", "/api/login", { login: "dupont", password: "motdepasse" })).code).toBe(200);
     const url = "/api/children/e1";
@@ -618,12 +619,111 @@ describe("migration d'une base 0.1", () => {
     expect(e.quetes.filter((q) => q.statut === "reussie").map((q) => [q.id, q.niveau, q.sansFaute])).toEqual([
       ["village-bienvenue", 1, true], ["foret-bibliotheque", 2, true], ["foret-grimoire", 3, true],
     ]);
+    expect(db.prepare("SELECT quete_id, niveau, nombre, sans_faute FROM reussites_niveaux ORDER BY niveau").all()).toEqual([
+      { quete_id: "village-bienvenue", niveau: 1, nombre: 1, sans_faute: 1 },
+      { quete_id: "foret-bibliotheque", niveau: 2, nombre: 1, sans_faute: 1 },
+      { quete_id: "foret-grimoire", niveau: 3, nombre: 1, sans_faute: 1 },
+    ]);
     expect(db.prepare("SELECT COUNT(*) AS n FROM reponses").get()).toEqual({ n: 1 });
     expect((await repondre(c, url, "ep", 0, "a")).code).toBe(410);
-    // Rejouer au niveau déjà réussi en 0.1 est au tarif réduit ; le dépasser paie la différence.
-    expect(await jouer(c, url, { questId: "foret-bibliotheque", niveau: 2 })).toMatchObject({ points: 45, bonus: 0 });
-    expect(await jouer(c, url, { questId: "foret-bibliotheque", niveau: 3 })).toMatchObject({ points: 360, bonus: 375 });
+    // Réussie sans faute en 0.1 : maîtrisée, donc 10 % ; la dépasser paie la différence.
+    expect(await jouer(c, url, { questId: "foret-bibliotheque", niveau: 2 })).toMatchObject({ points: 7, bonus: 0 });
+    expect(await jouer(c, url, { questId: "foret-bibliotheque", niveau: 3 })).toMatchObject({ points: 180, bonus: 188 });
     expect((await etat(c, url)).points).toBe(solde("e1"));
+  });
+});
+
+describe("migration d'une base en version 2", () => {
+  it("garde solde et réussites, et compte chacune une fois à son niveau", async () => {
+    await app.close();
+    db.close();
+    for (const suffixe of ["", "-wal", "-shm"]) rmSync(join(dossier, `quete.db${suffixe}`), { force: true });
+
+    const ancienne = new DatabaseSync(join(dossier, "quete.db"));
+    ancienne.exec(`${MIGRATIONS[0]}; ${MIGRATIONS[1]}; PRAGMA user_version = 2;`);
+    const inserer = (sql: string, ...valeurs: (string | number | null)[]) => ancienne.prepare(sql).run(...valeurs);
+    inserer("INSERT INTO familles VALUES ('f1', 'dupont', ?, ?, 120, ?)", await hacher("motdepasse"), await hacher("1234"), maintenant);
+    inserer("INSERT INTO enfants VALUES ('e1', 'f1', 'Zoé', 'Boy', NULL, NULL, NULL, ?)", maintenant);
+    inserer("INSERT INTO reussites (enfant_id, quete_id, sans_faute, niveau) VALUES ('e1', 'village-bienvenue', 0, 2)");
+    inserer("INSERT INTO reussites (enfant_id, quete_id, sans_faute, niveau) VALUES ('e1', 'village-panier', 1, 1)");
+    inserer("INSERT INTO mouvements (enfant_id, type, montant, reference, jour, cree_le) VALUES ('e1', 'gain', 900, 'a', '2026-03-01', ?)", maintenant);
+    inserer("INSERT INTO mouvements (enfant_id, type, montant, reference, jour, cree_le) VALUES ('e1', 'achat', -200, 'b', '2026-03-02', ?)", maintenant);
+    ancienne.close();
+
+    app = await demarrer();
+    db = new DatabaseSync(join(dossier, "quete.db"));
+    expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 3 });
+    expect(db.prepare("SELECT quete_id, niveau, nombre, sans_faute FROM reussites_niveaux ORDER BY niveau").all()).toEqual([
+      { quete_id: "village-panier", niveau: 1, nombre: 1, sans_faute: 1 },
+      { quete_id: "village-bienvenue", niveau: 2, nombre: 1, sans_faute: 0 },
+    ]);
+    const c = navigateur();
+    expect((await c("POST", "/api/login", { login: "dupont", password: "motdepasse" })).code).toBe(200);
+    const url = "/api/children/e1";
+    const e = await etat(c, url);
+    expect(e).toMatchObject({ points: 700, pointsCumules: 900 });
+    const maitrises = (id: string) => e.quetes.find((q) => q.id === id)!.gains.map((g) => g.maitrise);
+    expect(maitrises("village-bienvenue")).toEqual([true, false, false]);
+    expect(maitrises("village-panier")[0]).toBe(true);
+    // Deuxième réussite en ★★ : 30 % cette fois, maîtrisé ensuite.
+    expect((await jouer(c, url, { questId: "village-bienvenue", niveau: 2 })).points).toBe(15);
+    expect((await jouer(c, url, { questId: "village-bienvenue", niveau: 2 })).points).toBe(5);
+    expect((await etat(c, url)).points).toBe(solde("e1"));
+  });
+});
+
+describe("maîtrise", () => {
+  const ID = "village-bienvenue";
+  const gainsDe = async (c: Client, url: string) => (await etat(c, url)).quetes.find((q) => q.id === ID)!.gains;
+  const jouerNiveau = (c: Client, url: string, niveau: number, rater: number[] = []) => jouer(c, url, { questId: ID, niveau }, rater);
+  const maitrises = async (c: Client, url: string) => (await gainsDe(c, url)).map((g) => g.maitrise);
+
+  it("réussi avec une faute : 30 % ; après la deuxième réussite : 10 %", async () => {
+    const { c, url, id } = await famille();
+    await jouerNiveau(c, url, 1, [0]);
+    expect(await maitrises(c, url)).toEqual([false, false, false]);
+    expect(await jouerNiveau(c, url, 1, [0])).toMatchObject({ points: 5, bonus: 0 }); // 30 % de 17
+    expect(await maitrises(c, url)).toEqual([true, false, false]);
+    expect(await jouerNiveau(c, url, 1)).toMatchObject({ points: 2, bonus: 0 }); // 10 % de 20
+    expect((await etat(c, url)).points).toBe(solde(id));
+  });
+
+  it("sans faute : 10 % aussitôt, même en cas d'échec", async () => {
+    const { c, url, id } = await famille();
+    await jouerNiveau(c, url, 1);
+    expect(await maitrises(c, url)).toEqual([true, false, false]);
+    expect(await jouerNiveau(c, url, 1)).toMatchObject({ points: 2, bonus: 0 });
+    expect(await jouerNiveau(c, url, 1, [2, 3, 4])).toMatchObject({ reussie: false, points: 1, bonus: 0 }); // 10 % de 10
+    expect((await etat(c, url)).points).toBe(solde(id));
+  });
+
+  it("un niveau inférieur est maîtrisé à 10 % ; monter reste à plein tarif", async () => {
+    const { c, url, id } = await famille();
+    await jouerNiveau(c, url, 2, [0]);
+    expect(await maitrises(c, url)).toEqual([true, false, false]);
+    expect(await jouerNiveau(c, url, 1)).toMatchObject({ points: 2, bonus: 0 });
+    expect(await jouerNiveau(c, url, 3)).toMatchObject({ points: 120, bonus: 188 });
+    expect(await maitrises(c, url)).toEqual([true, true, true]);
+    expect((await etat(c, url)).points).toBe(solde(id));
+  });
+
+  it("le gain affiché est le gain crédité, plafond compris", async () => {
+    const { c, url, id } = await famille();
+    const verifier = async (niveau: number) => {
+      const annonce = (await gainsDe(c, url)).find((g) => g.niveau === niveau)!.max;
+      const avant = solde(id);
+      const fin = await jouerNiveau(c, url, niveau);
+      expect(fin.points + fin.bonus).toBe(annonce);
+      expect(solde(id) - avant).toBe(annonce);
+    };
+    await jouerNiveau(c, url, 1, [0]);
+    for (const niveau of [1, 1, 2, 2, 1, 3, 3]) await verifier(niveau);
+    // Presque au plafond : le gain annoncé est rogné de la même façon.
+    db.prepare("UPDATE mouvements SET reduit = 70 WHERE id = (SELECT MAX(id) FROM mouvements)").run();
+    db.prepare("UPDATE mouvements SET reduit = 0 WHERE id < (SELECT MAX(id) FROM mouvements)").run();
+    await verifier(3);
+    await verifier(3);
+    expect((await etat(c, url)).points).toBe(solde(id));
   });
 });
 
@@ -718,7 +818,7 @@ describe("boutique et parents", () => {
     const { c, url, id } = await famille();
     await jouer(c, url, { questId: "village-bienvenue" });
     expect((await c<Session>("DELETE", url)).corps.enfants).toEqual([]);
-    for (const table of ["mouvements", "epreuves", "reponses", "reussites"])
+    for (const table of ["mouvements", "epreuves", "reponses", "reussites", "reussites_niveaux"])
       expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE enfant_id = ?`).get(id)).toEqual({ n: 0 });
   });
 });
