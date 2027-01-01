@@ -1,8 +1,8 @@
 /** Déroulement d'une épreuve : questions, correction, fiche après une erreur, récompense. */
 import type { Answer, AnswerResult, Challenge, Fiche, GameState, Mode, Quest, Zone } from "../../shared/contract";
 import { api, ErreurApi, SessionPerdue } from "../api";
-import { bouton, confirmer, fenetre, type Fenetre, h, perso, visage } from "../dom";
-import { BOSS } from "../monde/boss";
+import { bouton, confirmer, fenetre, type Fenetre, h, perso } from "../dom";
+import { portrait } from "../ecrans/dialogue";
 import { persister } from "../reseau";
 import { musique, type Piste, son } from "../son";
 import { dalles } from "./dalles";
@@ -53,7 +53,7 @@ function bilan(f: Fenetre, d: Demande, c: Challenge, fin: NonNullable<AnswerResu
     const encore = !fin.reussie && bouton("Recommencer", () => resoudre(true), { class: "recommencer" });
     f.corps.replaceChildren(h("section", { class: "bilan", "aria-live": "polite" },
       h("h2", {}, fin.reussie ? "Épreuve réussie !" : "Plus de coeurs pour cette fois"),
-      q ? h("div", { class: "parole" }, visage(q.pnj in BOSS ? "boss" : "heros", q.pnj),
+      q ? h("div", { class: "parole" }, portrait(q.pnj),
         h("div", {}, h("strong", {}, q.pnjNom), ...(fin.reussie ? q.dialogue.succes : q.dialogue.echec).map((l) => h("p", {}, l))))
         : h("p", {}, fin.reussie ? "Bel entraînement !" : "Tu peux recommencer quand tu veux."),
       fin.reussie && perso(d.skin, 4),

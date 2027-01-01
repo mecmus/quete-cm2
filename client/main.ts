@@ -1,5 +1,6 @@
 /** Point d'entrée du client : enchaîne les écrans. */
 import type { Child, Session } from "../shared/contract";
+import type { Outil } from "../shared/professeurs";
 import { api, quandSessionPerdue } from "./api";
 import { fermerTout, h } from "./dom";
 import { ecranConnexion } from "./ecrans/connexion";
@@ -90,6 +91,13 @@ if (import.meta.env.MODE !== "production") {
       aller(x: number, y: number) {
         partie?.scene.placer(x, y);
       },
+      lieu: () => partie?.lieu(),
+      /** Pose le héros juste devant la porte d'un professeur, tourné vers elle. */
+      porte(domaine: string) {
+        const m = partie?.scene.carte.maisons.find((x) => x.domaine === domaine);
+        if (m) partie!.scene.placer(m.porte.x, m.porte.y + 1, "haut");
+      },
+      outils: (o: Outil[]) => partie?.scene.definirOutils(o),
     },
   });
 } else if ("serviceWorker" in navigator) {
