@@ -2,7 +2,8 @@
 
 ## 0.2.0
 Le jeu s'appelle désormais « Les Gardiens du Savoir ».
-- Niveau au choix avant chaque quête (★, ★★, ★★★), avec le gain encore possible ; barème 10 / 25 / 60 points et bonus 50 / 150 / 400.
+- Niveau au choix avant chaque quête (★, ★★, ★★★), avec le gain encore possible ; barème 5 / 13 / 30 points et bonus 25 / 75 / 200, rejeux à 30 % plafonnés à 75 points par jour.
+- Maîtrise : un niveau réussi sans faute, réussi deux fois ou dépassé est marqué « Maîtrisé » et ne rapporte plus que 10 %.
 - Huit professeurs dans leurs maisons : leçon en fiches, examen de 8 questions, badge et outil avec une erreur au plus.
 - Huit outils : ils ouvrent quatre lieux secrets et leurs trésors (tenues exclusives), chassent les monstres, ajoutent un cœur ou font marcher plus vite.
 - Panneau « Badges et outils ».

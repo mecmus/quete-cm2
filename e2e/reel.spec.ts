@@ -69,7 +69,7 @@ async function ouvrirEpreuve(page: Page, bouton: "Commencer" | "Rejouer"): Promi
   while (await dialogue.locator(".suivant").count()) await dialogue.locator(".suivant").click();
   const reponse = page.waitForResponse((r) => r.url().endsWith("/challenges") && r.request().method() === "POST");
   // Le niveau le plus bas : la carte ★ du choix.
-  await expect(dialogue).toContainText(bouton === "Rejouer" ? "Tu veux rejouer" : "Essayons ensemble");
+  await expect(dialogue).toContainText(bouton === "Rejouer" ? "un niveau plus difficile" : "Essayons ensemble");
   await dialogue.locator('[data-niveau="1"]').click();
   return (await reponse).json() as Promise<Challenge>;
 }
@@ -145,16 +145,17 @@ test("de la création de la famille au bon d'écran validé", async ({ page, con
     await entrer(page);
     await allerVoirLeon(page);
     const fin = await jouer(page, await ouvrirEpreuve(page, "Commencer"));
-    expect(fin).toMatchObject({ reussie: true, points: 40, bonus: 75 });
+    expect(fin).toMatchObject({ reussie: true, points: 20, bonus: 38 });
     await retour(page);
-    await expect(page.locator(".points-total")).toHaveText("★ 115 points");
+    await expect(page.locator(".points-total")).toHaveText("★ 58 points");
   });
 
   await test.step("rater une question : correction, puis les points montent", async () => {
     const fin = await jouer(page, await ouvrirEpreuve(page, "Rejouer"), 1);
-    expect(fin.points).toBeGreaterThan(0);
+    // ★ a été réussi sans faute : maîtrisé, donc 10 % de 17.
+    expect(fin.points).toBe(1);
     await retour(page);
-    await expect(page.locator(".points-total")).toHaveText(`★ ${115 + fin.points} points`);
+    await expect(page.locator(".points-total")).toHaveText(`★ ${58 + fin.points} points`);
   });
 
   await test.step("épreuve remplacée ailleurs (404) puis périmée (410)", async () => {
@@ -241,11 +242,11 @@ test("de la création de la famille au bon d'écran validé", async ({ page, con
     await reposer(page, 53, 37);
     await expect(page.locator(".invite")).toContainText("Mamie Rose");
     const dialogue = await parler();
-    await expect(dialogue.locator('[data-niveau="3"] .gain strong')).toHaveText("840");
+    await expect(dialogue.locator('[data-niveau="3"] .gain strong')).toHaveText("420");
     const c = await lancer(() => dialogue.locator('[data-niveau="3"]').click());
     expect(c.niveau).toBe(3);
     const fin = await jouer(page, c);
-    expect(fin).toMatchObject({ reussie: true, niveau: 3, points: 240, bonus: 600 });
+    expect(fin).toMatchObject({ reussie: true, niveau: 3, points: 120, bonus: 300 });
     await retour(page);
   });
 

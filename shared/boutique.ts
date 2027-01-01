@@ -1,9 +1,9 @@
 /**
  * Catalogue de la boutique. `sprite` est un dossier de public/assets/heros (tenues) ou public/assets/animaux (compagnons).
  *
- * Les prix n'ont pas changé en 0.2 alors que le barème a monté : une quête de 6 questions rapporte environ 110 points
- * en ★, 300 en ★★ et 760 en ★★★ à la première réussite (sans le sans-faute) ; ensuite, rejouer rapporte au plus
- * 150 points par jour. La limite d'écran hebdomadaire réglée par le parent protège contre l'excès.
+ * Les prix de la 0.1 sont gardés en 0.2 : une quête de 6 questions rapporte 55 points en ★, 153 en ★★ et 380 en ★★★
+ * à la première réussite (sans le sans-faute) ; ensuite, rejouer rapporte au plus 75 points par jour, et un niveau
+ * maîtrisé très peu. La limite d'écran hebdomadaire réglée par le parent protège contre l'excès.
  */
 import type { ShopItem } from "./contract";
 

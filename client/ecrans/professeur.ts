@@ -25,7 +25,7 @@ function annoncer(d: Domaine, c: Chez) {
   f.corps.append(
     h("h2", {}, `Examen : ${p.titre}`),
     h("p", {}, `8 questions : d'abord les bases (★), puis le niveau moyen (★★). Tu as ${coeurs(false, etat.outils.includes("amulette"))} cœurs.`),
-    etat.badges.includes(d) ? h("p", { class: "enjeu" }, "Tu as déjà ce badge. Repasser l'examen rapporte moins de points.")
+    etat.badges.includes(d) ? h("p", { class: "enjeu" }, "✓ Examen maîtrisé : ce badge est à toi, bravo ! Le repasser rapporte un petit gain.")
       : h("p", { class: "enjeu" }, h("strong", {}, "Une erreur au plus"), ` pour gagner le badge et ${p.outilNom}.`),
     h("p", { class: "lots" }, imageBadge(d), imageOutil(p.outil)),
     h("div", { class: "rangee" }, commencer, bouton("Pas maintenant", f.fermer, { class: "plus-tard" })));

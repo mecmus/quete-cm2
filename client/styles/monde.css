@@ -95,6 +95,7 @@ button.niveau { padding: 8px 10px; }
 .niveau .jauge-gain { display: block; width: 100%; height: 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; overflow: hidden; }
 .niveau .jauge-gain span { display: block; height: 100%; background: var(--accent); }
 .niveau .deja { font-size: 1rem; min-height: 1.4em; color: var(--juste); }
+.niveaux .maitrise { font-weight: 900; color: var(--juste); }
 .dialogue .info.hors { flex: 1 1 100%; margin: 0; }
 @media (max-width: 560px) {
   .niveaux .cartes { grid-template-columns: 1fr; gap: 8px; }

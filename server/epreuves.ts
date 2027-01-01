@@ -156,20 +156,24 @@ function terminer(ctx: Contexte, enfant: Enfant, e: Epreuve, score: { points: nu
   const q = e.quete_id === null ? undefined : quete(e.quete_id);
   /** Ce qui se « réussit » : une quête ou un examen, pas un entraînement. */
   const cle = q?.id ?? (e.domaine && `examen-${e.domaine}`);
-  const meilleur = cle ? reussites(db, enfant.id).get(cle)?.niveau : undefined;
-  const record = !!cle && score.reussie && (!meilleur || e.niveau > meilleur);
-  const premiere = record && !meilleur;
+  const avant = cle ? reussites(db, enfant.id).get(cle) : undefined;
+  const acquis = cle ? { ...avant, badge: !!e.domaine && badges(db, enfant.id).includes(e.domaine) } : undefined;
   const sansFaute = score.reussie && score.erreurs === 0;
   const gain = gainEpreuve({
-    pointsReponses: score.points, niveau: e.niveau, record, meilleur, sansFaute,
+    pointsReponses: score.points, niveau: e.niveau, reussie: score.reussie, acquis, sansFaute,
     dejaReduitAujourdhui: reduitAujourdhui(db, enfant.id, instant),
   });
+  const premiere = gain.tarif === "plein" && !avant;
   if (gain.points + gain.bonus > 0)
     mouvement(db, { enfantId: enfant.id, type: "gain", montant: gain.points + gain.bonus, reference: e.id, instant, reduit: gain.reduit });
-  if (cle && score.reussie)
+  if (cle && score.reussie) {
     db.prepare(`INSERT INTO reussites (enfant_id, quete_id, sans_faute, niveau) VALUES (?, ?, ?, ?)
       ON CONFLICT DO UPDATE SET sans_faute = MAX(sans_faute, excluded.sans_faute), niveau = MAX(niveau, excluded.niveau)`)
       .run(enfant.id, cle, Number(sansFaute), e.niveau);
+    db.prepare(`INSERT INTO reussites_niveaux (enfant_id, quete_id, niveau, nombre, sans_faute) VALUES (?, ?, ?, 1, ?)
+      ON CONFLICT DO UPDATE SET nombre = nombre + 1, sans_faute = MAX(sans_faute, excluded.sans_faute)`)
+      .run(enfant.id, cle, e.niveau, Number(sansFaute));
+  }
 
   let badge: Domaine | undefined;
   if (e.domaine && score.reussie && score.erreurs <= ERREURS_POUR_LE_BADGE) {

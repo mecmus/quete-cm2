@@ -79,6 +79,14 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (enfant_id, domaine)
   ) STRICT;
   `,
+  // 3 : maîtrise (uniquement additive). Chaque réussite déjà enregistrée compte une fois, à son niveau.
+  `
+  CREATE TABLE reussites_niveaux (
+    enfant_id TEXT NOT NULL REFERENCES enfants(id) ON DELETE CASCADE, quete_id TEXT NOT NULL, niveau INTEGER NOT NULL,
+    nombre INTEGER NOT NULL, sans_faute INTEGER NOT NULL, PRIMARY KEY (enfant_id, quete_id, niveau)
+  ) STRICT;
+  INSERT INTO reussites_niveaux SELECT enfant_id, quete_id, niveau, 1, sans_faute FROM reussites;
+  `,
 ];
 
 export function ouvrirBase(dossier: string): DatabaseSync {

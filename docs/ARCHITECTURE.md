@@ -50,7 +50,7 @@ docs/V0.2.md fait foi. Ce qui suit dit comment elles sont tenues.
 - **Programme** : `shared/regles.ts` calcule les statuts et les sujets tirés. Une quête du village dont tous les sujets sont coupés, comme un entraînement dans une région coupée, pioche dans les domaines actifs. Le gardien compte les réussites parmi les quêtes actives de sa région, quelles qu'elles soient.
 - **Épreuve figée** : sujets, formats, niveau, nombre de questions et coeurs sont enregistrés avec la graine ; un changement de réglage ne la touche pas. Un examen se reconnaît à son `domaine` : `genererExamen` (moteur) le compose à partir de la même graine, son `niveau` enregistré (★★) ne sert qu'au bonus et à la réussite.
 - **Réussites** : meilleur niveau par quête, et par examen sous la clé `examen-<domaine>`. Les outils se déduisent des badges. Les tenues de trésor sont des `possessions`, listées par la boutique seulement une fois gagnées.
-- **Base** : migration 2, uniquement additive (`niveau`, colonnes d'épreuve, `badges`, `domaines_coupes`). Les niveaux restent des entiers sans contrainte, pour accueillir ★★★★.
+- **Base** : migrations 2 (`niveau`, colonnes d'épreuve, `badges`, `domaines_coupes`) et 3 (`reussites_niveaux` : réussites et sans-faute par niveau), uniquement additives. Les niveaux restent des entiers sans contrainte, pour accueillir ★★★★.
 
 ## Écrans de la 0.2
 - `client/ecrans/logique.ts` : tout ce que les écrans déduisent de `GameState` (niveaux, cristaux, issue d'un examen, programme). Sans DOM, testé seul.
@@ -58,9 +58,10 @@ docs/V0.2.md fait foi. Ce qui suit dit comment elles sont tenues.
 - `e2e/factice-epreuves.ts` reprend les règles et les messages de `server/epreuves.ts` ; `e2e/reel.spec.ts` vérifie l'accord avec le vrai serveur.
 
 ## Points
-- Bonne réponse : ★ 10, ★★ 25, ★★★ 60. Question revenue après une erreur : la moitié (arrondi inférieur).
-- Réussite à un niveau jamais atteint : points complets et bonus du niveau (50 / 150 / 400) moins celui du meilleur niveau déjà réussi. Sans aucune erreur : +50 % de ce bonus.
-- Quête rejouée à un niveau égal ou inférieur, entraînement ou épreuve échouée : 30 % des points de réponses, sans bonus, plafonné à **150 points par jour et par enfant** (jour Europe/Paris).
+- Bonne réponse : ★ 5, ★★ 13, ★★★ 30. Question revenue après une erreur : la moitié (arrondi inférieur).
+- Réussite à un niveau jamais atteint : points complets et bonus du niveau (25 / 75 / 200) moins celui du meilleur niveau déjà réussi. Sans aucune erreur : +50 % de ce bonus (arrondi au plus proche).
+- Sinon, une part des points de réponses (arrondi inférieur), sans bonus : 10 % à un niveau maîtrisé (réussi sans faute ou deux fois, dépassé, ou badge de l'examen), 30 % dans les autres cas (rejeu, échec, entraînement). Plafond : **75 points par jour et par enfant** (jour Europe/Paris).
+- `shared/points.ts` choisit le tarif en un seul endroit, pour le crédit comme pour le gain affiché.
 - 3 coeurs par quête, examen et entraînement, 5 pour un gardien ; +1 avec l'amulette (sauf entraînement). À 0 coeur l'épreuve s'arrête, on peut recommencer aussitôt.
 - Examen : 3 questions ★ puis 5 ★★, chacune payée à son niveau ; bonus ★★ ; badge et outil s'il est réussi avec une erreur au plus.
 - Les points sont crédités à la fin de l'épreuve, dans une transaction, une seule fois.

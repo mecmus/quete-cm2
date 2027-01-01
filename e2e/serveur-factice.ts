@@ -14,7 +14,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { ARTICLES, TENUES_DE_DEPART, TENUES_EXCLUSIVES } from "../shared/boutique";
 import type { Domaine, Equipement, GameState, ParentOverview, Position, Session, ShopItem, Voucher } from "../shared/contract";
 import { fiche } from "../shared/moteur";
-import { gainMaximum, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine } from "../shared/points";
+import { estMaitrise, gainMaximum, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine, reductibleRestant } from "../shared/points";
 import { DOMAINES } from "../shared/professeurs";
 import { QUETES } from "../shared/quetes";
 import { lecon } from "../server/lecons";
@@ -63,12 +63,12 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   const etat = (f: Famille, j: Joueur): GameState => {
     const ouvertes = statutsDe(j);
     return {
-      enfant: j.enfant, points: j.points, pointsCumules: j.cumules, reductibleRestantAujourdhui: 150 - j.reduit,
+      enfant: j.enfant, points: j.points, pointsCumules: j.cumules, reductibleRestantAujourdhui: reductibleRestant(j.reduit),
       quetes: QUETES.map((q) => {
         const fait = j.reussies.get(q.id);
         return {
           id: q.id, statut: ouvertes.get(q.id)!, sansFaute: fait?.sansFaute ?? false, ...(fait && { niveau: fait.niveau }),
-          gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait?.niveau, j.reduit) })),
+          gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait, j.reduit), maitrise: !!fait && estMaitrise(niveau, fait) })),
         };
       }),
       badges: badgesDe(j), outils: outilsDe(j), domaines: j.domaines,
@@ -252,7 +252,7 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   app.post("/__test/reussir", async (req) => {
     const { quetes } = req.body as { quetes: string[] };
-    for (const f of familles.values()) for (const j of f.enfants.values()) for (const q of quetes) j.reussies.set(q, { sansFaute: true, niveau: 2 });
+    for (const f of familles.values()) for (const j of f.enfants.values()) for (const q of quetes) j.reussies.set(q, { sansFaute: true, niveau: 2, niveaux: { 2: { reussites: 1, sansFaute: true } } });
     return { ok: true };
   });
   app.post("/__test/badges", async (req) => {
