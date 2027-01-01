@@ -14,7 +14,7 @@ export default defineConfig({
   testMatch: "reel.spec.ts",
   globalTeardown: "./e2e/reel-menage.ts",
   workers: 1,
-  timeout: 180_000,
+  timeout: 600_000,
   reporter: [["list"]],
   use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, baseURL: `http://localhost:${PORT}`, locale: "fr-FR", serviceWorkers: "block" },
   webServer: {

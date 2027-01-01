@@ -1,9 +1,11 @@
 /** Lecture de l'état d'un enfant : points (toujours calculés depuis le registre), quêtes, possessions, bons. */
 import type { DatabaseSync } from "node:sqlite";
 import { TENUES_DE_DEPART } from "../shared/boutique";
-import type { GameState, Voucher, Zone } from "../shared/contract";
-import { debutSemaineParis, jourParis, minutesCetteSemaine, reductibleRestant } from "../shared/points";
+import type { Difficulte, Domaine, GameState, Outil, Voucher, Zone } from "../shared/contract";
+import { debutSemaineParis, estMaitrise, gainMaximum, jourParis, minutesCetteSemaine, type Reussite, reductibleRestant } from "../shared/points";
+import { DOMAINES, PROFESSEURS } from "../shared/professeurs";
 import { QUETES } from "../shared/quetes";
+import { statuts } from "../shared/regles";
 import type { Contexte, Enfant } from "./outils";
 
 export function points(db: DatabaseSync, enfantId: string) {
@@ -37,10 +39,32 @@ export function minutesPrises(db: DatabaseSync, enfantId: string, instant: numbe
   return minutesCetteSemaine(lignes, instant);
 }
 
-export function reussites(db: DatabaseSync, enfantId: string): Map<string, boolean> {
-  const lignes = db.prepare("SELECT quete_id, sans_faute FROM reussites WHERE enfant_id = ?").all(enfantId) as { quete_id: string; sans_faute: number }[];
-  return new Map(lignes.map((l) => [l.quete_id, !!l.sans_faute]));
+/** Quêtes et examens (« examen-<domaine> ») réussis : le meilleur niveau et le détail par niveau. */
+export function reussites(db: DatabaseSync, enfantId: string): Map<string, Reussite> {
+  const lignes = db.prepare(`SELECT r.quete_id, r.sans_faute, r.niveau, n.niveau AS joue, n.nombre, n.sans_faute AS parfait
+    FROM reussites r LEFT JOIN reussites_niveaux n USING (enfant_id, quete_id) WHERE r.enfant_id = ?`).all(enfantId) as
+    { quete_id: string; sans_faute: number; niveau: Difficulte; joue: Difficulte | null; nombre: number; parfait: number }[];
+  const faites = new Map<string, Reussite>();
+  for (const l of lignes) {
+    const fait = faites.get(l.quete_id) ?? { sansFaute: !!l.sans_faute, niveau: l.niveau, niveaux: {} };
+    if (l.joue !== null) fait.niveaux[l.joue] = { reussites: l.nombre, sansFaute: !!l.parfait };
+    faites.set(l.quete_id, fait);
+  }
+  return faites;
 }
+
+export function domainesActifs(db: DatabaseSync, enfantId: string): Domaine[] {
+  const coupes = new Set(db.prepare("SELECT domaine FROM domaines_coupes WHERE enfant_id = ?").all(enfantId).map((l) => l.domaine));
+  return DOMAINES.filter((d) => !coupes.has(d));
+}
+
+export function badges(db: DatabaseSync, enfantId: string): Domaine[] {
+  const miens = new Set(db.prepare("SELECT domaine FROM badges WHERE enfant_id = ?").all(enfantId).map((l) => l.domaine));
+  return DOMAINES.filter((d) => miens.has(d));
+}
+
+/** Un outil par badge. */
+export const outilsDe = (miens: Domaine[]): Outil[] => PROFESSEURS.filter((p) => miens.includes(p.domaine)).map((p) => p.outil);
 
 export function possessions(db: DatabaseSync, enfantId: string): Set<string> {
   return new Set((db.prepare("SELECT article FROM possessions WHERE enfant_id = ?").all(enfantId) as { article: string }[]).map((l) => l.article));
@@ -49,17 +73,22 @@ export function possessions(db: DatabaseSync, enfantId: string): Set<string> {
 export function etatDeJeu({ db, maintenant }: Contexte, enfantId: string): GameState {
   const e = db.prepare("SELECT * FROM enfants WHERE id = ?").get(enfantId) as Enfant;
   const faites = reussites(db, enfantId), miens = [...possessions(db, enfantId)], p = points(db, enfantId);
+  const acquis = badges(db, enfantId), outils = outilsDe(acquis), actifs = domainesActifs(db, enfantId);
+  const ouvertes = statuts(faites, actifs, outils), reduit = reduitAujourdhui(db, enfantId, maintenant());
   const sprites = (type: string) => miens.filter((a) => a.startsWith(`${type}-`)).map((a) => a.slice(type.length + 1));
   return {
     enfant: { id: e.id, pseudo: e.pseudo, skin: e.skin },
     points: p.solde,
     pointsCumules: p.cumules,
-    reductibleRestantAujourdhui: reductibleRestant(reduitAujourdhui(db, enfantId, maintenant())),
-    quetes: QUETES.map((q) => ({
-      id: q.id,
-      statut: faites.has(q.id) ? "reussie" : q.prerequis.every((id) => faites.has(id)) ? "disponible" : "verrouillee",
-      sansFaute: faites.get(q.id) ?? false,
-    })),
+    reductibleRestantAujourdhui: reductibleRestant(reduit),
+    quetes: QUETES.map((q) => {
+      const fait = faites.get(q.id);
+      return {
+        id: q.id, statut: ouvertes.get(q.id)!, sansFaute: fait?.sansFaute ?? false, ...(fait && { niveau: fait.niveau }),
+        gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait, reduit), maitrise: !!fait && estMaitrise(niveau, fait) })),
+      };
+    }),
+    badges: acquis, outils, domaines: actifs,
     cristaux: QUETES.filter((q) => q.gardien && q.zone !== "village" && faites.has(q.id)).map((q): Zone => q.zone),
     skins: [...TENUES_DE_DEPART, ...sprites("skin")],
     compagnons: sprites("compagnon"),

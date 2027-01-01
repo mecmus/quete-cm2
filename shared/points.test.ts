@@ -1,32 +1,59 @@
 import { describe, expect, it } from "vitest";
-import { bonusQuete, coeurs, debutSemaineParis, gainEpreuve, jourParis, lundiParis, minutesCetteSemaine, pointsReponse, reductibleRestant } from "./points";
+import { bonusQuete, coeurs, debutSemaineParis, estMaitrise, gainEpreuve, gainMaximum, jourParis, lundiParis, minutesCetteSemaine, pointsReponse, reductibleRestant } from "./points";
 
 const t = (iso: string) => Date.parse(iso);
 
 describe("barème", () => {
-  it("points, reprise arrondie en dessous, coeurs", () => {
-    expect([1, 2, 3].map((d) => pointsReponse(d as 1 | 2 | 3))).toEqual([10, 20, 35]);
-    expect([1, 2, 3].map((d) => pointsReponse(d as 1 | 2 | 3, true))).toEqual([5, 10, 17]);
-    expect([coeurs(false), coeurs(true)]).toEqual([3, 5]);
+  it("points, reprise arrondie en dessous, coeurs et amulette", () => {
+    expect([1, 2, 3].map((d) => pointsReponse(d as 1 | 2 | 3))).toEqual([5, 13, 30]);
+    expect([1, 2, 3].map((d) => pointsReponse(d as 1 | 2 | 3, true))).toEqual([2, 6, 15]);
+    expect([coeurs(false), coeurs(true), coeurs(false, true), coeurs(true, true)]).toEqual([3, 5, 4, 6]);
   });
-  it("bonus, avec moitié en plus sans faute", () => {
-    expect([1, 2, 3].map((d) => bonusQuete(d as 1 | 2 | 3, false))).toEqual([50, 100, 200]);
-    expect([1, 2, 3].map((d) => bonusQuete(d as 1 | 2 | 3, true))).toEqual([75, 150, 300]);
+  it("bonus, avec moitié en plus sans faute (le demi monte), diminué de celui du meilleur niveau", () => {
+    expect([1, 2, 3].map((d) => bonusQuete(d as 1 | 2 | 3, false))).toEqual([25, 75, 200]);
+    expect([1, 2, 3].map((d) => bonusQuete(d as 1 | 2 | 3, true))).toEqual([38, 113, 300]);
+    expect([bonusQuete(2, false, 1), bonusQuete(3, false, 2), bonusQuete(3, true, 1), bonusQuete(3, true, 2)]).toEqual([50, 125, 263, 188]);
+    // monter marche par marche ou d'un coup rapporte le même bonus
+    expect(bonusQuete(1, false) + bonusQuete(2, false, 1) + bonusQuete(3, false, 2)).toBe(bonusQuete(3, false));
   });
-  const base = { pointsReponses: 200, difficulte: 2 as const, sansFaute: true, dejaReduitAujourdhui: 0 };
-  it("première réussite : tout, sans plafond", () => {
-    expect(gainEpreuve({ ...base, premiereReussite: true, dejaReduitAujourdhui: 150 })).toEqual({ points: 200, bonus: 150, reduit: 0, plafondAtteint: false });
+  const une = (sansFaute = false, reussites = 1) => ({ reussites, sansFaute });
+  it("maîtrise : sans faute, deux réussites, niveau supérieur ou badge", () => {
+    expect(estMaitrise(2, {})).toBe(false);
+    expect(estMaitrise(2, { niveau: 2, niveaux: { 2: une() } })).toBe(false);
+    expect(estMaitrise(2, { niveau: 2, niveaux: { 2: une(true) } })).toBe(true);
+    expect(estMaitrise(2, { niveau: 2, niveaux: { 2: une(false, 2) } })).toBe(true);
+    expect(estMaitrise(1, { niveau: 2, niveaux: { 2: une() } })).toBe(true);
+    expect(estMaitrise(3, { niveau: 2, niveaux: { 2: une(true) } })).toBe(false);
+    expect(estMaitrise(2, { badge: true })).toBe(true);
   });
-  it("rejouée ou échouée : 30 %, sans bonus", () => {
-    expect(gainEpreuve({ ...base, premiereReussite: false })).toEqual({ points: 60, bonus: 0, reduit: 60, plafondAtteint: false });
-    expect(gainEpreuve({ ...base, pointsReponses: 35, premiereReussite: false }).points).toBe(10);
+  const base = { pointsReponses: 200, niveau: 2 as const, reussie: true, sansFaute: true, dejaReduitAujourdhui: 0 };
+  const faite = { niveau: 2 as const, niveaux: { 2: une() } };
+  it("nouveau niveau : tout, sans plafond", () => {
+    expect(gainEpreuve({ ...base, acquis: {}, dejaReduitAujourdhui: 75 })).toEqual({ tarif: "plein", points: 200, bonus: 113, reduit: 0, plafondAtteint: false });
+    expect(gainEpreuve({ ...base, acquis: { niveau: 1 } }).bonus).toBe(75);
+  });
+  it("sans record : 30 %, ou 10 % si le niveau était maîtrisé, sans bonus", () => {
+    expect(gainEpreuve({ ...base, acquis: faite })).toEqual({ tarif: "rejeu", points: 60, bonus: 0, reduit: 60, plafondAtteint: false });
+    expect(gainEpreuve({ ...base, acquis: { niveau: 2, niveaux: { 2: une(true) } } })).toMatchObject({ tarif: "maitrise", points: 20, bonus: 0, reduit: 20 });
+    expect(gainEpreuve({ ...base, acquis: faite, reussie: false, niveau: 1 }).tarif).toBe("maitrise");
+    expect(gainEpreuve({ ...base, acquis: faite, reussie: false, niveau: 3 }).tarif).toBe("rejeu");
+    expect(gainEpreuve(base).tarif).toBe("rejeu"); // entraînement
+    expect(gainEpreuve({ ...base, pointsReponses: 35 }).points).toBe(10);
+    expect(gainEpreuve({ ...base, pointsReponses: 39, acquis: { badge: true, niveau: 2 } }).points).toBe(3);
+  });
+  it("gain maximum affiché par niveau, au tarif applicable", () => {
+    const max = (acquis?: Parameters<typeof gainMaximum>[2]) => [1, 2, 3].map((d) => gainMaximum(6, d as 1 | 2 | 3, acquis, 0));
+    expect(max()).toEqual([68, 191, 480]);
+    expect(max(faite)).toEqual([3, 23, 368]);
+    expect(max({ niveau: 2, niveaux: { 2: une(true) } })).toEqual([3, 7, 368]);
+    expect(gainMaximum(6, 2, { niveau: 3 }, 70)).toBe(5);
   });
   it("plafond quotidien aux limites", () => {
-    const g = (deja: number) => gainEpreuve({ ...base, premiereReussite: false, dejaReduitAujourdhui: deja });
-    expect(g(89)).toMatchObject({ points: 60, plafondAtteint: false });
-    expect(g(90)).toMatchObject({ points: 60, plafondAtteint: true });
-    expect(g(149)).toMatchObject({ points: 1, plafondAtteint: true });
-    expect(g(150)).toMatchObject({ points: 0, plafondAtteint: true });
+    const g = (deja: number) => gainEpreuve({ ...base, dejaReduitAujourdhui: deja });
+    expect(g(14)).toMatchObject({ points: 60, plafondAtteint: false });
+    expect(g(15)).toMatchObject({ points: 60, plafondAtteint: true });
+    expect(g(74)).toMatchObject({ points: 1, plafondAtteint: true });
+    expect(g(75)).toMatchObject({ points: 0, plafondAtteint: true });
     expect(g(999)).toMatchObject({ points: 0 });
     expect(reductibleRestant(200)).toBe(0);
   });

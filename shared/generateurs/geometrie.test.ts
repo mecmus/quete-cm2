@@ -23,9 +23,9 @@ describe("géométrie", () => {
   it("conversions : résultat recalculé depuis la consigne", () => {
     const U = [["km", "hm", "dam", "m", "dm", "cm", "mm"], ["kg", "hg", "dag", "g"], ["hL", "daL", "L", "dL", "cL", "mL"]];
     for (const q of qs.filter((x) => x.theme === "conversions")) {
-      const m = q.consigne.match(/: ([\d ]+) (\w+) = \? (\w+)/)!;
+      const m = q.consigne.match(/: ([\d ,]+) (\w+) = \? (\w+)/)!;
       const us = U.find((u) => u.includes(m[2]) && u.includes(m[3]))!;
-      const exp = +m[1].replace(/ /g, "") * 10 ** (us.indexOf(m[3]) - us.indexOf(m[2]));
+      const exp = +m[1].replace(/ /g, "").replace(",", ".") * 10 ** (us.indexOf(m[3]) - us.indexOf(m[2]));
       expect(+q.reponse.replace(/ /g, "").replace(",", "."), q.consigne).toBeCloseTo(exp, 6);
     }
   });

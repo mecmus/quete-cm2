@@ -1,5 +1,5 @@
 /** Tous les appels au serveur. Types : shared/contract.ts. */
-import type { AnswerResult, Answer, Challenge, Equipement, GameState, ParentOverview, Position, Session, ShopItem, Zone } from "../shared/contract";
+import type { AnswerResult, Answer, Challenge, Difficulte, Domaine, Equipement, FicheLecon, GameState, ParentOverview, Position, Session, ShopItem, Zone } from "../shared/contract";
 
 /** Le serveur a répondu « non » avec un message affichable. */
 export class ErreurApi extends Error {
@@ -75,13 +75,15 @@ export const api = {
   supprimerEnfant: (id: string) => appel<Session>("DELETE", enfant(id)),
   etat: (id: string) => appel<GameState>("GET", `${enfant(id)}/state`),
   position: (id: string, p: Position) => appel<void>("PUT", `${enfant(id)}/position`, p, true),
-  commencer: (id: string, quoi: { questId: string } | { training: Zone }) => appel<Challenge>("POST", `${enfant(id)}/challenges`, quoi),
+  commencer: (id: string, quoi: { questId: string; niveau?: Difficulte } | { training: Zone } | { examen: Domaine }) => appel<Challenge>("POST", `${enfant(id)}/challenges`, quoi),
   repondre: (id: string, cid: string, index: number, answer: Answer) => appel<AnswerResult>("POST", `${enfant(id)}/challenges/${encodeURIComponent(cid)}/answer`, { index, answer }),
+  lecon: (id: string, domaine: Domaine) => appel<FicheLecon[]>("GET", `${enfant(id)}/lecons/${domaine}`),
   boutique: (id: string) => appel<ShopItem[]>("GET", `${enfant(id)}/shop`),
   acheter: (id: string, itemId: string) => appel<GameState>("POST", `${enfant(id)}/buy`, { itemId }),
   equiper: (id: string, choix: Equipement) => appel<GameState>("POST", `${enfant(id)}/equip`, choix),
   parent: () => appel<ParentOverview>("GET", "/parent/overview"),
   decider: (id: string, decision: "valide" | "refuse") => appel<ParentOverview>("POST", `/parent/vouchers/${encodeURIComponent(id)}`, { decision }),
+  reglerDomaines: (id: string, domaines: Domaine[]) => appel<ParentOverview>("PUT", `/parent${enfant(id)}/domaines`, { domaines }),
   reglerLimite: (limiteEcranMinutes: number) => appel<ParentOverview>("PUT", "/parent/settings", { limiteEcranMinutes }),
   ajouterRecompense: (nom: string, prix: number) => appel<ParentOverview>("POST", "/parent/rewards", { nom, prix }),
   retirerRecompense: (id: string) => appel<ParentOverview>("DELETE", `/parent/rewards/${encodeURIComponent(id)}`),

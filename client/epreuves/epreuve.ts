@@ -1,10 +1,11 @@
 /** Déroulement d'une épreuve : questions, correction, fiche après une erreur, récompense. */
-import type { Answer, AnswerResult, Challenge, Fiche, GameState, Mode, Quest, Zone } from "../../shared/contract";
+import type { Answer, AnswerResult, Challenge, Difficulte, Domaine, Fiche, GameState, Mode, Quest, Zone } from "../../shared/contract";
 import { api, ErreurApi, SessionPerdue } from "../api";
-import { bouton, confirmer, fenetre, type Fenetre, h, perso, visage } from "../dom";
-import { BOSS } from "../monde/boss";
+import { etoiles, NOMS_NIVEAUX, prof } from "../ecrans/logique";
+import { bouton, confirmer, fenetre, h } from "../dom";
 import { persister } from "../reseau";
 import { musique, type Piste, son } from "../son";
+import { bilan } from "./bilan";
 import { dalles } from "./dalles";
 import { coffre, duel, gravure, gue, scenGrenouille } from "./scenes";
 import type { FabriqueMise, Mise } from "./types";
@@ -18,9 +19,14 @@ export type Demande = {
   enfantId: string;
   skin: string;
   zone: Zone;
-  /** Absente pour un entraînement. */
+  /** Absente pour un entraînement ou un examen. */
   quete?: Quest;
+  niveau?: Difficulte;
+  examen?: Domaine;
+  avaitLeBadge?: boolean;
   surEtat(e: GameState): void;
+  /** Après un examen sans badge, l'enfant retourne à la leçon. */
+  surLecon?(d: Domaine): void;
 };
 
 const coeursDe = (n: number, total: number) =>
@@ -44,41 +50,21 @@ function correction(r: AnswerResult, continuer: () => void) {
   return { el, suite };
 }
 
-/** Rend vrai si l'enfant veut recommencer. */
-function bilan(f: Fenetre, d: Demande, c: Challenge, fin: NonNullable<AnswerResult["fin"]>): Promise<boolean> {
-  son(fin.reussie ? (fin.cristal ? "Gold1" : "Success2") : "GameOver");
-  const q = d.quete;
-  return new Promise((resoudre) => {
-    const retour = bouton("Retourner dans le monde", () => resoudre(false), { class: "principal retour" });
-    const encore = !fin.reussie && bouton("Recommencer", () => resoudre(true), { class: "recommencer" });
-    f.corps.replaceChildren(h("section", { class: "bilan", "aria-live": "polite" },
-      h("h2", {}, fin.reussie ? "Épreuve réussie !" : "Plus de coeurs pour cette fois"),
-      q ? h("div", { class: "parole" }, visage(q.pnj in BOSS ? "boss" : "heros", q.pnj),
-        h("div", {}, h("strong", {}, q.pnjNom), ...(fin.reussie ? q.dialogue.succes : q.dialogue.echec).map((l) => h("p", {}, l))))
-        : h("p", {}, fin.reussie ? "Bel entraînement !" : "Tu peux recommencer quand tu veux."),
-      fin.reussie && perso(d.skin, 4),
-      h("dl", { class: "gains" },
-        h("div", {}, h("dt", {}, "Points gagnés"), h("dd", { class: "points" }, `+${fin.points}`)),
-        fin.bonus > 0 && h("div", {}, h("dt", {}, "Bonus"), h("dd", { class: "bonus" }, `+${fin.bonus}`))),
-      fin.sansFaute && fin.reussie && h("p", { class: "medaille" }, "★ Sans aucune faute !"),
-      fin.cristal && h("p", { class: "cristal-gagne" }, h("span", { class: `cristal ${fin.cristal}`, "aria-hidden": "true" }), "Tu as gagné un cristal !"),
-      fin.plafondAtteint && h("p", { class: "douce" }, "Tu as atteint le maximum de points d'entraînement pour aujourd'hui. Les nouvelles quêtes rapportent toujours."),
-      h("p", {}, `Tu as maintenant ${fin.etat.points} points.`),
-      h("div", { class: "rangee" }, retour, encore)));
-    retour.focus();
-  });
-}
-
 /** Joue une épreuve du début à la fin. La promesse se résout quand la fenêtre est fermée. */
 export async function jouerEpreuve(d: Demande): Promise<void> {
   let c: Challenge | undefined;
   try {
-    c = await persister(() => api.commencer(d.enfantId, d.quete ? { questId: d.quete.id } : { training: d.zone }), "Impossible de préparer l'épreuve.");
+    const demande = d.examen ? { examen: d.examen } : d.quete ? { questId: d.quete.id, niveau: d.niveau } : { training: d.zone };
+    c = await persister(() => api.commencer(d.enfantId, demande), "Impossible de préparer l'épreuve.");
   } catch (e) {
-    return signaler(e);
+    await signaler(e);
+    // Refusée : un parent a pu changer le programme entre-temps. On remet le jeu à jour.
+    const etat = await persister(() => api.etat(d.enfantId)).catch(() => undefined);
+    if (etat) d.surEtat(etat);
+    return;
   }
   if (!c) return;
-  const titre = d.quete?.titre ?? "Entraînement";
+  const titre = d.quete?.titre ?? (d.examen ? `Examen : ${prof(d.examen).titre}` : "Entraînement");
   musique((c.zone === "village" && d.quete?.gardien ? "final" : "combat") as Piste);
 
   let abandonner: () => void = () => {};
@@ -88,9 +74,13 @@ export async function jouerEpreuve(d: Demande): Promise<void> {
     if (await confirmer("Quitter l'épreuve ?", "Si tu quittes, les points de cette épreuve ne sont pas gardés.", "Quitter", "Je continue")) abandonner();
   };
   const f = fenetre("epreuve", titre, () => void quitter());
-  const total = d.quete?.gardien ? 5 : 3;
   let coeurs = c.coeurs, index = c.index, nb = c.total, question = c.question;
-  const cid = c.id, mode = c.mode, zone = c.zone;
+  const cid = c.id, mode = c.mode, zone = c.zone, total = c.coeursMax;
+  /** Le niveau de l'épreuve ; à l'examen, celui de la question (les bases d'abord). */
+  const niveau = () => {
+    const n = d.examen ? question.difficulte : c.niveau;
+    return h("span", { class: "niveau-epreuve", role: "img", "aria-label": `Niveau ${NOMS_NIVEAUX[n].toLowerCase()}`, title: NOMS_NIVEAUX[n] }, etoiles(n));
+  };
 
   try {
     for (;;) {
@@ -98,7 +88,7 @@ export async function jouerEpreuve(d: Demande): Promise<void> {
       let envoyer: (a: Answer) => void = () => {};
       const reponse = new Promise<Answer>((r) => (envoyer = r));
       mise = scene({ question, skin: d.skin, zone, gardien: d.quete?.gardien ? d.quete.pnj : undefined, index, total: nb, repondre: envoyer });
-      const tete = () => h("header", { class: "tete" }, h("h2", {}, titre), h("span", { class: "avance" }, `Question ${index + 1} sur ${nb}`), coeursDe(coeurs, total), bouton("Quitter", () => void quitter(), { class: "quitter" }));
+      const tete = () => h("header", { class: "tete" }, h("h2", {}, titre), h("span", { class: "avance" }, `Question ${index + 1} sur ${nb}`), niveau(), coeursDe(coeurs, total), bouton("Quitter", () => void quitter(), { class: "quitter" }));
       const enTete = tete();
       f.corps.replaceChildren(enTete,
         h("div", { class: "enonce" },
@@ -151,9 +141,10 @@ export async function jouerEpreuve(d: Demande): Promise<void> {
       if ((await Promise.race([lu, abandon])) === null) break;
       if (r.fin) {
         musique("village");
-        const encore = await bilan(f, d, c, r.fin);
+        const suite = await bilan(f, d, r.fin);
         f.fermer();
-        if (encore) return jouerEpreuve(d);
+        if (suite && "lecon" in suite) d.surLecon?.(suite.lecon);
+        else if (suite) return jouerEpreuve({ ...d, niveau: suite.rejouer });
         break;
       }
       if (!r.suivante) break;

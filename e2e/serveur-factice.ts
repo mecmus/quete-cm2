@@ -11,21 +11,18 @@ import { pathToFileURL } from "node:url";
 import fastifyCookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
-import { ARTICLES, TENUES_DE_DEPART } from "../shared/boutique";
-import type { AnswerResult, Child, Difficulte, Equipement, GameState, Matiere, ParentOverview, Position, Session, ShopItem, Voucher, Zone } from "../shared/contract";
-import { fiche, genererSerie, type Question, type Sujet } from "../shared/moteur";
-import { coeurs, gainEpreuve, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine, pointsReponse } from "../shared/points";
-import { QUETES, QUETES_SOURCES } from "../shared/quetes";
+import { ARTICLES, TENUES_DE_DEPART, TENUES_EXCLUSIVES } from "../shared/boutique";
+import type { Domaine, Equipement, GameState, ParentOverview, Position, Session, ShopItem, Voucher } from "../shared/contract";
+import { fiche } from "../shared/moteur";
+import { estMaitrise, gainMaximum, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine, reductibleRestant } from "../shared/points";
+import { DOMAINES } from "../shared/professeurs";
+import { QUETES } from "../shared/quetes";
+import { lecon } from "../server/lecons";
 import { COMPTE } from "./compte";
+import { badgesDe, commencer, type Demande, type Epreuve, type Joueur, outilsDe, repondre, statutsDe } from "./factice-epreuves";
 
-type Joueur = { enfant: Child; points: number; cumules: number; reduit: number; reussies: Map<string, boolean>; skins: Set<string>; compagnons: Set<string>; compagnon?: string; position?: Position; stats: Map<Matiere, [number, number]>; erreurs: Map<string, number> };
 type Famille = { login: string; password: string; pin: string; enfants: Map<string, Joueur>; bons: Voucher[]; recompenses: { id: string; nom: string; prix: number }[]; limite: number };
-type Epreuve = { id: string; joueur: string; questId?: string; zone: Zone; difficulte: Difficulte; file: { q: Question; reprise: boolean }[]; index: number; total: number; coeurs: number; gagnes: number; sansFaute: boolean };
 type Seance = { famille: Famille; parentJusqua: number };
-
-const SUJETS_ZONE: Record<Zone, Sujet[]> = {
-  village: ["mental"], foret: ["conjugaison", "homophones", "natures"], montagne: ["mental", "operations"], ruines: ["histoire-t1", "histoire-t4"], port: ["be", "have", "can"],
-};
 
 export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), points = 1000 } = {}) {
   const app = Fastify({ bodyLimit: 32 * 1024 });
@@ -36,7 +33,7 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   const epreuves = new Map<string, Epreuve>();
 
   const nouveauJoueur = (pseudo: string, skin: string, solde = 0): Joueur => ({
-    enfant: { id: randomUUID(), pseudo, skin }, points: solde, cumules: solde, reduit: 0, reussies: new Map(), skins: new Set([...TENUES_DE_DEPART, skin]), compagnons: new Set(), stats: new Map(), erreurs: new Map(),
+    enfant: { id: randomUUID(), pseudo, skin }, points: solde, cumules: solde, reduit: 0, reussies: new Map(), skins: new Set([...TENUES_DE_DEPART, skin]), compagnons: new Set(), badges: new Set(), domaines: [...DOMAINES], stats: new Map(), erreurs: new Map(),
   });
   /** La prochaine réponse sera refusée avec un 410 (accès de test). */
   let perimee = false;
@@ -63,18 +60,27 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
     return session(s);
   };
 
-  const statut = (j: Joueur, id: string) => (j.reussies.has(id) ? "reussie" : QUETES.find((q) => q.id === id)!.prerequis.every((p) => j.reussies.has(p)) ? "disponible" : "verrouillee");
-  const etat = (f: Famille, j: Joueur): GameState => ({
-    enfant: j.enfant, points: j.points, pointsCumules: j.cumules, reductibleRestantAujourdhui: 150 - j.reduit,
-    quetes: QUETES.map((q) => ({ id: q.id, statut: statut(j, q.id), sansFaute: j.reussies.get(q.id) ?? false })),
-    cristaux: QUETES.filter((q) => q.gardien && q.zone !== "village" && j.reussies.has(q.id)).map((q) => q.zone),
-    skins: [...j.skins], compagnons: [...j.compagnons], compagnon: j.compagnon, position: j.position,
-    bons: f.bons.filter((b) => b.enfantId === j.enfant.id),
-  });
+  const etat = (f: Famille, j: Joueur): GameState => {
+    const ouvertes = statutsDe(j);
+    return {
+      enfant: j.enfant, points: j.points, pointsCumules: j.cumules, reductibleRestantAujourdhui: reductibleRestant(j.reduit),
+      quetes: QUETES.map((q) => {
+        const fait = j.reussies.get(q.id);
+        return {
+          id: q.id, statut: ouvertes.get(q.id)!, sansFaute: fait?.sansFaute ?? false, ...(fait && { niveau: fait.niveau }),
+          gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait, j.reduit), maitrise: !!fait && estMaitrise(niveau, fait) })),
+        };
+      }),
+      badges: badgesDe(j), outils: outilsDe(j), domaines: j.domaines,
+      cristaux: QUETES.filter((q) => q.gardien && q.zone !== "village" && j.reussies.has(q.id)).map((q) => q.zone),
+      skins: [...j.skins], compagnons: [...j.compagnons], compagnon: j.compagnon, position: j.position,
+      bons: f.bons.filter((b) => b.enfantId === j.enfant.id),
+    };
+  };
   const vueParent = (f: Famille): ParentOverview => ({
     limiteEcranMinutes: f.limite, bons: f.bons, recompenses: f.recompenses,
     enfants: [...f.enfants.values()].map((j) => ({
-      enfant: j.enfant, points: j.points, pointsCumules: j.cumules,
+      enfant: j.enfant, points: j.points, pointsCumules: j.cumules, domaines: j.domaines, badges: badgesDe(j),
       minutesCetteSemaine: minutesCetteSemaine(f.bons.filter((b) => b.enfantId === j.enfant.id), Date.now()),
       matieres: [...j.stats].map(([matiere, [reponses, justes]]) => ({ matiere, reponses, justes })),
       notionsARevoir: [...j.erreurs].map(([cours, erreurs]) => ({ cours, titre: fiche(cours)?.titre ?? cours, erreurs })),
@@ -152,18 +158,11 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
 
   route("POST", "/api/children/:enfant/challenges", false, ({ j, corps }, rep) => {
-    const quete = QUETES.find((q) => q.id === corps.questId);
-    const zone = quete?.zone ?? (corps.training as Zone);
-    if (!quete && !SUJETS_ZONE[zone]) return erreur(rep, 404, "Cette quête n'existe pas.");
-    if (quete && statut(j, quete.id) === "verrouillee") return erreur(rep, 403, "Cette quête est encore fermée.");
-    const difficulte = quete?.difficulte ?? 1;
-    const questions = genererSerie(quete
-      ? { sujets: QUETES_SOURCES[quete.id].sujets, formats: QUETES_SOURCES[quete.id].formats, difficulte, n: quete.nbQuestions }
-      : { sujets: SUJETS_ZONE[zone], formats: ["choix", "saisie"], difficulte, n: 3 });
+    const r = commencer(j, corps as Demande);
+    if ("error" in r) return erreur(rep, r.code, r.error);
     for (const [id, e] of epreuves) if (e.joueur === j.enfant.id) epreuves.delete(id);
-    const e: Epreuve = { id: randomUUID(), joueur: j.enfant.id, questId: quete?.id, zone, difficulte, file: questions.map((q) => ({ q, reprise: false })), index: 0, total: questions.length, coeurs: coeurs(quete?.gardien === true), gagnes: 0, sansFaute: true };
-    epreuves.set(e.id, e);
-    return { id: e.id, mode: quete?.mode ?? "duel", zone, questId: quete?.id, coeurs: e.coeurs, total: e.total, index: 0, question: questions[0].publique };
+    epreuves.set(r.epreuve.id, r.epreuve);
+    return r.challenge;
   });
 
   route("POST", "/api/children/:enfant/challenges/:cid/answer", false, ({ f, j, p, corps }, rep) => {
@@ -174,39 +173,18 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
       perimee = false;
       return erreur(rep, 410, "Cette épreuve a duré trop longtemps. Recommence-la !");
     }
-    const { q, reprise } = e.file[e.index];
-    const correct = q.corriger(corps.answer as string);
-    const quete = QUETES.find((x) => x.id === e.questId);
-    const matiere: Matiere = quete && quete.matiere !== "toutes" ? quete.matiere : ({ foret: "francais", montagne: "maths", ruines: "histoire", port: "anglais", village: "maths" } as const)[e.zone];
-    const stat = j.stats.get(matiere) ?? [0, 0];
-    j.stats.set(matiere, [stat[0] + 1, stat[1] + Number(correct)]);
-    if (correct) e.gagnes += pointsReponse(e.difficulte, reprise);
-    else {
-      e.coeurs--;
-      e.sansFaute = false;
-      if (q.cours) j.erreurs.set(q.cours, (j.erreurs.get(q.cours) ?? 0) + 1);
-      if (!reprise) e.file.push({ q, reprise: true });
-    }
-    e.index++;
-    const resultat: AnswerResult = { correct, solution: q.solution, explication: q.explication, fiche: correct ? undefined : fiche(q.cours ?? ""), coeurs: e.coeurs };
-    if (e.coeurs > 0 && e.index < e.file.length) resultat.suivante = { index: e.index, total: e.file.length, question: e.file[e.index].q.publique };
-    else {
-      epreuves.delete(e.id);
-      const reussie = e.coeurs > 0;
-      const premiere = reussie && !!quete && !j.reussies.has(quete.id);
-      const g = gainEpreuve({ pointsReponses: e.gagnes, difficulte: e.difficulte, premiereReussite: premiere, sansFaute: e.sansFaute, dejaReduitAujourdhui: j.reduit });
-      j.points += g.points + g.bonus;
-      j.cumules += g.points + g.bonus;
-      j.reduit += g.reduit;
-      if (reussie && quete) j.reussies.set(quete.id, e.sansFaute || (j.reussies.get(quete.id) ?? false));
-      resultat.fin = { reussie, points: g.points, bonus: g.bonus, sansFaute: e.sansFaute, cristal: premiere && quete.gardien && quete.zone !== "village" ? quete.zone : undefined, plafondAtteint: g.plafondAtteint, etat: etat(f, j) };
-    }
+    const resultat = repondre(j, e, corps.answer as string, () => etat(f, j));
+    if (resultat.fin) epreuves.delete(e.id);
     return resultat;
   });
+
+  route("GET", "/api/children/:enfant/lecons/:domaine", false, ({ p }, rep) =>
+    DOMAINES.includes(p.domaine as Domaine) ? lecon(p.domaine as Domaine) : erreur(rep, 404, "Ce professeur n'existe pas."));
 
   const boutique = (f: Famille, j: Joueur): ShopItem[] => [
     ...ARTICLES.map((a) => ({ ...a, possede: (a.type === "skin" && j.skins.has(a.sprite!)) || (a.type === "compagnon" && j.compagnons.has(a.sprite!)) })),
     ...f.recompenses.map((r) => ({ ...r, type: "perso" as const, possede: false })),
+    ...TENUES_EXCLUSIVES.filter((a) => j.skins.has(a.sprite!)).map((a) => ({ ...a, possede: true })),
   ];
   route("GET", "/api/children/:enfant/shop", false, ({ f, j }) => boutique(f, j));
   route("POST", "/api/children/:enfant/buy", false, ({ f, j, corps }, rep) => {
@@ -230,6 +208,13 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
 
   route("GET", "/api/parent/overview", true, ({ f }) => vueParent(f));
+  route("PUT", "/api/parent/children/:enfant/domaines", true, ({ f, j, corps }, rep) => {
+    const domaines = corps.domaines as Domaine[] | undefined;
+    if (!Array.isArray(domaines) || new Set(domaines).size !== domaines.length || !domaines.every((d) => DOMAINES.includes(d))) return erreur(rep, 400, "Demande invalide.");
+    if (!domaines.length) return erreur(rep, 400, "Gardez au moins un domaine.");
+    j.domaines = DOMAINES.filter((d) => domaines.includes(d));
+    return vueParent(f);
+  });
   route("POST", "/api/parent/vouchers/:id", true, ({ f, p, corps }, rep) => {
     const b = f.bons.find((x) => x.id === p.id);
     if (!b || b.statut !== "en_attente") return erreur(rep, b ? 409 : 404, b ? "Ce bon a déjà été traité." : "Ce bon n'existe pas.");
@@ -267,7 +252,12 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   app.post("/__test/reussir", async (req) => {
     const { quetes } = req.body as { quetes: string[] };
-    for (const f of familles.values()) for (const j of f.enfants.values()) for (const q of quetes) j.reussies.set(q, true);
+    for (const f of familles.values()) for (const j of f.enfants.values()) for (const q of quetes) j.reussies.set(q, { sansFaute: true, niveau: 2, niveaux: { 2: { reussites: 1, sansFaute: true } } });
+    return { ok: true };
+  });
+  app.post("/__test/badges", async (req) => {
+    const { domaines } = req.body as { domaines: Domaine[] };
+    for (const f of familles.values()) for (const j of f.enfants.values()) for (const d of domaines) j.badges.add(d);
     return { ok: true };
   });
   /** Bonne réponse de la question en cours. */

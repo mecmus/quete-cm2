@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 /** Une entrée par version, jamais modifiée après livraison : on en ajoute à la fin. Les instants sont en millisecondes. */
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: string[] = [
   // 1 : schéma initial
   `
   CREATE TABLE familles (
@@ -56,6 +56,36 @@ const MIGRATIONS: string[] = [
     id TEXT PRIMARY KEY, famille_id TEXT NOT NULL REFERENCES familles(id) ON DELETE CASCADE,
     nom TEXT NOT NULL, prix INTEGER NOT NULL
   ) STRICT;
+  `,
+  // 2 : niveaux au choix, domaines, badges (uniquement additive). Les listes sont les difficultés de la 0.1.
+  `
+  ALTER TABLE reussites ADD COLUMN niveau INTEGER NOT NULL DEFAULT 2;
+  UPDATE reussites SET niveau = 1 WHERE quete_id IN ('village-bienvenue', 'village-panier', 'montagne-pizza', 'port-perroquet');
+  UPDATE reussites SET niveau = 3 WHERE quete_id IN ('foret-grimoire', 'port-bouteille', 'village-final');
+  -- Ce qui est figé au début d'une épreuve. Une épreuve ouverte en 0.1 n'a pas de sujets : elle est à recommencer.
+  ALTER TABLE epreuves ADD COLUMN niveau INTEGER NOT NULL DEFAULT 2;
+  ALTER TABLE epreuves ADD COLUMN sujets TEXT;
+  ALTER TABLE epreuves ADD COLUMN formats TEXT;
+  ALTER TABLE epreuves ADD COLUMN nb INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE epreuves ADD COLUMN coeurs_max INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE epreuves ADD COLUMN domaine TEXT;
+  CREATE TABLE badges (
+    enfant_id TEXT NOT NULL REFERENCES enfants(id) ON DELETE CASCADE, domaine TEXT NOT NULL, obtenu_le INTEGER NOT NULL,
+    PRIMARY KEY (enfant_id, domaine)
+  ) STRICT;
+  -- On note les domaines coupés : tout est actif par défaut, y compris un domaine ajouté plus tard.
+  CREATE TABLE domaines_coupes (
+    enfant_id TEXT NOT NULL REFERENCES enfants(id) ON DELETE CASCADE, domaine TEXT NOT NULL,
+    PRIMARY KEY (enfant_id, domaine)
+  ) STRICT;
+  `,
+  // 3 : maîtrise (uniquement additive). Chaque réussite déjà enregistrée compte une fois, à son niveau.
+  `
+  CREATE TABLE reussites_niveaux (
+    enfant_id TEXT NOT NULL REFERENCES enfants(id) ON DELETE CASCADE, quete_id TEXT NOT NULL, niveau INTEGER NOT NULL,
+    nombre INTEGER NOT NULL, sans_faute INTEGER NOT NULL, PRIMARY KEY (enfant_id, quete_id, niveau)
+  ) STRICT;
+  INSERT INTO reussites_niveaux SELECT enfant_id, quete_id, niveau, 1, sans_faute FROM reussites;
   `,
 ];
 

@@ -1,14 +1,16 @@
 /** Espace parent, derrière le code PIN. */
 import { ARTICLES, TENUES_DE_DEPART } from "../../shared/boutique";
-import type { Matiere, ParentOverview, Session } from "../../shared/contract";
+import type { Domaine, ParentOverview, Session } from "../../shared/contract";
 import { api, ErreurApi } from "../api";
 import { bouton, confirmer, h, perso } from "../dom";
 import { signaler } from "../epreuves/epreuve";
 import { persister } from "../reseau";
 import { STATUTS } from "./boutique";
 import { champ, formulaire } from "./connexion";
+import { imageBadge } from "./icones";
+import { MATIERES, prof } from "./logique";
+import { programme } from "./programme";
 
-const MATIERES: Record<Matiere, string> = { francais: "Français", maths: "Maths", histoire: "Histoire", anglais: "Anglais" };
 /** Tenues proposées à la création d'un joueur : celles que le serveur accepte, avec leur nom. */
 const TENUES = ARTICLES.filter((a) => a.type === "skin" && TENUES_DE_DEPART.includes(a.sprite!));
 
@@ -42,6 +44,12 @@ export function ecranParent(racine: HTMLElement, s: Session, retour: (s: Session
   const apresSession = async (nouvelle: Session) => {
     session = nouvelle;
     await charger();
+  };
+
+  const regler = (id: string) => async (domaines: Domaine[]) => {
+    let accepte = false;
+    await faire(() => api.reglerDomaines(id, domaines), () => (accepte = true));
+    return accepte;
   };
 
   function ajoutEnfant() {
@@ -81,6 +89,10 @@ export function ecranParent(racine: HTMLElement, s: Session, retour: (s: Session
         ...o.enfants.map((x) => h("article", { class: "progres" },
           h("h3", {}, x.enfant.pseudo),
           h("p", {}, `${x.points} points disponibles, ${x.pointsCumules} gagnés en tout. Écran cette semaine : ${x.minutesCetteSemaine} min.`),
+          h("h4", {}, "Badges"),
+          x.badges.length ? h("ul", { class: "badges-suivi" }, ...x.badges.map((d) => h("li", {}, imageBadge(d), h("span", {}, prof(d).titre))))
+            : h("p", {}, "Pas encore de badge."),
+          programme(x, regler(x.enfant.id)),
           x.matieres.some((m) => m.reponses)
             ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Matière"), h("th", {}, "Réponses justes"), h("th", {}, "Réussite"))),
               h("tbody", {}, ...x.matieres.filter((m) => m.reponses).map((m) => h("tr", {}, h("td", {}, MATIERES[m.matiere]), h("td", {}, `${m.justes} sur ${m.reponses}`), h("td", {}, `${Math.round((100 * m.justes) / m.reponses)} %`)))))

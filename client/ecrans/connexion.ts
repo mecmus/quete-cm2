@@ -3,6 +3,7 @@ import type { Session } from "../../shared/contract";
 import { api, ErreurApi, SessionPerdue } from "../api";
 import { bouton, h, perso } from "../dom";
 import { persister } from "../reseau";
+import { PROFESSEURS } from "../../shared/professeurs";
 
 export function champ(libelle: string, attrs: Record<string, unknown>) {
   const input = h("input", { required: true, ...attrs });
@@ -52,5 +53,11 @@ export function ecranConnexion(racine: HTMLElement, session: Session | undefined
     );
   };
   afficher(false);
-  racine.replaceChildren(h("div", { class: "page accueil" }, h("header", { class: "titre" }, perso("Boy", 4), h("h1", {}, "Quête CM2"), perso("EggGirl", 4)), zone));
+  // Le titre sur une enseigne, et les huit professeurs qui attendent les nouveaux élèves.
+  racine.replaceChildren(h("div", { class: "page accueil bienvenue" },
+    h("header", { class: "enseigne" },
+      h("h1", {}, "Les Gardiens du Savoir"),
+      h("p", {}, "Explore le monde, aide ses habitants et deviens un Gardien !")),
+    zone,
+    h("div", { class: "parade", "aria-hidden": "true" }, perso("Boy", 4, 3), ...PROFESSEURS.map((p) => perso(p.sprite, 4)), perso("EggGirl", 4, 2))));
 }

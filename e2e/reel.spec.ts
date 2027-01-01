@@ -8,7 +8,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Epreuve, serie } from "../server/epreuves";
 import type { Answer, AnswerResult, Challenge } from "../shared/contract";
 import { jourParis } from "../shared/points";
-import { mauvaiseReponse, repondre } from "./outils";
+import { ecouter, mauvaiseReponse, repondre } from "./outils";
 
 const COMPTE = { login: "famille-reelle", password: "un-long-secret", pin: "4321" };
 
@@ -38,27 +38,29 @@ async function entrer(page: Page) {
   await expect.poll(() => page.locator(".mini-carte canvas").evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(96, 72, 1, 1).data[3])).toBeGreaterThan(0);
 }
 
-/** Marche d'environ `pixels` : compte le temps comme le jeu (50 ms au plus par image), même sur une machine lente. */
-async function marcher(page: Page, touche: string, pixels: number) {
+/** Garde une touche enfoncée jusqu'à l'état attendu : jamais une durée, qui varie avec la charge de la machine. */
+async function tenir(page: Page, touche: string, jusqua: () => Promise<unknown>) {
   await page.keyboard.down(touche);
-  await page.evaluate((duree) => new Promise<void>((fini) => {
-    let total = 0, avant = performance.now();
-    requestAnimationFrame(function image(t) {
-      total += Math.max(0, Math.min(t - avant, 50));
-      avant = t;
-      if (total >= duree) fini();
-      else requestAnimationFrame(image);
-    });
-  }), (pixels / 82) * 1000);
+  await jusqua();
   await page.keyboard.up(touche);
 }
+const inviteDit = (page: Page, texte: string) => () => expect(page.locator(".invite")).toContainText(texte, { timeout: 60_000 });
 
-/** Du point de départ à Papi Léon, au clavier. */
+/** Les positions en cours d'envoi : il faut les laisser arriver avant d'écrire dans la base. */
+const enVol = new Set<unknown>();
+
+/** Repose le héros ailleurs, comme le ferait un administrateur : la position enregistrée est reprise à l'entrée. */
+async function reposer(page: Page, x: number, y: number) {
+  await page.getByRole("button", { name: "Sortir" }).click();
+  await expect.poll(() => enVol.size).toBe(0);
+  base((db) => db.prepare("UPDATE enfants SET x = ?, y = ?").run(x * 16 + 8, y * 16 + 6));
+  await entrer(page);
+}
+
+/** Du village à Papi Léon, au clavier. */
 async function allerVoirLeon(page: Page) {
-  await marcher(page, "ArrowUp", 28);
-  await page.keyboard.down("ArrowLeft");
-  await expect(page.locator(".invite")).toContainText("Papi Léon", { timeout: 5000 });
-  await page.keyboard.up("ArrowLeft");
+  await reposer(page, 46, 37);
+  await tenir(page, "ArrowLeft", inviteDit(page, "Papi Léon"));
 }
 
 async function ouvrirEpreuve(page: Page, bouton: "Commencer" | "Rejouer"): Promise<Challenge> {
@@ -66,7 +68,9 @@ async function ouvrirEpreuve(page: Page, bouton: "Commencer" | "Rejouer"): Promi
   const dialogue = page.locator("dialog.dialogue");
   while (await dialogue.locator(".suivant").count()) await dialogue.locator(".suivant").click();
   const reponse = page.waitForResponse((r) => r.url().endsWith("/challenges") && r.request().method() === "POST");
-  await dialogue.getByRole("button", { name: bouton }).click();
+  // Le niveau le plus bas : la carte ★ du choix.
+  await expect(dialogue).toContainText(bouton === "Rejouer" ? "un niveau plus difficile" : "Essayons ensemble");
+  await dialogue.locator('[data-niveau="1"]').click();
   return (await reponse).json() as Promise<Challenge>;
 }
 
@@ -107,6 +111,9 @@ async function espaceParent(page: Page) {
 test("de la création de la famille au bon d'écran validé", async ({ page, context }) => {
   const erreurs: string[] = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
+  page.on("request", (r) => r.url().endsWith("/position") && enVol.add(r));
+  page.on("requestfinished", (r) => enVol.delete(r));
+  page.on("requestfailed", (r) => enVol.delete(r));
   page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && erreurs.push(m.text()));
 
   await test.step("créer la famille : cookie Secure accepté sur http://localhost", async () => {
@@ -138,16 +145,17 @@ test("de la création de la famille au bon d'écran validé", async ({ page, con
     await entrer(page);
     await allerVoirLeon(page);
     const fin = await jouer(page, await ouvrirEpreuve(page, "Commencer"));
-    expect(fin).toMatchObject({ reussie: true, points: 40, bonus: 75 });
+    expect(fin).toMatchObject({ reussie: true, points: 20, bonus: 38 });
     await retour(page);
-    await expect(page.locator(".points-total")).toHaveText("★ 115 points");
+    await expect(page.locator(".points-total")).toHaveText("★ 58 points");
   });
 
   await test.step("rater une question : correction, puis les points montent", async () => {
     const fin = await jouer(page, await ouvrirEpreuve(page, "Rejouer"), 1);
-    expect(fin.points).toBeGreaterThan(0);
+    // ★ a été réussi sans faute : maîtrisé, donc 10 % de 17.
+    expect(fin.points).toBe(1);
     await retour(page);
-    await expect(page.locator(".points-total")).toHaveText(`★ ${115 + fin.points} points`);
+    await expect(page.locator(".points-total")).toHaveText(`★ ${58 + fin.points} points`);
   });
 
   await test.step("épreuve remplacée ailleurs (404) puis périmée (410)", async () => {
@@ -205,7 +213,8 @@ test("de la création de la famille au bon d'écran validé", async ({ page, con
   await test.step("recharger : points et position sont retrouvés", async () => {
     await entrer(page);
     const avant = enfantEnBase();
-    await marcher(page, "ArrowDown", 48);
+    // La position part toute seule toutes les huit secondes : on attend qu'elle ait bougé.
+    await tenir(page, "ArrowDown", () => expect.poll(() => enfantEnBase().y, { timeout: 30_000 }).toBeGreaterThan(avant.y! + 16));
     // Le rechargement seul (sans « Sortir ») doit enregistrer la position.
     await page.reload();
     await expect.poll(() => enfantEnBase().y).toBeGreaterThan(avant.y! + 16);
@@ -216,6 +225,78 @@ test("de la création de la famille au bon d'écran validé", async ({ page, con
     const envoi = page.waitForRequest((r) => r.url().endsWith("/position") && r.method() === "PUT");
     await page.getByRole("button", { name: "Sortir" }).click();
     expect((await envoi).postDataJSON()).toEqual({ x, y });
+  });
+
+  const lancer = async (clic: () => Promise<unknown>) => {
+    const reponse = page.waitForResponse((r) => r.url().endsWith("/challenges") && r.request().method() === "POST");
+    await clic();
+    return (await reponse).json() as Promise<Challenge>;
+  };
+  const parler = async () => {
+    await page.keyboard.press("Space");
+    return ecouter(page);
+  };
+
+  await test.step("choisir ★★★ sur une quête : le gain annoncé est bien versé", async () => {
+    await entrer(page);
+    await reposer(page, 53, 37);
+    await expect(page.locator(".invite")).toContainText("Mamie Rose");
+    const dialogue = await parler();
+    await expect(dialogue.locator('[data-niveau="3"] .gain strong')).toHaveText("420");
+    const c = await lancer(() => dialogue.locator('[data-niveau="3"]').click());
+    expect(c.niveau).toBe(3);
+    const fin = await jouer(page, c);
+    expect(fin).toMatchObject({ reussie: true, niveau: 3, points: 120, bonus: 300 });
+    await retour(page);
+  });
+
+  await test.step("réussir l'examen de calcul et recevoir la pioche", async () => {
+    await reposer(page, 35, 44);
+    await tenir(page, "ArrowUp", inviteDit(page, "parler à Maître Abaque"));
+    const dialogue = await parler();
+    await dialogue.getByRole("button", { name: "Passer l'examen" }).click();
+    const c = await lancer(() => page.locator(".annonce-examen .commencer").click());
+    expect(c).toMatchObject({ domaine: "calcul", total: 8, coeursMax: 3 });
+    const fin = await jouer(page, c);
+    expect(fin).toMatchObject({ reussie: true, badge: "calcul", outil: "pioche" });
+    await expect(page.getByRole("heading", { name: "Badge gagné !" })).toBeVisible();
+    await retour(page);
+    await tenir(page, "ArrowDown", inviteDit(page, "Maison de Maître Abaque"));
+  });
+
+  await test.step("briser le rocher, ouvrir la mine et gagner la tenue", async () => {
+    await reposer(page, 13, 12);
+    await expect(page.locator(".invite")).toContainText("dégager le passage");
+    await page.keyboard.press("Space");
+    await tenir(page, "ArrowUp", inviteDit(page, "ouvrir le coffre"));
+    const dialogue = await parler();
+    const c = await lancer(() => dialogue.locator(".commencer").click());
+    expect(c).toMatchObject({ niveau: 3, total: 8 });
+    const fin = await jouer(page, c);
+    expect(fin.tenue).toBe("NinjaDark");
+    await expect(page.locator(".tenue-gagnee")).toContainText("Ninja des profondeurs");
+    await retour(page);
+    await page.locator(".ouvrir-boutique").click();
+    await page.locator('[data-id="skin-NinjaDark"]').getByRole("button", { name: "Porter" }).click();
+    await expect(page.locator('[data-id="skin-NinjaDark"]')).toContainText("Tu la portes");
+    expect(enfantEnBase().skin).toBe("NinjaDark");
+    await page.getByRole("button", { name: "Fermer" }).click();
+  });
+
+  await test.step("le parent coupe l'histoire : le jeu s'adapte", async () => {
+    await page.getByRole("button", { name: "Sortir" }).click();
+    await espaceParent(page);
+    await expect(page.locator(".badges-suivi")).toContainText("Nombres et calcul");
+    await page.locator('[data-matiere="histoire"]').uncheck();
+    await page.getByRole("button", { name: "Enregistrer le programme" }).click();
+    await expect(page.locator(".message-programme")).toContainText("enregistré");
+    expect(base((db) => db.prepare("SELECT domaine FROM domaines_coupes").all().map((l) => l.domaine))).toEqual(["histoire"]);
+    await page.getByRole("button", { name: "Fermer l'espace parent" }).click();
+    await entrer(page);
+    await expect(page.getByRole("img", { name: "0 cristal sur 3 (1 hors programme)" })).toBeVisible();
+    await page.locator(".ouvrir-journal").click();
+    await expect(page.locator(".hors-programme summary")).toContainText("Pas à ton programme");
+    await page.getByRole("button", { name: "Fermer" }).click();
   });
 
   expect(erreurs).toEqual([]);

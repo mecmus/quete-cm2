@@ -1,10 +1,10 @@
 /** Gestes communs aux tests de bout en bout. */
 import { expect, type Page } from "@playwright/test";
-import type { Answer, Challenge, PublicQuestion } from "../shared/contract";
+import type { Answer, AnswerResult, Challenge, PublicQuestion } from "../shared/contract";
 import { COMPTE } from "./compte";
 
 export { COMPTE };
-export type Acces = { pret: boolean; etat(): { points: number; enfant: { id: string; skin: string }; quetes: { id: string; statut: string }[] }; position(): { x: number; y: number }; buissons(): number; devant(pnj: string, ecart?: number): void; aller(x: number, y: number): void };
+export type Acces = { pret: boolean; etat(): { points: number; enfant: { id: string; skin: string }; quetes: { id: string; statut: string }[]; badges: string[]; outils: string[]; skins: string[] }; position(): { x: number; y: number }; buissons(): number; devant(pnj: string, ecart?: number): void; aller(x: number, y: number): void; lieu(): string | undefined; porte(domaine: string): void; outils(o: string[]): void };
 declare global {
   interface Window {
     __quete: Acces;
@@ -56,15 +56,23 @@ export async function agir(page: Page) {
   else await page.keyboard.press("Space");
 }
 
-/** Va voir un personnage et lance son épreuve. Rend l'épreuve telle que le serveur l'a envoyée. */
-export async function commencer(page: Page, pnj: string): Promise<Challenge> {
+/** Déroule les répliques jusqu'à la dernière. */
+export async function ecouter(page: Page) {
+  const dialogue = page.locator("dialog.dialogue");
+  while (await dialogue.locator(".suivant").count()) await dialogue.locator(".suivant").click();
+  return dialogue;
+}
+
+/** Va voir un personnage et lance son épreuve au niveau voulu. Rend l'épreuve telle que le serveur l'a envoyée. */
+export async function commencer(page: Page, pnj: string, niveau = 2): Promise<Challenge> {
   await page.evaluate((p) => window.__quete.devant(p), pnj);
   await expect(page.locator(".invite")).toBeVisible();
   await agir(page);
-  const dialogue = page.locator("dialog.dialogue");
-  while (await dialogue.locator(".suivant").count()) await dialogue.locator(".suivant").click();
+  const dialogue = await ecouter(page);
   const reponse = page.waitForResponse((r) => r.url().endsWith("/challenges") && r.request().method() === "POST");
-  await dialogue.locator(".commencer").click();
+  // Gardiens et trésors n'ont qu'un niveau : un seul bouton.
+  const voulu = dialogue.locator(`.commencer[data-niveau="${niveau}"]`);
+  await ((await voulu.count()) ? voulu : dialogue.locator(".commencer").first()).click();
   return (await reponse).json() as Promise<Challenge>;
 }
 
@@ -105,4 +113,37 @@ export async function repondre(page: Page, q: PublicQuestion, a: Answer) {
     await e.locator(".valider").click();
   }
   await expect(e.locator(".correction")).toBeVisible();
+}
+
+/** Répond à toute l'épreuve, les `fautes` premières réponses étant fausses. Rend le dernier résultat du serveur. */
+export async function jouerTout(page: Page, c: Challenge, fautes = 0): Promise<AnswerResult> {
+  let question = c.question;
+  for (let tour = 0; tour < 30; tour++) {
+    const juste = await bonneReponse(page, c.id);
+    const attente = page.waitForResponse((r) => r.url().endsWith("/answer"));
+    await repondre(page, question, tour < fautes ? mauvaiseReponse(question, juste) : juste);
+    const r = (await (await attente).json()) as AnswerResult;
+    await page.locator("dialog.epreuve .continuer").click();
+    if (!r.suivante) return r;
+    question = r.suivante.question;
+  }
+  throw new Error("L'épreuve ne finit pas.");
+}
+
+/** Marche avec la flèche du clavier ou la croix tactile, jusqu'à ce que `jusqua` soit rempli. */
+export async function marcher(page: Page, sens: "haut" | "bas", jusqua: () => Promise<unknown>) {
+  if (await tactile(page)) return maintenir(page, sens === "haut" ? "Monter" : "Descendre", jusqua);
+  const touche = sens === "haut" ? "ArrowUp" : "ArrowDown";
+  await page.keyboard.down(touche);
+  await jusqua();
+  await page.keyboard.up(touche);
+}
+
+/** Entre chez le professeur et lui parle : rend sa fenêtre, à la dernière réplique. */
+export async function voirProfesseur(page: Page, domaine: string, nom: string) {
+  await page.evaluate((d) => window.__quete.porte(d), domaine);
+  await marcher(page, "haut", () => expect.poll(() => page.evaluate(() => window.__quete.lieu())).toBe(domaine));
+  await marcher(page, "haut", () => expect(page.locator(".invite")).toContainText(`parler à ${nom}`));
+  await agir(page);
+  return ecouter(page);
 }

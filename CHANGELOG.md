@@ -1,5 +1,16 @@
 # Versions
 
+## 0.2.0
+Le jeu s'appelle désormais « Les Gardiens du Savoir ».
+- Niveau au choix avant chaque quête (★, ★★, ★★★), avec le gain encore possible ; barème 5 / 13 / 30 points et bonus 25 / 75 / 200, rejeux à 30 % plafonnés à 75 points par jour.
+- Maîtrise : un niveau réussi sans faute, réussi deux fois ou dépassé est marqué « Maîtrisé » et ne rapporte plus que 10 %.
+- Huit professeurs dans leurs maisons : leçon en fiches, examen de 8 questions, badge et outil avec une erreur au plus.
+- Huit outils : ils ouvrent quatre lieux secrets et leurs trésors (tenues exclusives), chassent les monstres, ajoutent un cœur ou font marcher plus vite.
+- Panneau « Badges et outils ».
+- Espace parent : matières et domaines à travailler pour chaque enfant, badges dans le suivi. Les quêtes hors programme sont mises de côté sans être perdues.
+- Monde : décor vivant, mine et crypte moins carrées, clairière fleurie, salles plus grandes sur tablette.
+- La base de la 0.1 est migrée sans perte.
+
 ## 0.1.0
 Première version jouable.
 - Un village, quatre régions (français, maths, histoire, anglais), 35 quêtes, quatre gardiens et un défi final.
