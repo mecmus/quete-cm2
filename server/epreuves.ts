@@ -7,7 +7,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { Answer, AnswerResult, Challenge, Difficulte, Domaine, Matiere, Quest, Zone } from "../shared/contract";
 import { SUJETS_DOMAINE } from "../shared/domaines";
-import { fiche, genererSerie, type Format, type Question, type Sujet } from "../shared/moteur";
+import { fiche, genererExamen, genererSerie, type Format, type Question, type Sujet } from "../shared/moteur";
 import { coeurs, gainEpreuve, pointsReponse } from "../shared/points";
 import { PROFESSEURS } from "../shared/professeurs";
 import { formatsQuete, QUETES } from "../shared/quetes";
@@ -22,6 +22,7 @@ const QUESTIONS_ENTRAINEMENT = 3;
 const QUESTIONS_EXAMEN = 8;
 const ERREURS_POUR_LE_BADGE = 1;
 const NIVEAU_ENTRAINEMENT: Difficulte = 2;
+/** Celui du bonus et de la réussite ; les questions, elles, vont de ★ à ★★ (`genererExamen`). */
 const NIVEAU_EXAMEN: Difficulte = 2;
 
 export type Epreuve = {
@@ -46,11 +47,13 @@ function hasard(graine: number) {
 
 const quete = (id: string) => QUETES.find((q) => q.id === id);
 
-export function serie({ sujets, formats, niveau, nb, graine }: Pick<Epreuve, "sujets" | "formats" | "niveau" | "nb" | "graine">): Question[] {
-  return genererSerie({
-    sujets: JSON.parse(sujets!) as Sujet[], formats: formats ? (JSON.parse(formats) as Format[]) : undefined,
-    difficulte: niveau, n: nb, rng: hasard(graine),
-  });
+type Source = Pick<Epreuve, "sujets" | "formats" | "niveau" | "nb" | "graine"> & Partial<Pick<Epreuve, "domaine">>;
+
+/** Un domaine désigne un examen : sa composition (★ puis ★★) remplace le niveau et le nombre de l'épreuve. */
+export function serie({ sujets, formats, niveau, nb, graine, domaine }: Source): Question[] {
+  const liste = JSON.parse(sujets!) as Sujet[], rng = hasard(graine);
+  if (domaine) return genererExamen(liste, rng);
+  return genererSerie({ sujets: liste, formats: formats ? (JSON.parse(formats) as Format[]) : undefined, difficulte: niveau, n: nb, rng });
 }
 
 const empreinte = (questions: Question[]) => sha256(JSON.stringify(questions.map((q) => [q.publique, q.reponse])));
@@ -89,7 +92,7 @@ function preparer(db: Contexte["db"], enfant: Enfant, demande: Demande): Prepara
 
 export function commencer({ db, maintenant }: Contexte, enfant: Enfant, demande: Demande): Challenge {
   const p = preparer(db, enfant, demande);
-  const source = { sujets: JSON.stringify(p.sujets), formats: p.formats ? JSON.stringify(p.formats) : null, niveau: p.niveau, nb: p.nb, graine: randomInt(2 ** 31) };
+  const source = { sujets: JSON.stringify(p.sujets), formats: p.formats ? JSON.stringify(p.formats) : null, niveau: p.niveau, nb: p.nb, graine: randomInt(2 ** 31), domaine: p.domaine ?? null };
   const questions = serie(source);
   const id = randomUUID();
   transaction(db, () => {
@@ -98,7 +101,7 @@ export function commencer({ db, maintenant }: Contexte, enfant: Enfant, demande:
     db.prepare(`INSERT INTO epreuves (id, enfant_id, quete_id, zone, graine, empreinte, file, position, coeurs, points, erreurs, finie, expire_le,
       niveau, sujets, formats, nb, coeurs_max, domaine) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 0, 0, 0, ?, ?, ?, ?, ?, ?, ?)`).run(
       id, enfant.id, p.q?.id ?? null, p.zone, source.graine, empreinte(questions), JSON.stringify(questions.map((_, i) => i)), p.vies,
-      maintenant() + DUREE_EPREUVE, p.niveau, source.sujets, source.formats, p.nb, p.vies, p.domaine ?? null);
+      maintenant() + DUREE_EPREUVE, p.niveau, source.sujets, source.formats, p.nb, p.vies, source.domaine);
   });
   return {
     id, mode: p.q?.mode ?? "duel", zone: p.zone, ...(p.q && { questId: p.q.id }), ...(p.domaine && { domaine: p.domaine }),

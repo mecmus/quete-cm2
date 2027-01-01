@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Difficulte, Quest, Zone } from "./contract";
 import { SUJETS_DOMAINE } from "./domaines";
-import { formatsDe, genererSerie, SUJETS, type Sujet } from "./moteur";
+import { formatsDe, genererExamen, genererSerie, SUJETS, type Sujet } from "./moteur";
 import { DOMAINES } from "./professeurs";
 import { formatsQuete, MODE_FORMATS, QUETES, QUETES_SOURCES } from "./quetes";
 import { statuts, sujetsEntrainement, tirage } from "./regles";
@@ -94,11 +94,15 @@ describe("catalogue", () => {
     for (const niveau of q.niveaux) verifier(q, sujets, niveau, 150);
   }, 60_000);
 
-  it.each(DOMAINES)("examen de %s : 8 questions ★★ distinctes sur 150 graines", (domaine) => {
-    for (let g = 1; g <= 150; g++) {
-      const serie = genererSerie({ sujets: SUJETS_DOMAINE[domaine], difficulte: 2, n: 8, rng: graine(g * 104729) });
-      expect(new Set(serie.map(({ publique: p }) => JSON.stringify({ ...p, choix: undefined, items: p.format === "ordre" ? p.items.map((x) => x.texte).sort() : undefined }))).size, `graine ${g}`).toBe(8);
+  it.each(DOMAINES)("examen de %s : 3 questions ★ puis 5 ★★, sans doublon, sur 500 graines", (domaine) => {
+    const r = graine(104729);
+    for (let g = 1; g <= 500; g++) {
+      const serie = genererExamen(SUJETS_DOMAINE[domaine], r);
+      expect(serie.map((x) => x.publique.difficulte)).toEqual([1, 1, 1, 2, 2, 2, 2, 2]);
+      expect(new Set(serie.map(({ publique: p }) => JSON.stringify({ ...p, difficulte: undefined, choix: undefined, items: p.format === "ordre" ? p.items.map((x) => x.texte).sort() : undefined }))).size, `graine ${g}`).toBe(8);
       for (const x of serie) expect(MODE_FORMATS.duel).toContain(x.publique.format);
+      if (domaine === "grammaire")
+        expect(new Set(serie.slice(0, 3).map((x) => x.cours)), `graine ${g}`).toEqual(new Set(["grammaire/natures", "grammaire/fonctions"]));
     }
   }, 60_000);
 

@@ -443,9 +443,11 @@ describe("professeurs, outils et trésors", () => {
   });
 
   it.each([
-    [[], { points: 200, bonus: 225 }, "calcul"],
-    [[0], { points: 187, bonus: 150 }, "calcul"],
-    [[0, 1], { points: 174, bonus: 150 }, undefined],
+    // 3 questions ★ (10) puis 5 ★★ (25) ; une question reprise vaut la moitié de son propre niveau.
+    [[], { points: 155, bonus: 225 }, "calcul"],
+    [[0], { points: 150, bonus: 150 }, "calcul"],
+    [[3], { points: 142, bonus: 150 }, "calcul"],
+    [[0, 3], { points: 137, bonus: 150 }, undefined],
   ])("examen avec les erreurs %j : badge à une erreur au plus", async (rater, gain, badge) => {
     const { c, url, id } = await famille();
     const fin = await examen(c, url, "calcul", rater);
@@ -459,7 +461,7 @@ describe("professeurs, outils et trésors", () => {
     const { c, url, id } = await famille();
     expect(await examen(c, url, "anglais", [0, 1, 2])).toMatchObject({ reussie: false, bonus: 0 });
     expect(await examen(c, url, "anglais", [0, 1])).toMatchObject({ reussie: true, bonus: 150 });
-    expect(await examen(c, url, "anglais")).toMatchObject({ badge: "anglais", outil: "rame", points: 60, bonus: 0 });
+    expect(await examen(c, url, "anglais")).toMatchObject({ badge: "anglais", outil: "rame", points: 46, bonus: 0 });
     const encore = await examen(c, url, "anglais");
     expect([encore.badge, encore.outil, encore.bonus]).toEqual([undefined, undefined, 0]);
     expect(encore.etat).toMatchObject({ badges: ["anglais"], outils: ["rame"], points: solde(id) });
@@ -495,6 +497,24 @@ describe("professeurs, outils et trésors", () => {
     expect((await c<GameState>("POST", `${url}/equip`, { skin: "Master" })).corps.enfant.skin).toBe("Master");
     expect((await jouer(c, url, { questId: "tresor-foret" })).tenue).toBeUndefined();
     expect((await etat(c, url)).points).toBe(solde(id));
+  });
+});
+
+describe("composition de l'examen", () => {
+  it("3 ★ puis 5 ★★, la même série après un redémarrage", async () => {
+    const { c, url } = await famille();
+    const epreuve = await commencer(c, url, { examen: "grammaire" });
+    expect(epreuve).toMatchObject({ niveau: 2, total: 8 });
+    const questions = serie(lireEpreuve(epreuve.id));
+    expect(questions.map((q) => q.publique.difficulte)).toEqual([1, 1, 1, 2, 2, 2, 2, 2]);
+    expect(epreuve.question).toEqual(questions[0].publique);
+    await app.close();
+    app = await demarrer();
+    for (let index = 0; index < 8; index++) {
+      const r = (await repondre(c, url, epreuve.id, index, bonne(epreuve.id))).corps;
+      expect(r.correct).toBe(true);
+      expect(r.suivante?.question).toEqual(questions[index + 1]?.publique);
+    }
   });
 });
 

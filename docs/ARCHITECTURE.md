@@ -48,7 +48,7 @@ docs/V0.2.md fait foi. Ce qui suit dit comment elles sont tenues.
 - **Fichiers partagés livrés au client** (`contract.ts`, `professeurs.ts`, `quetes.ts`, `domaines.ts`, `regles.ts`, `boutique.ts`, `points.ts`) : ni moteur ni JSON de contenu à l'exécution (`client/paquet.test.ts`).
 - **Niveaux** : `Quest.niveaux`, formats éventuellement redéfinis par niveau dans `QUETES_SOURCES`. Gardiens ★★, final et trésors ★★★. La frise des inventions (t3) n'a que cinq années : pas de ★★★ au gué.
 - **Programme** : `shared/regles.ts` calcule les statuts et les sujets tirés. Une quête du village dont tous les sujets sont coupés, comme un entraînement dans une région coupée, pioche dans les domaines actifs. Le gardien compte les réussites parmi les quêtes actives de sa région, quelles qu'elles soient.
-- **Épreuve figée** : sujets, formats, niveau, nombre de questions et coeurs sont enregistrés avec la graine ; un changement de réglage ne la touche pas.
+- **Épreuve figée** : sujets, formats, niveau, nombre de questions et coeurs sont enregistrés avec la graine ; un changement de réglage ne la touche pas. Un examen se reconnaît à son `domaine` : `genererExamen` (moteur) le compose à partir de la même graine, son `niveau` enregistré (★★) ne sert qu'au bonus et à la réussite.
 - **Réussites** : meilleur niveau par quête, et par examen sous la clé `examen-<domaine>`. Les outils se déduisent des badges. Les tenues de trésor sont des `possessions`, listées par la boutique seulement une fois gagnées.
 - **Base** : migration 2, uniquement additive (`niveau`, colonnes d'épreuve, `badges`, `domaines_coupes`). Les niveaux restent des entiers sans contrainte, pour accueillir ★★★★.
 
@@ -57,7 +57,7 @@ docs/V0.2.md fait foi. Ce qui suit dit comment elles sont tenues.
 - Réussite à un niveau jamais atteint : points complets et bonus du niveau (50 / 150 / 400) moins celui du meilleur niveau déjà réussi. Sans aucune erreur : +50 % de ce bonus.
 - Quête rejouée à un niveau égal ou inférieur, entraînement ou épreuve échouée : 30 % des points de réponses, sans bonus, plafonné à **150 points par jour et par enfant** (jour Europe/Paris).
 - 3 coeurs par quête, examen et entraînement, 5 pour un gardien ; +1 avec l'amulette (sauf entraînement). À 0 coeur l'épreuve s'arrête, on peut recommencer aussitôt.
-- Examen : 8 questions ★★ ; badge et outil s'il est réussi avec une erreur au plus.
+- Examen : 3 questions ★ puis 5 ★★, chacune payée à son niveau ; bonus ★★ ; badge et outil s'il est réussi avec une erreur au plus.
 - Les points sont crédités à la fin de l'épreuve, dans une transaction, une seule fois.
 
 ## Boutique
