@@ -10,7 +10,7 @@
 .hud nav { display: flex; flex-wrap: wrap; gap: 6px; }
 .hud button { padding: 6px 12px; font-size: 1rem; }
 
-.banniere { position: absolute; top: 128px; left: 50%; translate: -50% 0; margin: 0; padding: 6px 20px; white-space: nowrap; background: rgb(20 28 20 / 0.88); color: #fff; border-radius: 8px; font-weight: 800; opacity: 0; pointer-events: none; }
+.banniere { position: absolute; left: 50%; translate: -50% 0; margin: 0; padding: 6px 20px; white-space: nowrap; background: rgb(20 28 20 / 0.88); color: #fff; border-radius: 8px; font-weight: 800; opacity: 0; pointer-events: none; }
 .banniere.visible { animation: banniere 2.6s forwards; }
 @keyframes banniere { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 
@@ -52,7 +52,6 @@
 @media (max-width: 560px) {
   .hud nav { width: 100%; justify-content: space-between; }
   .hud button { flex: 1; padding: 6px; }
-  .banniere { top: 170px; }
 }
 
 .dialogue { width: min(96vw, 720px); margin-bottom: 12px; }
@@ -71,4 +70,79 @@
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   .invite { max-width: calc(100% - 380px); }
+}
+
+/* Bandeau : sur un écran étroit, le son n'est plus qu'une icône. */
+@media (max-width: 560px) {
+  .hud .libelle { display: none; }
+  .hud button { font-size: 1rem; min-width: 44px; }
+}
+.cristal.hors { background: none; clip-path: none; height: 4px; align-self: center; border-top: 4px dashed #6b6558; }
+
+/* Choix du niveau : trois cartes, la jauge montre l'écart des gains. */
+.dialogue .rangee .niveaux { flex: 1 1 100%; }
+.niveaux .meilleur { font-weight: 700; margin-bottom: 8px; }
+.niveaux .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.niveaux.seul { text-align: center; }
+.gain-seul { font-size: 1.2rem; }
+.gain-seul strong { font-size: 2rem; }
+button.niveau { padding: 8px 10px; }
+.niveau .contenu { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.niveau .nom-niveau { font-size: 1.15rem; }
+.niveau .etoiles { color: #7a4d00; }
+.niveau .gain { font-weight: 400; }
+.niveau .gain strong { font-size: 2.2rem; font-weight: 900; line-height: 1.1; }
+.niveau .jauge-gain { display: block; width: 100%; height: 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; overflow: hidden; }
+.niveau .jauge-gain span { display: block; height: 100%; background: var(--accent); }
+.niveau .deja { font-size: 1rem; min-height: 1.4em; color: var(--juste); }
+.dialogue .info.hors { flex: 1 1 100%; margin: 0; }
+@media (max-width: 560px) {
+  .niveaux .cartes { grid-template-columns: 1fr; gap: 8px; }
+  .niveau .contenu { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; text-align: left; }
+  .niveau .jauge-gain, .niveau .deja { grid-column: 1 / -1; }
+  .niveau .deja:empty { display: none; }
+  .niveau .gain strong { font-size: 1.8rem; }
+  .dialogue .replique { font-size: 1.15rem; min-height: 0; }
+}
+@media (max-height: 560px) {
+  .dialogue .replique { min-height: 0; margin: 0; font-size: 1.1rem; }
+  .niveaux .meilleur { margin: 0 0 4px; }
+  .niveau .gain strong { font-size: 1.7rem; }
+  .niveau .deja:empty { display: none; }
+}
+
+/* Cinq boutons sur 360 px : chacun prend la largeur de son mot. */
+@media (max-width: 420px) {
+  .hud nav { gap: 3px; }
+  .hud button { flex: 1 0 auto; padding: 4px 1px; border-width: 2px; }
+}
+@media (max-width: 560px) {
+  .niveau .gain { white-space: nowrap; text-align: right; }
+}
+
+/* Téléphone couché : le bandeau tient sur une ligne, les trois niveaux côte à côte. */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 960px) {
+  .hud .libelle, .hud .pseudo { display: none; }
+  .hud button { padding: 4px 8px; }
+  .hud nav { gap: 4px; }
+}
+@media (min-width: 561px) {
+  .niveau .gain { white-space: nowrap; }
+}
+@media (max-height: 560px) {
+  .niveaux .cartes { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+}
+@media (max-width: 420px) {
+  button.niveau { padding-inline: 6px; }
+  .niveau .contenu { width: 100%; column-gap: 4px; }
+  .niveau .gain strong { font-size: 1.5rem; }
+}
+
+/* Écran peu haut : dans une maison, le nom de la salle se range à gauche pour laisser voir le tableau. */
+@media (max-height: 560px) {
+  .dedans .banniere { left: 8px; translate: none; max-width: 160px; white-space: normal; text-align: center; }
+}
+/* Téléphone couché, dans une maison : l'invite se range à droite pour ne pas cacher le héros. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  .dedans .invite { left: auto; right: 8px; bottom: 140px; translate: none; max-width: 160px; }
 }

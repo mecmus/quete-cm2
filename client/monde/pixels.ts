@@ -25,14 +25,14 @@ const ICONES: Record<Domaine, string[]> = {
   anglais: ["kkkkkkkkkkkk", "krwbbrrbbwrk", "kwrwbrrbwrwk", "kbwrwrrwrwbk", "kwwwwrrwwwwk", "krrrrrrrrrrk", "krrrrrrrrrrk", "kwwwwrrwwwwk", "kbwrwrrwrwbk", "kwrwbrrbwrwk", "krwbbrrbbwrk", "kkkkkkkkkkkk"],
 };
 
-function toile(w: number, h: number) {
+export function toile(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   return [c, c.getContext("2d")!] as const;
 }
 
-function pixels(g: CanvasRenderingContext2D, lignes: string[], x: number, y: number, k = 1) {
+export function pixels(g: CanvasRenderingContext2D, lignes: string[], x: number, y: number, k = 1) {
   lignes.forEach((l, j) => [...l].forEach((p, i) => {
     if (p === ".") return;
     g.fillStyle = TEINTES[p];

@@ -1,4 +1,5 @@
 /** Boutique : tenues, compagnons, bons de temps d'écran et récompenses des parents. */
+import { TENUES_EXCLUSIVES } from "../../shared/boutique";
 import type { GameState, ShopItem, Voucher } from "../../shared/contract";
 import { api } from "../api";
 import { animal, bouton, confirmer, fenetre, h, perso } from "../dom";
@@ -8,6 +9,8 @@ import { son } from "../son";
 
 const RAYONS: [ShopItem["type"], string][] = [["skin", "Tenues"], ["compagnon", "Compagnons"], ["ecran", "Temps d'écran"], ["perso", "Récompenses"]];
 export const STATUTS: Record<Voucher["statut"], string> = { en_attente: "⏳ En attente d'un parent", valide: "✓ Validé", refuse: "✗ Refusé, points rendus" };
+
+const exclusive = (a: ShopItem) => TENUES_EXCLUSIVES.some((t) => t.id === a.id);
 
 export function ouvrirBoutique(etatInitial: GameState, surEtat: (e: GameState) => void): void {
   let etat = etatInitial, articles: ShopItem[] = [], rayon: ShopItem["type"] = "skin";
@@ -44,7 +47,7 @@ export function ouvrirBoutique(etatInitial: GameState, surEtat: (e: GameState) =
         const detail = a.type === "ecran" || a.type === "perso" ? " Un parent devra ensuite valider." : "";
         if (await confirmer("Acheter ?", `« ${a.nom} » coûte ${a.prix} points.${detail}`, "Oui, j'achète", "Non")) await agir(() => api.acheter(id, a.id), "Coin");
       }, { class: "principal" });
-    return h("li", { class: "article", "data-id": a.id }, apercu, h("h3", {}, a.nom), h("p", { class: "prix" }, a.possede ? "À toi" : `${a.prix} points`), action);
+    return h("li", { class: "article", "data-id": a.id }, apercu, h("h3", {}, a.nom), h("p", { class: "prix" }, !a.possede ? `${a.prix} points` : exclusive(a) ? "★ Trésor gagné" : "À toi"), action);
   }
 
   function dessiner() {

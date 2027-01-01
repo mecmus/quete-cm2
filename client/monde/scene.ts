@@ -6,6 +6,7 @@ import { reduit } from "../dom";
 import { son } from "../son";
 import { casesFermees, positionSure, surCase } from "./acces";
 import { Ambiance } from "./ambiance";
+import { touche, vitesse } from "./armes";
 import { BOSS } from "./boss";
 import { type Carte, construireCarte, H, idx, L, type Personnage, TUILE, zoneDe } from "./carte";
 import { chargerAnimal, chargerHeros, chargerMonde } from "./chargement";
@@ -14,7 +15,7 @@ import { coupDArme, creerAnimations, eclats, fleche, victoire } from "./effets";
 import type { Entrees } from "./entrees";
 import { Errants } from "./errants";
 import { peindreSol } from "./fond";
-import { Heros, VITESSE } from "./heros";
+import { Heros } from "./heros";
 import { type Obstacle, QUAIS } from "./lieux";
 import { creerTexturesMarques } from "./marques";
 import { dessinerObstacle } from "./obstacles";
@@ -40,6 +41,8 @@ export type Liens = {
   proche(c: Cible): void;
   region(z: Zone): void;
   monstre(z: Zone): void;
+  /** Hauteur prise par le bandeau du haut, en pixels d'écran. */
+  marge(): number;
   /** Le héros entre dans une maison, ou en sort. */
   lieu(domaine?: Domaine): void;
   /** Appelé à chaque image, pour la mini-carte et la flèche. */
@@ -162,6 +165,10 @@ export class Monde extends Phaser.Scene {
   possede(o: Outil) {
     return this.outils.has(o);
   }
+  /** La vitesse de marche, dehors comme dedans. */
+  get allure() {
+    return vitesse(this.outils);
+  }
 
   get tenue() {
     return this.hero.skin;
@@ -221,14 +228,12 @@ export class Monde extends Phaser.Scene {
     son("Sword");
     const { x, y, direction } = this.hero;
     const [vx, vy] = VECTEUR[direction];
-    /** Distances devant et de côté. */
-    const repere = (px: number, py: number) => [(px - x) * vx + (py - y) * vy, Math.abs((px - x) * vy - (py - y) * vx)];
     const grande = this.outils.has("epee");
     coupDArme(this, x, y, direction, grande ? "BigSword" : "epee");
-    const chasse = grande && this.errants.chasser((px, py) => { const [d, c] = repere(px, py); return d > -6 && d < 30 && c < 18; });
+    const chasse = grande && this.errants.chasser(touche("epee", x, y, direction));
     if (chasse) eclats(this, chasse.x, chasse.y, 0xdfe8ff);
     else if (this.outils.has("arc")) {
-      const loin = this.errants.chasser((px, py) => { const [d, c] = repere(px, py); return d > 0 && d < 112 && c < 12; });
+      const loin = this.errants.chasser(touche("arc", x, y, direction));
       if (loin) {
         fleche(this, x, y, loin);
         eclats(this, loin.x, loin.y, 0xdfe8ff);
@@ -320,8 +325,7 @@ export class Monde extends Phaser.Scene {
     const porte = this.carte.maisons.find((m) => Math.abs(this.hero.x - m.porte.x * TUILE - 8) < 12 && Math.abs(this.hero.y - (m.porte.y + 0.6) * TUILE) < 14);
     // Vers une porte, le héros se recentre : inutile de viser au pixel près.
     if (porte && v[1] < 0) this.hero.sprite.x += Phaser.Math.Clamp(porte.porte.x * TUILE + 8 - this.hero.x, -1, 1);
-    const vitesse = VITESSE * (this.outils.has("bottes") ? 1.4 : 1);
-    const bouge = this.hero.marcher(v, dt, temps, this.bloque, vitesse);
+    const bouge = this.hero.marcher(v, dt, temps, this.bloque, this.allure);
 
     if (bouge) this.trace.push({ x: this.hero.x, y: this.hero.y });
     if (this.trace.length > 14) {

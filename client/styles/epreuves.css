@@ -209,3 +209,43 @@
   .mise.duel > .saisie { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
   .epreuve[data-format="droite"] .mise.duel, .epreuve[data-format="ordre"] .mise.duel { display: flex; }
 }
+
+.niveau-epreuve { font-size: 1.25rem; font-weight: 900; color: #7a4d00; letter-spacing: 1px; }
+.defi { padding: 10px 14px; background: #dbe8ff; border: 3px solid var(--focus); border-radius: 12px; }
+.defi p { margin-bottom: 8px; }
+.fete { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.lot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 18px; background: #ffe08a; border: 4px solid var(--bois); border-radius: 12px; }
+.fete .lot { animation: surgir 0.6s backwards; }
+.fete .lot + .lot { animation-delay: 0.35s; }
+.fete .medaillon { width: 96px; height: 96px; }
+.fete img.pixel { width: 64px; height: 64px; }
+.fete .outil-nouveau img.pixel { width: 96px; height: 96px; }
+.tenue-gagnee p { margin: 0; }
+.usage { font-size: 1.15rem; max-width: 34em; }
+@keyframes surgir { from { scale: 0.2; opacity: 0; } 70% { scale: 1.12; } }
+.en-fete { position: relative; }
+.confettis { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confettis span { position: absolute; top: -14px; width: 10px; height: 14px; background: #e8283c; animation: pluie 2.6s ease-in 2 both; }
+.confettis span:nth-child(4n+1) { background: #4aa8ff; }
+.confettis span:nth-child(4n+2) { background: #4fc25a; }
+.confettis span:nth-child(4n+3) { background: #ffc531; }
+@keyframes pluie { from { translate: 0 0; rotate: 0deg; } to { translate: 0 560px; rotate: 540deg; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confettis { display: none; } }
+
+@media (max-width: 560px) {
+  .epreuve .niveau-epreuve { order: 2; }
+  .epreuve .coeurs .coeur { zoom: 0.8; }
+  .gains { gap: 8px; }
+  .gains div { padding: 6px 10px; }
+}
+@media (max-width: 420px) {
+  .gains { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .gains div { padding: 4px 8px; }
+  .gains dd { font-size: 1.6rem; }
+}
+@media (max-height: 560px) {
+  .bilan { padding-top: 6px; gap: 6px; }
+  .fete .medaillon { width: 64px; height: 64px; }
+  .fete .outil-nouveau img.pixel { width: 48px; height: 48px; }
+  .lot { gap: 4px; padding: 6px 12px; }
+}

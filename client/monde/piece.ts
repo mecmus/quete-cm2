@@ -49,16 +49,20 @@ export class Piece extends Phaser.Scene {
     if (!reduit()) this.cameras.main.fadeIn(220);
   }
 
-  /** La salle entière, centrée, au plus grand zoom entier qui laisse la place au bandeau. */
+  /** La salle entière, au plus grand zoom qui laisse voir le bandeau et le nom de la salle au-dessus d'elle. */
   private cadrer() {
     const cam = this.cameras.main;
     const { width, height } = this.scale;
-    // Par demi-pas : un pas entier laisserait la salle minuscule sur une tablette debout.
-    const zoom = Math.max(2, Math.floor(Math.min(width / W, (height - 60) / H) * 2) / 2);
+    // Sous le nom de la salle ; en écran bas, la place manque : le nom passe sur le haut du mur.
+    const haut = this.monde.liens.marge() + (height > 560 ? 52 : 0);
+    // Par quarts de pas, et les murs des côtés peuvent déborder un peu : la salle remplit la largeur d'une tablette debout.
+    const zoom = Math.max(1.5, Math.floor(Math.min(width / (W - 10), (height - haut - 4) / H) * 4) / 4);
     cam.setZoom(zoom);
     cam.roundPixels = true;
-    // En hauteur, la salle remonte pour laisser libres les commandes tactiles.
-    cam.centerOn(W / 2, H / 2 + (height > width ? (height * 0.07) / zoom : -20 / zoom));
+    // En hauteur, la salle reste au tiers haut : les commandes tactiles sont en dessous.
+    const libre = Math.max(0, height - haut - H * zoom);
+    const dessus = haut + libre * (height > width ? 0.3 : 0.5);
+    cam.centerOn(W / 2, (height / 2 - dessus) / zoom);
   }
 
   /** Sol, murs et porte, peints dans une image. */
@@ -120,7 +124,7 @@ export class Piece extends Phaser.Scene {
       this.hero.skin = this.monde.tenue;
       this.hero.sprite.setTexture(`h-${this.hero.skin}`);
     }
-    this.hero.marcher(this.monde.liens.entrees.vecteur(), Math.min(delta, 50), temps, this.bloque);
+    this.hero.marcher(this.monde.liens.entrees.vecteur(), Math.min(delta, 50), temps, this.bloque, this.monde.allure);
     const p = surCase(PROF.x, PROF.y);
     const proche = Math.hypot(this.hero.x - p.x, this.hero.y - p.y) < 30;
     if (proche !== this.proche) {
