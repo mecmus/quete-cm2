@@ -1,12 +1,14 @@
 /* Captures de travail : `CAPTURES=dossier npx playwright test captures`. */
 import { test } from "@playwright/test";
 import type { AnswerResult } from "../shared/contract";
+import { PROFESSEURS } from "../shared/professeurs";
 import { bonneReponse, commencer, entrerDansLeJeu, entrerSansRemise, mauvaiseReponse, repondre, seConnecter } from "./outils";
 
 const DOSSIER = process.env.CAPTURES;
 test.skip(!DOSSIER, "Captures à la demande (variable CAPTURES).");
 
-const VUES: [string, number, number][] = [["village", 48, 37], ["foret", 22, 31], ["montagne", 46, 13], ["ruines", 79, 37], ["port", 48, 60], ["boutique", 40, 33], ["sommet", 30, 9], ["clairiere", 9, 42]];
+const VUES: [string, number, number][] = [["village", 48, 38], ["foret", 22, 31], ["montagne", 46, 13], ["ruines", 79, 37], ["port", 48, 61], ["boutique", 40, 33], ["sommet", 30, 9], ["clairiere", 9, 42]];
+const SECRETS: [string, number, number][] = [["secret-clairiere", 6, 62], ["secret-mine", 14, 7], ["secret-crypte", 87, 61], ["secret-ile", 71, 62]];
 const MODES: [string, string][] = [["dalles", "OldMan"], ["duel", "OldWoman"], ["coffre", "Monk"], ["grenouille", "MaskFrog"], ["mots", "Shaman"], ["gue", "NinjaBlue"]];
 
 test("monde", async ({ page }, info) => {
@@ -224,4 +226,26 @@ test("échec puis Recommencer, avec la tenue à deux lignes", async ({ page }, i
   await page.locator("dialog.epreuve .avance").waitFor();
   await page.waitForTimeout(400);
   await shot("recommence");
+});
+
+test("maisons des professeurs et lieux secrets", async ({ page }, info) => {
+  const shot = (n: string) => page.screenshot({ path: `${DOSSIER}/${info.project.name}-${n}.png` });
+  await entrerDansLeJeu(page);
+  await page.evaluate(() => window.__quete.outils(["hache", "pioche", "marteau", "rame"]));
+  for (const [nom, x, y] of SECRETS) {
+    await page.evaluate(([x, y]) => window.__quete.aller(x, y), [x, y]);
+    await page.waitForTimeout(900);
+    await shot(nom);
+  }
+  for (const p of PROFESSEURS) {
+    await page.evaluate((d) => window.__quete.porte(d), p.domaine);
+    await page.keyboard.down("ArrowUp");
+    await page.waitForFunction((d) => window.__quete.lieu() === d, p.domaine);
+    await page.keyboard.up("ArrowUp");
+    await page.waitForTimeout(700);
+    await shot(`maison-${p.domaine}`);
+    await page.keyboard.down("ArrowDown");
+    await page.waitForFunction(() => !window.__quete.lieu());
+    await page.keyboard.up("ArrowDown");
+  }
 });

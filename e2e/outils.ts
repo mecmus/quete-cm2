@@ -4,7 +4,7 @@ import type { Answer, Challenge, PublicQuestion } from "../shared/contract";
 import { COMPTE } from "./compte";
 
 export { COMPTE };
-export type Acces = { pret: boolean; etat(): { points: number; enfant: { id: string; skin: string }; quetes: { id: string; statut: string }[] }; position(): { x: number; y: number }; buissons(): number; devant(pnj: string, ecart?: number): void; aller(x: number, y: number): void };
+export type Acces = { pret: boolean; etat(): { points: number; enfant: { id: string; skin: string }; quetes: { id: string; statut: string }[] }; position(): { x: number; y: number }; buissons(): number; devant(pnj: string, ecart?: number): void; aller(x: number, y: number): void; lieu(): string | undefined; porte(domaine: string): void; outils(o: string[]): void };
 declare global {
   interface Window {
     __quete: Acces;
