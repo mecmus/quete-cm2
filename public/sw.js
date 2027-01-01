@@ -1,5 +1,5 @@
 // Garde les fichiers statiques sous la main. Les appels à /api ne sont jamais interceptés.
-const CACHE = "quete-statique-v1";
+const CACHE = "quete-statique-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

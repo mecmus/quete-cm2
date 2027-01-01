@@ -1,5 +1,5 @@
 /** Déplacement du héros sur la grille, en pixels du monde. (x, y) est le centre du sprite de 16 px. */
-import { H, L, TUILE } from "./carte";
+import { H, L, TUILE } from "./geo";
 
 export type Direction = "bas" | "haut" | "gauche" | "droite";
 /** Colonne de la planche de sprites pour chaque direction. */

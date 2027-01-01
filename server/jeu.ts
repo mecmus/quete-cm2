@@ -1,12 +1,14 @@
 /** Routes de l'enfant : état, position, épreuves, boutique. */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { ARTICLES, TENUES_DE_DEPART, type Article } from "../shared/boutique";
-import type { Answer, Equipement, Position, ShopItem, Zone } from "../shared/contract";
+import { ARTICLES, TENUES_DE_DEPART, TENUES_EXCLUSIVES, type Article } from "../shared/boutique";
+import type { Answer, Domaine, Equipement, FicheLecon, Position, ShopItem, Zone } from "../shared/contract";
+import { DOMAINES } from "../shared/professeurs";
 import { gardes } from "./comptes";
 import { transaction } from "./db";
-import { commencer, repondre } from "./epreuves";
+import { commencer, repondre, type Demande } from "./epreuves";
 import { etatDeJeu, minutesPrises, mouvement, points, possessions } from "./etat";
+import { lecon } from "./lecons";
 import { chaine, entier, Erreur, ids, objet, type Contexte, type Enfant } from "./outils";
 
 /** Carte de 96 x 72 tuiles de 16 px ; la position est en pixels. */
@@ -34,9 +36,21 @@ export function routesJeu(app: FastifyInstance, ctx: Contexte) {
     return reply.code(204).send();
   });
 
-  const demande = { anyOf: [objet({ questId: chaine(64) }), objet({ training: { type: "string", enum: ZONES } })] };
-  app.post<{ Body: { questId: string } | { training: Zone }; Params: { id: string } }>("/api/children/:id/challenges", { preHandler, schema: { params, body: demande } },
+  const demande = {
+    anyOf: [
+      objet({ questId: chaine(64), niveau: entier(1, 3) }, ["questId"]),
+      objet({ training: { type: "string", enum: ZONES } }),
+      objet({ examen: { type: "string", enum: DOMAINES } }),
+    ],
+  };
+  app.post<{ Body: Demande; Params: { id: string } }>("/api/children/:id/challenges", { preHandler, schema: { params, body: demande } },
     async (req) => commencer(ctx, req.enfant, req.body));
+
+  app.get<{ Params: { id: string; domaine: Domaine } }>("/api/children/:id/lecons/:domaine", { preHandler, schema: { params: ids("id", "domaine") } },
+    async (req): Promise<FicheLecon[]> => {
+      if (!DOMAINES.includes(req.params.domaine)) throw new Erreur(404, "Ce professeur n'existe pas.");
+      return lecon(req.params.domaine);
+    });
 
   app.post<{ Body: { index: number; answer: Answer }; Params: { id: string; cid: string } }>("/api/children/:id/challenges/:cid/answer",
     { preHandler, schema: { params: ids("id", "cid"), body: objet({ index: entier(0, 1000), answer: REPONSE }) } },
@@ -53,7 +67,9 @@ export function routesJeu(app: FastifyInstance, ctx: Contexte) {
 
   app.get("/api/children/:id/shop", { preHandler, schema: { params } }, async (req): Promise<ShopItem[]> => {
     const miens = possessions(db, req.enfant.id);
-    return catalogue(req.compte.famille_id).map((a) => ({ ...a, possede: possede(a, miens) }));
+    // Une tenue de trésor n'apparaît qu'une fois gagnée, pour pouvoir la porter.
+    return [...catalogue(req.compte.famille_id), ...TENUES_EXCLUSIVES.filter((a) => miens.has(a.id))]
+      .map((a) => ({ ...a, possede: possede(a, miens) }));
   });
 
   function acheter(enfant: Enfant, a: Article) {
@@ -83,7 +99,7 @@ export function routesJeu(app: FastifyInstance, ctx: Contexte) {
   app.post<{ Body: Equipement; Params: { id: string } }>("/api/children/:id/equip", { preHandler, schema: { params, body: tenue } },
     async (req) => {
       const { skin, compagnon } = req.body, miens = possessions(db, req.enfant.id);
-      const aMoi = (type: string, sprite: string) => ARTICLES.some((a) => a.id === `${type}-${sprite}` && possede(a, miens));
+      const aMoi = (type: string, sprite: string) => [...ARTICLES, ...TENUES_EXCLUSIVES].some((a) => a.id === `${type}-${sprite}` && possede(a, miens));
       if ((skin !== undefined && !aMoi("skin", skin)) || (compagnon && !aMoi("compagnon", compagnon)))
         throw new Erreur(403, "Tu ne l'as pas encore.");
       if (skin !== undefined) db.prepare("UPDATE enfants SET skin = ? WHERE id = ?").run(skin, req.enfant.id);

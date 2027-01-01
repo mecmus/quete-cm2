@@ -101,8 +101,17 @@ export function makeQuestion(theme: Theme, kind: Kind, r: Rng = Math.random): Qu
   }
 
   // can
+  if (kind === "affirmatif") {
+    // La réponse Yes ou No décide entre can et can't : sans la lire, on ne peut pas savoir.
+    // Sujets de 3e personne ou pluriels : la deuxième phrase reprend le sujet de la question.
+    const s = pick(r, SUBJECTS.filter((x) => !["I", "you", "Tom and I"].includes(x.text)));
+    const forme = yes ? "can" : "can't";
+    return { ...base, consigne: "Lis la réponse, Yes ou No, puis complète avec can ou can't.",
+      phrase: `Can ${s.text} ${comp}? ${yes ? "Yes" : "No"}! ${subjText(s, true)} … ${comp}.`,
+      answers: yes ? ["can"] : ["can't", "cannot", "can not"], reponse: `${subjText(s, true)} ${forme} ${comp}.`,
+      regle: `${yes ? "« Yes » veut dire oui, on sait ou on peut le faire : on écrit can." : "« No » veut dire non, on ne sait pas ou on ne peut pas le faire : on écrit can't (ou cannot)."} Can ne change jamais et n'est pas suivi de « to ».` };
+  }
   const pr = subj.pron === "you" ? "I" : subj.pron;
-  if (kind === "affirmatif") return { ...base, consigne: "Complète avec can (une seule forme pour toutes les personnes).", phrase: `${subjText(subj, true)} … ${comp}.`, answers: ["can"], reponse: `${subjText(subj, true)} can ${comp}.` };
   if (kind === "negatif") return { ...base, consigne: "Mets à la forme négative (can).", phrase: `${subjText(subj, true)} … ${comp}.`, answers: ["can't", "cannot", "can not"], reponse: `${subjText(subj, true)} can't ${comp}.` };
   if (kind === "question") return { ...base, consigne: "Pose la question avec can : complète le début.", phrase: `… ${subj.text} ${comp} ?`, answers: ["Can"], reponse: `Can ${subj.text} ${comp} ?` };
   return yes ? { ...base, consigne: "Réponds oui par une réponse courte (pronom + verbe).", phrase: `Can ${subj.text} ${comp} ? Yes, …`, answers: [`${pr} can`], reponse: `Yes, ${pr} can.` }

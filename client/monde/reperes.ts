@@ -1,7 +1,7 @@
 /** Mini-carte et flèche vers la quête suivie. */
 import { h } from "../dom";
-import { type Carte, H, L, TUILE, zoneDe } from "./carte";
-import { EAU, MODELES, SOLS } from "./tuiles";
+import { type Carte, H, L, SOL, TUILE, zoneDe } from "./carte";
+import { MODELES } from "./tuiles";
 
 const COULEURS = { village: "#aebb3c", foret: "#4f7d2a", montagne: "#eef0f6", ruines: "#e8a25a", port: "#f3c9a4" };
 
@@ -9,9 +9,8 @@ export function miniCarte(carte: Carte, ouvrir: () => void) {
   const fond = h("canvas", { width: L, height: H });
   const g = fond.getContext("2d")!;
   carte.sols.forEach((t, i) => {
-    const x = i % L, y = Math.floor(i / L), zone = zoneDe(x, y);
-    const chemin = t !== SOLS[zone].uni && !SOLS[zone].decor.includes(t);
-    g.fillStyle = t >= EAU ? (carte.murs[i] ? "#4aa8cf" : "#b5652f") : chemin ? "#8a5a34" : COULEURS[zone];
+    const x = i % L, y = Math.floor(i / L);
+    g.fillStyle = carte.falaises[i] ? "#7a6a5a" : t === SOL.eau ? "#4aa8cf" : t === SOL.ponton ? "#b5652f" : t === SOL.herbe ? COULEURS[zoneDe(x, y)] : "#8a5a34";
     g.fillRect(x, y, 1, 1);
   });
   g.fillStyle = "#2f4a2a";

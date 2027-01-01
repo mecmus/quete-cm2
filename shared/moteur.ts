@@ -161,15 +161,19 @@ const CHOIX_SAISIE: Def["usuels"] = [["choix"], ["choix", "saisie"], ["saisie"]]
 // ---------- Français ----------
 
 /**
- * Conjugaison. 1 : présent des verbes réguliers, être et avoir. 2 : présent, imparfait, futur, passé composé, tous les verbes.
- * 3 : verbes à piège et du 3e groupe, avec le passé simple (3e personne seulement).
+ * Conjugaison. 1 : présent des verbes réguliers, être et avoir. 2 : les mêmes, aller et faire, à quatre temps.
+ * 3 : verbes à piège (manger, appeler…) et autres verbes du 3e groupe, avec le passé simple (3e personne seulement).
  */
 const conjugaison: Def = {
   formats: ["choix", "saisie"], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
     const simples = ["chanter", "jouer", "finir", "grandir", "choisir", "être", "avoir"];
-    const verbe = pick(r, conj.VERBS.filter((v) => (d === 1 ? simples.includes(v.infinitive) : d === 2 || !["chanter", "jouer", "finir", "grandir", "choisir"].includes(v.infinitive))));
-    const temps = pick(r, d === 1 ? (["Présent"] as const) : d === 2 ? (["Présent", "Imparfait", "Futur simple", "Passé composé"] as const) : conj.TENSES);
+    const courants = [...simples, "aller", "faire"];
+    // au niveau 3, le passé simple revient deux fois plus souvent
+    const temps = pick(r, d === 1 ? (["Présent"] as const) : d === 2 ? (["Présent", "Imparfait", "Futur simple", "Passé composé"] as const) : [...conj.TENSES, "Passé simple" as const]);
+    // au niveau 2, le présent ne reprend pas les verbes du niveau 1
+    const verbe = pick(r, conj.VERBS.filter((v) => (d === 1 ? simples.includes(v.infinitive) : d === 3 ? !courants.includes(v.infinitive)
+      : courants.includes(v.infinitive) && (temps !== "Présent" || !simples.includes(v.infinitive)))));
     const personne = temps === "Passé simple" ? pick(r, [2, 5]) : int(r, 0, 5);
     const forme = verbe.forms[temps][personne];
     const q: conj.Question = { verb: verbe, tense: temps, person: personne, pronoun: conj.pronoun(personne, forme), answer: forme };
@@ -195,13 +199,13 @@ const conjugaison: Def = {
 const douteux = (p: grammaire.Phrase, cible: string) => p.id === "g10" && (cible === "PREP" || cible === "D");
 
 /**
- * Natures (et fonctions plus bas). 1 : nom, verbe, déterminant, adjectif. 2 : toutes les natures courantes.
- * 3 : pronom, adverbe, préposition, conjonction, adjectif, en touchant les mots.
+ * Natures (et fonctions plus bas). 1 : nom, verbe, déterminant. 2 : adjectif et pronom.
+ * 3 : adverbe, préposition, conjonction.
  */
 const natures: Def = {
   formats: ["choix", "mots"], usuels: [["choix"], ["choix", "mots"], ["mots"]],
   gen(d, format, r) {
-    const permises: grammaire.Nature[] = d === 1 ? ["N", "V", "D", "A"] : d === 2 ? ["N", "V", "D", "A", "P", "ADV", "PREP"] : ["P", "ADV", "PREP", "C", "A"];
+    const permises: grammaire.Nature[] = d === 1 ? ["N", "V", "D"] : d === 2 ? ["A", "P"] : ["ADV", "PREP", "C"];
     const p = pick(r, grammaire.PHRASES);
     const questions = grammaire.questionsFor(p, "nature").filter((q) => permises.includes(q.cible as grammaire.Nature) && !douteux(p, q.cible));
     if (!questions.length) return null;
@@ -216,11 +220,11 @@ const natures: Def = {
   },
 };
 
-/** Fonctions. 1 : sujet et verbe. 2 : avec COD et compléments de lieu et de temps. 3 : COD, COI, attribut, manière, temps. */
+/** Fonctions. 1 : sujet et verbe. 2 : COD et compléments de lieu et de temps. 3 : COD, COI, attribut, manière. */
 const fonctions: Def = {
   formats: ["choix", "mots"], usuels: [["choix"], ["choix", "mots"], ["mots"]],
   gen(d, format, r) {
-    const permis: grammaire.Role[] = d === 1 ? ["S", "V"] : d === 2 ? ["S", "V", "COD", "CCL", "CCT"] : ["COD", "COI", "ATT", "CCM", "CCT"];
+    const permis: grammaire.Role[] = d === 1 ? ["S", "V"] : d === 2 ? ["COD", "CCL", "CCT"] : ["COD", "COI", "ATT", "CCM"];
     const p = pick(r, grammaire.PHRASES);
     const questions = grammaire.questionsFor(p, "fonction").filter((q) => permis.includes(q.cible as grammaire.Role));
     if (!questions.length) return null;
@@ -243,11 +247,11 @@ const ASTUCES: Record<string, string> = {
 };
 const astuce = (h: orthographe.Homophone) => ASTUCES[h.choix.map((c) => c.toLowerCase()).sort().join("|")] ?? "Essaie de remplacer le mot par un autre.";
 
-/** Homophones. 1 : a/à, et/est, son/sont, on/ont. 2 : toutes les paires. 3 : deux phrases à compléter d'un coup. */
+/** Homophones. 1 : a/à, et/est, son/sont, on/ont. 2 : les autres paires (ces/ses, ou/où, se/ce…). 3 : deux phrases à compléter d'un coup. */
 const homophones: Def = {
   formats: ["choix", "saisie"], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
-    const banque = d === 1 ? orthographe.HOMOPHONES.slice(0, 9) : orthographe.HOMOPHONES;
+    const banque = d === 1 ? orthographe.HOMOPHONES.slice(0, 9) : orthographe.HOMOPHONES.slice(9);
     const a = pick(r, banque);
     const cours = orthographe.COURS_HOMOPHONES;
     const egal = (x: string, y: string) => x.trim().replace(/’/g, "'").toLowerCase() === y.toLowerCase();
@@ -277,11 +281,14 @@ const nu = (w: string) => orthographe.splitPunct(w)[0];
 
 /**
  * Chasse aux fautes (textes du domaine public). 1 : une faute dans une phrase, avec son type en indice.
- * 2 : une faute sans indice. 3 : plusieurs fautes dans tout un texte, ou une faute à trouver puis à récrire.
+ * 2 : sans indice, une faute à toucher dans tout le texte, ou le mot désigné à écrire.
+ * 3 : plusieurs fautes dans tout un texte, ou une faute à trouver dans le texte puis à récrire.
  */
 const fautes: Def = {
-  formats: ["choix", "mots", "saisie"], usuels: [["choix", "mots"], ["mots", "choix", "saisie"], ["mots", "saisie"]],
+  formats: ["choix", "mots", "saisie"], usuels: [["choix", "mots"], ["mots", "saisie"], ["mots", "saisie"]],
   gen(d, format, r) {
+    // proposer des écritures est réservé au niveau 1
+    if (format === "choix" && d > 1) return null;
     const chasse = pick(r, orthographe.CHASSES), originaux = chasse.texte.split(" ");
     const cours = (f: orthographe.Faute) => f.cours;
     if (d === 3 && format === "mots") {
@@ -295,6 +302,7 @@ const fautes: Def = {
     let debut = f.index, fin = f.index;
     while (debut > 0 && !finDePhrase(debut - 1)) debut--;
     while (fin < originaux.length - 1 && !finDePhrase(fin)) fin++;
+    if ((d === 2 && format === "mots") || (d === 3 && format === "saisie")) [debut, fin] = [0, originaux.length - 1];
     const mots = orthographe.texteFautif({ ...chasse, fautes: [f] }).slice(debut, fin + 1);
     const commun = { explication: `${f.fautif} → ${f.original}. ${f.regle}`, cours: cours(f), cle: `${chasse.id}:${f.index}` };
     const indices = d === 1 ? [`Type de faute : ${f.type}.`] : undefined;
@@ -309,16 +317,22 @@ const fautes: Def = {
 
 /**
  * Calcul (mental, opérations, décimaux, grands nombres). 1 : une étape, petits nombres. 2 : les techniques du CM2.
- * 3 : deux opérations enchaînées, nombres jusqu'aux millions. Rangement : 3, 4 puis 5 nombres.
+ * 3 : deux opérations enchaînées, nombres jusqu'aux millions. Rangement : 3 nombres, puis 4, puis 5 qui se ressemblent.
  */
 const calculs = (theme: "mental" | "operations" | "decimaux" | "grands-nombres", ordre = false): Def => ({
   formats: ["choix", "saisie", ...(ordre ? (["ordre"] as const) : [])], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
     if (format === "ordre") {
-      const maxi = theme === "decimaux" ? [99, 999, 9999][d - 1] : [99_999, 9_999_999, 999_999_999][d - 1];
+      // au niveau 3, les nombres ne diffèrent qu'après un début commun : il faut comparer rang par rang
+      const commun = int(r, 1, 99);
       const tirer = (): [number, string] => {
-        if (theme === "decimaux") { const v = int(r, 1, maxi) / (d === 1 ? 10 : 100); return [v, calcul.fr(v, d === 1 ? 1 : 2)]; }
-        const v = int(r, maxi > 99_999 ? 100_000 : 1000, maxi); return [v, calcul.fr(v)];
+        if (theme === "decimaux") {
+          if (d < 3) { const v = int(r, 1, d === 1 ? 99 : 999) / (d === 1 ? 10 : 100); return [v, calcul.fr(v, d)]; }
+          const dec = int(r, 1, 3), v = commun + int(r, 1, 10 ** dec - 1) / 10 ** dec;
+          return [v, calcul.fr(v, dec).replace(/0+$/, "").replace(/,$/, "")];
+        }
+        const v = d === 1 ? int(r, 1000, 99_999) : d === 2 ? int(r, 100_000, 9_999_999) : commun * 1_000_000 + int(r, 0, 999) * 1000 + int(r, 0, 999);
+        return [v, calcul.fr(v)];
       };
       const ranges = croissants(d + 2, tirer);
       return rangement(r, { consigne: RANGE, explication: `Compare chiffre par chiffre, en commençant par la gauche : ${ranges.join(" < ")}.`, cours: `calcul/${theme}` }, ranges);
@@ -375,7 +389,7 @@ const fraction = (theme: fractions.Theme): Def => ({
   },
 });
 
-/** Problèmes. 1 : une opération. 2 : deux étapes (achats, proportionnalité, durées, monnaie). 3 : trois calculs, grands nombres. */
+/** Problèmes. 1 : une opération. 2 : deux étapes (achats, proportionnalité, durées, monnaie). 3 : trois calculs ou plus, grands nombres. */
 const probleme: Def = {
   formats: ["choix", "saisie"], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
@@ -385,7 +399,7 @@ const probleme: Def = {
   },
 };
 
-/** Géométrie et mesures. 1 : figures, angles, périmètre du carré. 2 : rectangle, conversions, symétrie. 3 : problèmes d'aire, grandes conversions, horloge. */
+/** Géométrie et mesures. 1 : figures simples, angles francs, périmètre du carré. 2 : losange et triangles, angles proches de 90°, symétrie, rectangle. 3 : horloge, conversions à virgule, aires à plusieurs étapes. */
 const geo: Def = {
   formats: ["choix", "saisie"], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
@@ -399,9 +413,9 @@ const geo: Def = {
 
 // ---------- Histoire ----------
 
-const GENRES: Record<Difficulte, histoire.Kind[]> = { 1: ["vf", "qcm"], 2: ["qcm", "date", "vocab", "qui"], 3: ["qui", "vocab", "date"] };
+const GENRES: Record<Difficulte, histoire.Kind[]> = { 1: ["vf", "qcm"], 2: ["qcm", "vocab"], 3: ["date", "qui"] };
 
-/** Histoire. 1 : vrai ou faux et questions directes. 2 : dates, vocabulaire, personnages, frise de 4. 3 : année à écrire, frise de 5. */
+/** Histoire. 1 : vrai ou faux et questions à deux réponses, frise de 3. 2 : questions et vocabulaire à quatre réponses, frise de 4. 3 : dates, « qui suis-je ? », année à écrire, frise de 5. */
 const histo = (theme: histoire.ThemeId): Def => ({
   formats: ["choix", "saisie", "ordre"], usuels: [["choix"], ["choix", "ordre"], ["saisie", "ordre", "choix"]],
   gen(d, format, r) {
@@ -410,19 +424,24 @@ const histo = (theme: histoire.ThemeId): Def => ({
       for (const x of shuffle(r, histoire.REPERES.filter((y) => y.theme === theme && y.frise))) {
         if (tires.length < d + 2 && !annees.has(Math.floor(x.ordre))) { annees.add(Math.floor(x.ordre)); tires.push(x); }
       }
+      if (tires.length < d + 2) return null;
       tires.sort((a, b) => a.ordre - b.ordre);
       return rangement(r, { consigne: "Range les événements du plus ancien au plus récent.", explication: `${tires.map((x) => `${x.date} : ${x.texte}`).join(" → ")}.`, cours: tires[0].cours }, tires.map((x) => x.texte));
     }
     if (format === "saisie") {
+      if (d < 3) return null;
       const x = pick(r, histoire.REPERES.filter((y) => y.theme === theme));
       const annee = x.periode ? null : x.date.match(/^\D*(?:\d{1,2}\D+)*(\d{4})$/)?.[1];
-      if (!annee || x.texte.includes(annee)) return null;
+      // un texte qui cite une autre année (l'euro : 2000 et 2002) rendrait la question ambiguë
+      if (!annee || /\d{4}/.test(x.texte)) return null;
       return { format, clavier: "nombre", consigne: "En quelle année ? Écris l'année.", enonce: x.texte, bonne: annee, check: (s) => s.trim() === annee, explication: `${x.date} : ${x.texte}.`, cours: x.cours, cle: x.id };
     }
     if (format !== "choix") return null;
     const q = histoire.makeQuestion(pick(r, GENRES[d]), [theme], r);
     if (q?.type !== "choix") return null;
-    return { format, consigne: q.consigne, enonce: q.enonce, indices: q.indices, choix: q.choix, bonne: q.bonne, explication: q.expl, cours: q.cours };
+    // au niveau 1, une question à quatre réponses n'en garde que deux
+    const choix = d === 1 && q.choix.length > 2 ? [q.bonne, pick(r, q.choix.filter((c) => c !== q.bonne))] : q.choix;
+    return { format, consigne: q.consigne, enonce: q.enonce, indices: q.indices, choix, bonne: q.bonne, explication: q.expl, cours: q.cours };
   },
 });
 
@@ -438,16 +457,16 @@ function fauxAnglais(q: anglais.Question, bonne: string): string[] {
   }
   const got = q.consigne.includes("got");
   if (q.theme === "be") return { affirmatif: ["am", "is", "are", "be"], negatif: ["am not", "isn't", "aren't", "don't be", "not is"], question: ["Am", "Is", "Are", "Do", "Does"] }[q.kind];
-  if (q.theme === "can") return { affirmatif: ["can", "cans", "can to", "to can"], negatif: ["can't", "don't can", "can't to", "cans not"], question: ["Can", "Do", "Does", "Cans"] }[q.kind];
+  if (q.theme === "can") return { affirmatif: ["can", "can't", "cans", "can to"], negatif: ["can't", "don't can", "can't to", "cans not"], question: ["Can", "Do", "Does", "Cans"] }[q.kind];
   if (got) return { affirmatif: ["have got", "has got", "haves got", "is got"], negatif: ["haven't got", "hasn't got", "don't got", "isn't got"], question: ["Have", "Has", "Is", "Do", "Are"] }[q.kind];
   return { affirmatif: ["have", "has", "haves", "is", "having"], negatif: ["don't have", "doesn't have", "haven't have", "doesn't has", "not have"], question: ["Do", "Does", "Is", "Are", "Has"] }[q.kind];
 }
 
-/** Anglais. 1 : phrases affirmatives. 2 : affirmatif, négatif, question. 3 : négatif, question et réponse courte à écrire. */
+/** Anglais. 1 : phrases affirmatives (pour can : choisir can ou can't d'après la réponse Yes ou No). 2 : négatif et question. 3 : réponse courte (comprendre la question, puis répondre). */
 const langue = (theme: anglais.Theme): Def => ({
   formats: ["choix", "saisie"], usuels: CHOIX_SAISIE,
   gen(d, format, r) {
-    const genres: anglais.Kind[] = d === 1 ? ["affirmatif"] : d === 2 ? ["affirmatif", "negatif", "question"] : ["negatif", "question", "reponse"];
+    const genres: anglais.Kind[] = d === 1 ? ["affirmatif"] : d === 2 ? ["negatif", "question"] : ["reponse"];
     const q = anglais.makeQuestion(theme, pick(r, genres), r);
     const bonne = q.kind === "affirmatif" ? q.answers[0] : (q.answers.find((a) => a.includes("n't")) ?? q.answers[0]);
     const commun = { consigne: q.consigne, enonce: q.phrase, explication: `${q.reponse} ${q.regle}`, cours: q.cours };
@@ -471,15 +490,15 @@ const DEFS: Record<Sujet, Def> = {
 export const SUJETS = Object.keys(DEFS) as Sujet[];
 export const formatsDe = (sujet: Sujet): Format[] => DEFS[sujet].formats;
 
-type Options = { difficulte: Difficulte; n: number; rng?: Rng; formats?: Format[] };
+type Options = { difficulte: Difficulte; n: number; rng?: Rng; formats?: Format[]; /** Questions déjà posées, complétée au passage. */ vues?: Set<string> };
 
 /** Série mêlant plusieurs sujets à parts égales, sans doublon. Lève une erreur si elle ne peut pas atteindre `n` questions. */
-export function genererSerie({ sujets, difficulte, n, rng = Math.random, formats }: Options & { sujets: Sujet[] }): Question[] {
+export function genererSerie({ sujets, difficulte, n, rng = Math.random, formats, vues = new Set() }: Options & { sujets: Sujet[] }): Question[] {
   let actifs = shuffle(rng, sujets).map((s) => {
     const def = DEFS[s];
     return { def, formats: formats ? def.formats.filter((f) => formats.includes(f)) : def.usuels[difficulte - 1] };
   }).filter((a) => a.formats.length);
-  const out: Question[] = [], vues = new Set<string>();
+  const out: Question[] = [];
   for (let tour = 0; out.length < n && actifs.length; tour++) {
     const a = actifs[tour % actifs.length];
     let trouve = false;
@@ -496,6 +515,13 @@ export function genererSerie({ sujets, difficulte, n, rng = Math.random, formats
   }
   if (out.length < n) throw new Error(`Impossible de préparer ${n} questions (${sujets.join(", ")}, difficulté ${difficulte}).`);
   return shuffle(rng, out);
+}
+
+/** Examen d'un professeur : les bases (★) d'abord, puis le niveau du CM2 (★★), sans doublon entre les deux. */
+export function genererExamen(sujets: Sujet[], rng: Rng = Math.random): Question[] {
+  const vues = new Set<string>();
+  // le tour de rôle des sujets garantit à la grammaire une nature et une fonction dès les trois premières
+  return ([[1, 3], [2, 5]] as const).flatMap(([difficulte, n]) => genererSerie({ sujets, difficulte, n, rng, vues }));
 }
 
 export function genererQuestions({ sujet, ...opts }: Options & { sujet: string }): Question[] {

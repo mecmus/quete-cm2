@@ -1,96 +1,122 @@
-/** La scène Phaser : carte, héros, compagnon, personnages, monstres et épée. */
+/** La scène du monde : le héros, son compagnon, les personnages, les portes, les obstacles et les monstres. */
 import Phaser from "phaser";
 import type { Position, QuestStatus, Zone } from "../../shared/contract";
-import { lignesDe, reduit } from "../dom";
+import type { Domaine, Outil } from "../../shared/professeurs";
+import { reduit } from "../dom";
 import { son } from "../son";
+import { casesFermees, positionSure, surCase } from "./acces";
+import { Ambiance } from "./ambiance";
+import { touche, vitesse } from "./armes";
 import { BOSS } from "./boss";
 import { type Carte, construireCarte, H, idx, L, type Personnage, TUILE, zoneDe } from "./carte";
-import { avancer, COLONNE, collision, type Direction, directionDe, VECTEUR, zoomEntier } from "./deplacement";
+import { chargerAnimal, chargerHeros, chargerMonde } from "./chargement";
+import { COLONNE, type Direction, VECTEUR, zoomEntier } from "./deplacement";
+import { coupDArme, creerAnimations, eclats, fleche, victoire } from "./effets";
 import type { Entrees } from "./entrees";
-import { EAU, MODELES, type Planche } from "./tuiles";
+import { Errants } from "./errants";
+import { peindreSol } from "./fond";
+import { Heros } from "./heros";
+import { type Obstacle, QUAIS } from "./lieux";
+import { creerTexturesMarques } from "./marques";
+import { dessinerObstacle } from "./obstacles";
+import { Piece } from "./piece";
+import { coffreDe, imageModele, poserDecor } from "./rendu";
 
-export type Cible = { type: "pnj"; personnage: Personnage } | { type: "boutique" } | null;
+export type Cible =
+  | { type: "pnj"; personnage: Personnage }
+  | { type: "boutique" }
+  | { type: "obstacle"; obstacle: Obstacle }
+  | { type: "maison"; domaine: Domaine }
+  | { type: "prof"; domaine: Domaine }
+  | null;
+export const cleCible = (c: Cible) => (!c ? "" : c.type === "pnj" ? c.personnage.pnj : c.type === "obstacle" ? c.obstacle.id : c.type === "boutique" ? c.type : `${c.type}-${c.domaine}`);
+
 export type Liens = {
   entrees: Entrees;
   skin: string;
   compagnon?: string;
   position?: Position;
+  outils?: Outil[];
   pret(): void;
   proche(c: Cible): void;
   region(z: Zone): void;
   monstre(z: Zone): void;
+  /** Hauteur prise par le bandeau du haut, en pixels d'écran. */
+  marge(): number;
+  /** Le héros entre dans une maison, ou en sort. */
+  lieu(domaine?: Domaine): void;
   /** Appelé à chaque image, pour la mini-carte et la flèche. */
   image(x: number, y: number, ecran: { x: number; y: number; zoom: number; largeur: number; hauteur: number }): void;
 };
 
-const PLANCHES: Record<Planche, string> = { nature: "TilesetNature", house: "TilesetHouse", element: "TilesetElement", water: "TilesetWater" };
-const MONSTRES: Record<Exclude<Zone, "village">, string[]> = {
-  foret: ["Mushroom", "Snake", "Owl"], montagne: ["Slime", "Spirit", "Mole"], ruines: ["Skull", "Snake", "Mole"], port: ["Octopus", "KappaGreen", "Slime2"],
-};
-const VITESSE = 82; // pixels du monde par seconde
-type Monstre = { s: Phaser.GameObjects.Sprite; cle: string; zone: Zone; ox: number; oy: number; dx: number; dy: number; change: number; retour: number };
+const ARMES: Record<string, string> = { hache: "AxeTool", pioche: "Pickaxe", marteau: "Hammer" };
 
 export class Monde extends Phaser.Scene {
   readonly carte: Carte = construireCarte();
-  private hero!: Phaser.GameObjects.Sprite;
+  private hero!: Heros;
   private ami?: Phaser.GameObjects.Sprite;
   private skin: string;
   private compagnon?: string;
-  private epee!: Phaser.GameObjects.Rectangle;
-  private monstres: Monstre[] = [];
+  private errants!: Errants;
+  private ambiance!: Ambiance;
+  private decor: Phaser.GameObjects.Image[] = [];
   private marques = new Map<string, Phaser.GameObjects.Image>();
+  private coffres = new Map<string, Phaser.GameObjects.Sprite>();
   private buissons = new Map<number, Phaser.GameObjects.Image>();
+  private obstacles = new Map<Obstacle, Phaser.GameObjects.Image>();
+  private fermees = new Set<number>();
+  private outils = new Set<Outil>();
   private trace: { x: number; y: number }[] = [];
-  private direction: Direction = "bas";
-  private coup = 0;
-  private repit = 0;
+  private trie = 0;
   private zone?: Zone;
   private cible: Cible = null;
   private pretes = false;
-  private statuts = new Map<string, { statut: QuestStatus; suivie: boolean }>();
+  private passe = false;
+  private statuts = new Map<string, { statut?: QuestStatus; suivie: boolean }>();
 
-  constructor(private readonly liens: Liens) {
+  constructor(readonly liens: Liens) {
     super("monde");
     this.skin = liens.skin;
+    this.outils = new Set(liens.outils);
   }
 
   preload() {
-    this.load.image("floor", "/assets/tilesets/TilesetFloor.png");
-    for (const [cle, fichier] of Object.entries(PLANCHES)) this.load.image(cle, `/assets/tilesets/${fichier}.png`);
-    for (const p of this.carte.personnages) {
-      if (p.boss) this.load.spritesheet(p.pnj, `/assets/boss/${p.pnj}/Idle.png`, { frameWidth: BOSS[p.pnj][0], frameHeight: BOSS[p.pnj][1] });
-      else this.chargerHeros(p.pnj);
-    }
-    this.chargerHeros(this.liens.skin);
-    if (this.liens.compagnon) this.chargerAnimal(this.liens.compagnon);
-    for (const nom of new Set(Object.values(MONSTRES).flat())) this.load.spritesheet(`m-${nom}`, `/assets/monstres/${nom}/Sprite.png`, { frameWidth: 16, frameHeight: 16 });
-  }
-
-  private chargerHeros(cle: string) {
-    if (!this.textures.exists(`h-${cle}`)) this.load.spritesheet(`h-${cle}`, `/assets/heros/${cle}/SpriteSheet.png`, { frameWidth: 16, frameHeight: 16 });
-  }
-  private chargerAnimal(cle: string) {
-    if (!this.textures.exists(`a-${cle}`)) this.load.spritesheet(`a-${cle}`, `/assets/animaux/${cle}/SpriteSheet.png`, { frameWidth: 16, frameHeight: 16 });
+    chargerMonde(this, this.carte);
+    chargerHeros(this, this.liens.skin);
+    if (this.liens.compagnon) chargerAnimal(this, this.liens.compagnon);
   }
 
   create() {
-    this.dessinerSol();
-    this.dessinerDecor();
-    this.creerTexturesMarques();
+    this.textures.addCanvas("sol", peindreSol(this.textures, this.carte));
+    this.add.image(0, 0, "sol").setOrigin(0).setDepth(-10);
+    creerAnimations(this);
+    this.decor = poserDecor(this, this.carte);
+    for (const b of this.carte.buissons) this.buissons.set(idx(b.x, b.y), imageModele(this, (["buisson", "buissonFeuillu", "buissonTouffu"] as const)[(b.x * 7 + b.y) % 3], b.x, b.y));
+    this.poserObstacles();
+    creerTexturesMarques(this);
     for (const p of this.carte.personnages) this.creerPersonnage(p);
-    for (const m of this.carte.monstres) this.creerMonstre(m.zone, m.x, m.y);
+    this.errants = new Errants(this, this.carte);
+    this.ambiance = new Ambiance(this);
 
-    const depart = this.positionSure(this.liens.position);
-    this.hero = this.add.sprite(depart.x, depart.y, `h-${this.liens.skin}`, 0);
-    this.epee = this.add.rectangle(0, 0, 3, 12, 0xfff4c2).setStrokeStyle(1, 0x5a3b1e).setVisible(false);
+    const depart = positionSure(this.carte, this.liens.position, [...this.outils]);
+    this.hero = new Heros(this, depart.x, depart.y, this.liens.skin);
     this.changerCompagnon(this.liens.compagnon);
+    this.scene.add("piece", Piece);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, L * TUILE, H * TUILE);
-    cam.startFollow(this.hero, true);
+    cam.startFollow(this.hero.sprite, true);
     cam.roundPixels = true;
     this.cadrer();
     this.scale.on("resize", () => this.cadrer());
+    this.events.on("wake", () => {
+      this.passe = false;
+      this.cible = null;
+      this.cadrer();
+      if (!reduit()) cam.fadeIn(220);
+      this.liens.lieu(undefined);
+      this.liens.proche(null);
+    });
     this.pretes = true;
     for (const [pnj, m] of this.statuts) this.appliquerMarque(pnj, m.statut, m.suivie);
     this.liens.pret();
@@ -98,95 +124,67 @@ export class Monde extends Phaser.Scene {
 
   private cadrer() {
     this.cameras.main.setZoom(zoomEntier(this.scale.width, this.scale.height));
+    this.trie = 0;
   }
 
-  private positionSure(p?: Position) {
-    // Les buissons coupés repoussent : un héros posé dedans resterait coincé.
-    if (p && !collision(p.x, p.y, this.bloque)) return p;
-    return { x: this.carte.depart.x * TUILE + 8, y: this.carte.depart.y * TUILE + 8 };
-  }
-
-  private bloque = (x: number, y: number) => x < 0 || y < 0 || x >= L || y >= H || this.carte.murs[idx(x, y)] === 1 || this.buissons.has(idx(x, y));
-
-  private dessinerSol() {
-    const map = this.make.tilemap({ width: L, height: H, tileWidth: TUILE, tileHeight: TUILE });
-    const jeux = [map.addTilesetImage("floor", "floor", 16, 16, 0, 0, 1)!, map.addTilesetImage("water", "water", 16, 16, 0, 0, EAU + 1)!];
-    const couche = map.createBlankLayer("sol", jeux)!;
-    this.carte.sols.forEach((t, i) => couche.putTileAt(t + 1, i % L, Math.floor(i / L)));
-    couche.setDepth(-10);
-  }
-
-  private image(nom: keyof typeof MODELES, x: number, y: number) {
-    const m = MODELES[nom];
-    const tex = this.textures.get(m.planche);
-    if (!tex.has(nom)) tex.add(nom, 0, m.c * TUILE, m.r * TUILE, m.w * TUILE, m.h * TUILE);
-    const bas = (y + m.h) * TUILE;
-    return this.add.image(x * TUILE, y * TUILE, m.planche, nom).setOrigin(0).setDepth(m.solide ? bas - 8 : -5);
-  }
-
-  private dessinerDecor() {
-    for (const o of this.carte.objets) this.image(o.nom, o.x, o.y);
-    for (const b of this.carte.buissons) this.buissons.set(idx(b.x, b.y), this.image("buisson", b.x, b.y));
+  private poserObstacles() {
+    for (const o of this.carte.obstacles) this.obstacles.set(o, dessinerObstacle(this, o));
+    this.fermees = casesFermees(this.carte, () => false);
   }
 
   private creerPersonnage(p: Personnage) {
     const x = (p.x + p.w / 2) * TUILE, pieds = (p.y + p.h) * TUILE;
     let haut = pieds - TUILE;
-    if (p.boss) {
+    if (p.coffre) this.coffres.set(p.pnj, coffreDe(this, p.pnj));
+    else if (p.boss) {
       const [, hauteur, n] = BOSS[p.pnj];
+      this.add.image(x, pieds - 1, "ombre").setScale(3.5, 1.8).setDepth(pieds - 10);
       const s = this.add.sprite(x, pieds + 4, p.pnj, 0).setOrigin(0.5, 1).setDepth(pieds - 8);
       this.anims.create({ key: p.pnj, frames: this.anims.generateFrameNumbers(p.pnj, { start: 0, end: n - 1 }), frameRate: 6, repeat: -1 });
       if (!reduit()) s.play(p.pnj);
       haut = pieds - Math.min(hauteur, 56) + 4;
-    } else this.add.sprite(x, pieds - 8, `h-${p.pnj}`, 0).setDepth(pieds - 8);
+    } else {
+      this.add.image(x, pieds - 1, "ombre").setDepth(pieds - 10);
+      this.add.sprite(x, pieds - 8, `h-${p.pnj}`, 0).setDepth(pieds - 8);
+    }
     const marque = this.add.image(x, haut - 9, "marque-disponible").setDepth(100000).setVisible(false);
     this.marques.set(p.pnj, marque);
     if (!reduit()) this.tweens.add({ targets: marque, y: marque.y - 3, duration: 600, yoyo: true, repeat: -1 });
   }
 
-  /** Les marques diffèrent par leur forme, pas seulement par leur couleur. */
-  private creerTexturesMarques() {
-    const dessiner = (cle: string, fond: number, motif: (g: Phaser.GameObjects.Graphics) => void, forme: "rond" | "carre") => {
-      const g = this.make.graphics({}, false);
-      g.fillStyle(0x1a1423);
-      if (forme === "rond") g.fillCircle(8, 8, 8).fillStyle(fond).fillCircle(8, 8, 6.5);
-      else g.fillRect(1, 1, 14, 14).fillStyle(fond).fillRect(2.5, 2.5, 11, 11);
-      motif(g);
-      g.generateTexture(cle, 16, 16);
-      g.destroy();
-    };
-    dessiner("marque-disponible", 0xffd23f, (g) => g.fillStyle(0x1a1423).fillRect(7, 3, 2, 7).fillRect(7, 11, 2, 2), "rond");
-    dessiner("marque-verrouillee", 0xb9b6c3, (g) => g.lineStyle(1.5, 0x1a1423).strokeRect(6, 4, 4, 5).fillStyle(0x1a1423).fillRect(4, 8, 8, 5), "carre");
-    dessiner("marque-reussie", 0x7ee081, (g) => g.lineStyle(2, 0x1a1423).beginPath().moveTo(4, 8).lineTo(7, 11).lineTo(12, 5).strokePath(), "rond");
-    const g = this.make.graphics({}, false);
-    const points = Array.from({ length: 10 }, (_, i) => {
-      const r = i % 2 ? 4 : 9, a = (i * Math.PI) / 5 - Math.PI / 2;
-      return new Phaser.Math.Vector2(10 + r * Math.cos(a), 10 + r * Math.sin(a));
-    });
-    g.fillStyle(0xffd23f).fillPoints(points, true).lineStyle(1.5, 0x1a1423).strokePoints(points, true);
-    g.generateTexture("marque-suivie", 20, 20);
-    g.destroy();
+  private bloque = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= L || y >= H) return true;
+    const i = idx(x, y);
+    return this.carte.murs[i] === 1 || this.buissons.has(i) || this.fermees.has(i);
+  };
+
+  /** Les outils gagnés auprès des professeurs. */
+  definirOutils(outils: Outil[]) {
+    this.outils = new Set(outils);
+  }
+  possede(o: Outil) {
+    return this.outils.has(o);
+  }
+  /** La vitesse de marche, dehors comme dedans. */
+  get allure() {
+    return vitesse(this.outils);
   }
 
-  private creerMonstre(zone: Zone, x: number, y: number) {
-    if (zone === "village") return;
-    const noms = MONSTRES[zone];
-    const cle = `m-${noms[this.monstres.length % noms.length]}`;
-    if (!this.anims.exists(cle)) this.anims.create({ key: cle, frames: this.anims.generateFrameNumbers(cle, { frames: [0, 4, 8, 12] }), frameRate: 6, repeat: -1 });
-    const px = x * TUILE + 8, py = y * TUILE + 8;
-    const s = this.add.sprite(px, py, cle, 0).play(cle);
-    this.monstres.push({ s, cle, zone, ox: px, oy: py, dx: 0, dy: 0, change: 0, retour: 0 });
+  get tenue() {
+    return this.hero.skin;
   }
 
   changerSkin(skin: string) {
     this.skin = skin;
     const poser = () => {
       // Une tenue chargée en retard ne remplace pas celle choisie depuis.
-      if (this.skin === skin) this.hero.setTexture(`h-${skin}`, COLONNE[this.direction]);
+      if (this.skin !== skin) return;
+      this.hero.skin = skin;
+      this.hero.sprite.setTexture(`h-${skin}`, COLONNE[this.hero.direction]);
     };
     if (this.textures.exists(`h-${skin}`)) return poser();
     this.load.once(`filecomplete-spritesheet-h-${skin}`, poser);
-    this.chargerHeros(skin);
+    chargerHeros(this, skin);
     this.load.start();
   }
 
@@ -205,44 +203,103 @@ export class Monde extends Phaser.Scene {
     };
     if (this.textures.exists(`a-${cle}`)) return creer();
     this.load.once(`filecomplete-spritesheet-a-${cle}`, creer);
-    this.chargerAnimal(cle);
+    chargerAnimal(this, cle);
     this.load.start();
   }
 
-  marquer(pnj: string, statut: QuestStatus, suivie: boolean) {
+  /** Sans statut (coffre vide) : aucune marque. */
+  marquer(pnj: string, statut: QuestStatus | undefined, suivie: boolean) {
     this.statuts.set(pnj, { statut, suivie });
     if (this.pretes) this.appliquerMarque(pnj, statut, suivie);
   }
-  private appliquerMarque(pnj: string, statut: QuestStatus, suivie: boolean) {
-    this.marques.get(pnj)?.setTexture(suivie ? "marque-suivie" : `marque-${statut}`).setVisible(true);
+  private appliquerMarque(pnj: string, statut: QuestStatus | undefined, suivie: boolean) {
+    this.marques.get(pnj)?.setTexture(suivie ? "marque-suivie" : `marque-${statut ?? "disponible"}`).setVisible(!!statut);
+    this.coffres.get(pnj)?.setFrame(statut === "reussie" ? 1 : 0);
   }
 
-  /** Action du héros quand personne n'est à portée : un coup d'épée. */
+  celebrer() {
+    victoire(this, this.hero.x, this.hero.y);
+  }
+
+  /** Action du héros quand personne n'est à portée : une flèche si un monstre est en ligne, sinon un coup d'épée. */
   frapper() {
-    if (this.coup > 0) return;
-    this.coup = 220;
+    if (this.hero.coup > 0) return;
+    this.hero.coup = 220;
     son("Sword");
-    const [vx, vy] = VECTEUR[this.direction];
-    const x = this.hero.x + vx * 11, y = this.hero.y + vy * 11 + 2;
-    this.epee.setPosition(x, y).setAngle(vx ? 90 : 0).setDepth(this.hero.depth + (vy < 0 ? -1 : 1)).setVisible(true);
+    const { x, y, direction } = this.hero;
+    const [vx, vy] = VECTEUR[direction];
+    const grande = this.outils.has("epee");
+    coupDArme(this, x, y, direction, grande ? "BigSword" : "epee");
+    const chasse = grande && this.errants.chasser(touche("epee", x, y, direction));
+    if (chasse) eclats(this, chasse.x, chasse.y, 0xdfe8ff);
+    else if (this.outils.has("arc")) {
+      const loin = this.errants.chasser(touche("arc", x, y, direction));
+      if (loin) {
+        fleche(this, x, y, loin);
+        eclats(this, loin.x, loin.y, 0xdfe8ff);
+      }
+    }
     // L'épée touche la case devant et ses deux voisines de côté.
     for (const lateral of [-8, 0, 8]) {
-      const i = Math.floor((this.hero.x + vx * 14 + vy * lateral) / TUILE), j = Math.floor((this.hero.y + 3 + vy * 14 + vx * lateral) / TUILE);
+      const i = Math.floor((x + vx * 14 + vy * lateral) / TUILE), j = Math.floor((y + 3 + vy * 14 + vx * lateral) / TUILE);
       const b = this.buissons.get(idx(i, j));
       if (!b) continue;
       this.buissons.delete(idx(i, j));
-      this.feuilles(i * TUILE + 8, j * TUILE + 8);
+      eclats(this, i * TUILE + 8, j * TUILE + 8, 0x4f8a2e, 6);
       b.destroy();
     }
   }
 
-  private feuilles(x: number, y: number) {
-    if (reduit()) return;
-    for (let n = 0; n < 6; n++) {
-      const f = this.add.rectangle(x, y, 3, 3, 0x4f8a2e).setDepth(99999);
-      const a = (n * Math.PI) / 3;
-      this.tweens.add({ targets: f, x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14, alpha: 0, duration: 300, onComplete: () => f.destroy() });
-    }
+  /** Fend, brise ou abat l'obstacle avec le bon outil. */
+  ouvrir(o: Obstacle) {
+    const image = this.obstacles.get(o);
+    if (!image || !this.outils.has(o.outil)) return;
+    this.obstacles.delete(o);
+    this.fermees = casesFermees(this.carte, (x) => !this.obstacles.has(x));
+    son("Secret1");
+    coupDArme(this, this.hero.x, this.hero.y, this.hero.direction, ARMES[o.outil]);
+    eclats(this, (o.x + o.w / 2) * TUILE, (o.y + o.h / 2) * TUILE, o.id === "tronc" ? 0x8a5a34 : 0xb9b6c3, 14);
+    if (reduit()) image.destroy();
+    else this.tweens.add({ targets: image, alpha: 0, y: image.y + 6, duration: 400, onComplete: () => image.destroy() });
+    this.cible = null;
+    this.liens.proche(null);
+  }
+
+  /** La barque fait la navette entre le port et l'île. */
+  traverser() {
+    const [a, b] = QUAIS;
+    const vers = this.hero.x < (a.x + b.x) * 8 ? b : a;
+    son("Jump");
+    this.fondu(() => {
+      this.placer(vers.x, vers.y, vers === b ? "droite" : "gauche");
+      if (!reduit()) this.cameras.main.fadeIn(220);
+      this.passe = false;
+    });
+  }
+
+  private fondu(ensuite: () => void) {
+    this.passe = true;
+    if (reduit()) return ensuite();
+    this.cameras.main.fadeOut(200);
+    this.cameras.main.once("camerafadeoutcomplete", ensuite);
+  }
+
+  private entrer(domaine: Domaine, porte: { x: number; y: number }) {
+    son("Accept");
+    this.fondu(() => {
+      // Dehors, le héros attend devant la porte : la position enregistrée reste valide.
+      this.placer(porte.x, porte.y + 1, "bas");
+      this.liens.lieu(domaine);
+      this.scene.launch("piece", { domaine, monde: this, skin: this.skin });
+      this.scene.sleep();
+    });
+  }
+
+  /** En sortant d'une salle : de nouveau dehors, devant la porte. */
+  sortir() {
+    son("Accept");
+    this.scene.stop("piece");
+    this.scene.wake();
   }
 
   get hposition(): Position {
@@ -254,70 +311,52 @@ export class Monde extends Phaser.Scene {
 
   /** Pose le héros sur une case (accès de test et retour d'épreuve). */
   placer(cx: number, cy: number, direction: Direction = "bas") {
-    this.hero.setPosition(cx * TUILE + 8, cy * TUILE + 6);
-    this.direction = direction;
-    this.hero.setFrame(COLONNE[direction]);
+    const { x, y } = surCase(cx, cy);
+    this.hero.placer(x, y, direction);
     this.trace = [];
-    this.ami?.setPosition(this.hero.x, this.hero.y + (direction === "haut" ? 14 : -10));
-    this.repit = 2000;
+    this.ami?.setPosition(x, y + (direction === "haut" ? 14 : -10));
+    this.errants.treve(2000);
+    this.trie = 0;
   }
 
   update(temps: number, delta: number) {
     const dt = Math.min(delta, 50);
-    let [dx, dy] = this.liens.entrees.vecteur();
-    if (this.coup > 0) {
-      this.coup -= dt;
-      dx = dy = 0;
-      if (this.coup <= 0) this.epee.setVisible(false);
-    }
-    const n = Math.hypot(dx, dy) || 1;
-    const pas = (VITESSE * dt) / 1000;
-    this.direction = directionDe(dx, dy, this.direction);
-    const avant = { x: this.hero.x, y: this.hero.y };
-    const apres = avancer(avant.x, avant.y, (dx / n) * pas, (dy / n) * pas, this.bloque);
-    this.hero.setPosition(apres.x, apres.y);
-    const bouge = apres.x !== avant.x || apres.y !== avant.y;
-    const col = COLONNE[this.direction];
-    const lignes = lignesDe(this.skin);
-    const marche = bouge ? (Math.floor(temps / 130) % Math.min(4, lignes)) * 4 + col : col;
-    this.hero.setFrame(this.coup > 0 && lignes > 4 ? 16 + col : marche).setDepth(apres.y);
+    const v = this.passe ? ([0, 0] as [number, number]) : this.liens.entrees.vecteur();
+    const porte = this.carte.maisons.find((m) => Math.abs(this.hero.x - m.porte.x * TUILE - 8) < 12 && Math.abs(this.hero.y - (m.porte.y + 0.6) * TUILE) < 14);
+    // Vers une porte, le héros se recentre : inutile de viser au pixel près.
+    if (porte && v[1] < 0) this.hero.sprite.x += Phaser.Math.Clamp(porte.porte.x * TUILE + 8 - this.hero.x, -1, 1);
+    const bouge = this.hero.marcher(v, dt, temps, this.bloque, this.allure);
 
-    if (bouge) this.trace.push({ x: apres.x, y: apres.y });
+    if (bouge) this.trace.push({ x: this.hero.x, y: this.hero.y });
     if (this.trace.length > 14) {
       const p = this.trace.shift()!;
       this.ami?.setFlipX(p.x < this.ami.x).setPosition(p.x, p.y);
     }
     this.ami?.setDepth(this.ami.y - 1);
 
-    this.bougerMonstres(temps, dt);
-    this.observer();
+    const dansLaPorte = porte && !this.passe && Math.floor(this.hero.x / TUILE) === porte.porte.x && this.hero.y + 4 < (porte.porte.y + 1) * TUILE - 2;
+    if (dansLaPorte) this.entrer(porte.domaine, porte.porte);
+    if (!this.passe) {
+      this.errants.bouger(temps, dt, this.bloque, this.hero, (z) => this.liens.monstre(z));
+      this.observer();
+    }
     const cam = this.cameras.main;
+    this.trier(dt, cam.worldView);
+    this.ambiance.bouger(temps, dt, cam.worldView);
     this.liens.image(this.hero.x, this.hero.y, { x: cam.worldView.x, y: cam.worldView.y, zoom: cam.zoom, largeur: this.scale.width, hauteur: this.scale.height });
   }
 
-  private bougerMonstres(temps: number, dt: number) {
-    this.repit -= dt;
-    for (const m of this.monstres) {
-      if (!m.s.visible) {
-        if (temps > m.retour) m.s.setVisible(true).setPosition(m.ox, m.oy);
-        continue;
-      }
-      if (temps > m.change) {
-        const loin = Math.hypot(m.s.x - m.ox, m.s.y - m.oy) > 40;
-        const a = loin ? Math.atan2(m.oy - m.s.y, m.ox - m.s.x) : Math.random() * Math.PI * 2;
-        const repos = !loin && Math.random() < 0.3;
-        m.dx = repos ? 0 : Math.cos(a);
-        m.dy = repos ? 0 : Math.sin(a);
-        m.change = temps + 800 + Math.random() * 1400;
-      }
-      const p = avancer(m.s.x, m.s.y, (m.dx * 22 * dt) / 1000, (m.dy * 22 * dt) / 1000, this.bloque);
-      m.s.setPosition(p.x, p.y).setDepth(p.y);
-      if (this.repit <= 0 && Math.hypot(p.x - this.hero.x, p.y - this.hero.y) < 11) {
-        m.s.setVisible(false);
-        m.retour = temps + 60000;
-        this.repit = 4000;
-        this.liens.monstre(m.zone);
-      }
+  /** Ne dessine que ce qui est près de l'écran : la carte reste fluide sur tablette. */
+  private trier(dt: number, vue: Phaser.Geom.Rectangle) {
+    this.trie -= dt;
+    if (this.trie > 0 || !vue.width) return;
+    this.trie = 150;
+    // Retirées de la liste d'affichage, et non seulement masquées : Phaser n'a plus à les trier à chaque image.
+    for (const s of this.decor) {
+      const pres = s.x > vue.x - 80 && s.x < vue.right + 40 && s.y > vue.y - 80 && s.y < vue.bottom + 40;
+      if (pres === !!s.displayList) continue;
+      if (pres) s.addToDisplayList().addToUpdateList();
+      else s.removeFromDisplayList().removeFromUpdateList();
     }
   }
 
@@ -326,21 +365,23 @@ export class Monde extends Phaser.Scene {
     const zone = zoneDe(Math.floor(x / TUILE), Math.floor(y / TUILE));
     if (zone !== this.zone) {
       this.zone = zone;
+      this.ambiance.region(zone);
       this.liens.region(zone);
     }
     let cible: Cible = null;
-    let meilleure = 13; // distance au bord du personnage
-    for (const p of this.carte.personnages) {
-      const d = Math.hypot(Math.max(p.x * TUILE - x, 0, x - (p.x + p.w) * TUILE), Math.max(p.y * TUILE - y, 0, y - (p.y + p.h) * TUILE));
-      if (d < meilleure) {
-        meilleure = d;
-        cible = { type: "pnj", personnage: p };
-      }
-    }
+    let meilleure = 13; // distance au bord
+    const voir = (r: { x: number; y: number; w: number; h: number }, c: Cible) => {
+      const d = Math.hypot(Math.max(r.x * TUILE - x, 0, x - (r.x + r.w) * TUILE), Math.max(r.y * TUILE - y, 0, y - (r.y + r.h) * TUILE));
+      if (d >= meilleure) return;
+      meilleure = d;
+      cible = c;
+    };
+    for (const p of this.carte.personnages) voir(p, { type: "pnj", personnage: p });
+    for (const o of this.obstacles.keys()) voir(o, { type: "obstacle", obstacle: o });
     const b = this.carte.boutique;
     if (!cible && Math.hypot(b.x * TUILE + 8 - x, b.y * TUILE + 8 - y) < 18) cible = { type: "boutique" };
-    const cle = (c: Cible) => (c?.type === "pnj" ? c.personnage.pnj : c?.type);
-    if (cle(cible) !== cle(this.cible)) {
+    for (const m of this.carte.maisons) if (!cible && Math.hypot(m.porte.x * TUILE + 8 - x, (m.porte.y + 1) * TUILE + 8 - y) < 22) cible = { type: "maison", domaine: m.domaine };
+    if (cleCible(cible) !== cleCible(this.cible)) {
       this.cible = cible;
       this.liens.proche(cible);
     }
@@ -354,7 +395,7 @@ export function lancerMonde(parent: HTMLElement, liens: Liens) {
     type: Phaser.AUTO,
     parent,
     pixelArt: true,
-    backgroundColor: "#1d2b1f",
+    backgroundColor: "#140f17",
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
     audio: { noAudio: true },
     banner: false,

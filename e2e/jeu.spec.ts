@@ -71,9 +71,8 @@ test("ZQSD déplace le héros et l'épée coupe un buisson", async ({ page }) =>
   test.skip(await tactile(page), "Clavier seulement.");
   const x = await page.evaluate(() => window.__quete.position().x);
   await page.keyboard.down("q");
-  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => window.__quete.position().x)).toBeLessThan(x);
   await page.keyboard.up("q");
-  expect(await page.evaluate(() => window.__quete.position().x)).toBeLessThan(x);
 
   // Se placer au-dessus d'un buisson et frapper vers le bas.
   const avant = await page.evaluate(() => window.__quete.buissons());
@@ -120,10 +119,11 @@ for (const [mode, pnj, quete] of EPREUVES)
       const touches = [i % 2 ? "ArrowRight" : "ArrowLeft", i < 2 ? "ArrowUp" : "ArrowDown"];
       const attente = page.waitForResponse((r) => r.url().endsWith("/answer"));
       await expect(page.locator(".dalle")).toHaveCount(q.choix.length);
+      // On garde les flèches jusqu'à ce que la dalle compte : la réponse part alors toute seule.
       for (const t of touches) await page.keyboard.down(t);
-      await page.waitForTimeout(500);
+      const resultat = (await (await attente).json()) as AnswerResult;
       for (const t of touches) await page.keyboard.up(t);
-      return (await (await attente).json()) as AnswerResult;
+      return resultat;
     } : undefined;
     const r = await terminer(page, c, 0, marcher);
     expect(r.fin?.reussie).toBe(true);

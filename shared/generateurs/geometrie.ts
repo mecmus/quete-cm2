@@ -36,13 +36,14 @@ const UNITES = { longueur: ["km", "hm", "dam", "m", "dm", "cm", "mm"], masse: ["
 const nombre = (x: number) => fr(x, Number.isInteger(x) ? 0 : 3).replace(/(,\d*?)0+$/, "$1").replace(/,$/, "");
 const nombres = (...xs: number[]) => xs.filter((x) => x > 0).map((x) => nombre(Math.round(x * 1000) / 1000));
 
-function conversion(r: Rng, ecartMin: number, ecartMax: number, maxi: number): GQ {
+function conversion(r: Rng, ecart: number, maxi: number, virgule = false): GQ {
   const [g, us] = pick(r, Object.entries(UNITES));
   let a = 0, b = 0;
-  while (Math.abs(a - b) < ecartMin || Math.abs(a - b) > ecartMax) { a = int(r, 0, us.length - 1); b = int(r, 0, us.length - 1); }
-  const v = b > a ? int(r, 1, maxi) : int(r, 1, maxi * 10);
+  while (Math.abs(a - b) !== ecart) { a = int(r, 0, us.length - 1); b = int(r, 0, us.length - 1); }
+  // à virgule : seulement vers une unité plus petite, le résultat reste simple à écrire
+  const v = b <= a ? int(r, 1, maxi * 10) : virgule ? int(r, 101, maxi) / 100 : int(r, 1, maxi);
   const res = Math.round(v * 10 ** (b - a) * 1000) / 1000;
-  return { theme: "conversions", consigne: `Convertis : ${fr(v)} ${us[a]} = ? ${us[b]}`, reponse: nombre(res), unite: us[b],
+  return { theme: "conversions", consigne: `Convertis : ${nombre(v)} ${us[a]} = ? ${us[b]}`, reponse: nombre(res), unite: us[b],
     aide: `Tableau des unités de ${g} : ${us.join(" | ")}. Chaque colonne vaut 10 fois la suivante.`, cours: "mesures/conversions", pieges: nombres(res * 10, res / 10, res * 100, v) };
 }
 
@@ -52,7 +53,7 @@ const figure = (r: Rng, noms: string[]): GQ => {
 };
 
 const GEN: Record<Theme, (r: Rng, niveau: Niveau) => GQ> = {
-  figures: (r, niveau) => figure(r, niveau === 1 ? ["carré", "rectangle", "cercle", "triangle rectangle", "pentagone", "hexagone"] : Object.keys(FIGURES)),
+  figures: (r, niveau) => figure(r, niveau === 1 ? ["carré", "rectangle", "cercle", "triangle rectangle", "pentagone", "hexagone"] : ["losange", "triangle équilatéral", "triangle isocèle"]),
   angles: (r, niveau) => {
     const t = pick(r, ["aigu", "droit", "obtus"]);
     const aide = "Compare avec le coin d'une équerre (90°) : plus petit = aigu, égal = droit, plus grand = obtus.";
@@ -62,14 +63,15 @@ const GEN: Record<Theme, (r: Rng, niveau: Niveau) => GQ> = {
       const h = t === "droit" ? pick(r, [3, 9]) : t === "aigu" ? pick(r, [1, 2, 10, 11]) : pick(r, [4, 5, 7, 8]);
       return { ...base, consigne: "Regarde les aiguilles dans ta tête. Cet angle est-il aigu, droit ou obtus ?", enonce: `Il est ${h} h pile. Quel angle font les deux aiguilles (le plus petit des deux) ?` };
     }
-    const deg = t === "droit" ? 90 : t === "aigu" ? int(r, 3, niveau === 1 ? 8 : 17) * 5 : int(r, niveau === 1 ? 24 : 19, 34) * 5;
+    // niveau 1 : nettement plus petit ou plus grand qu'un angle droit ; niveau 2 : tout près de 90°
+    const deg = t === "droit" ? 90 : niveau === 1 ? (t === "aigu" ? int(r, 3, 8) : int(r, 24, 34)) * 5 : t === "aigu" ? int(r, 75, 89) : int(r, 91, 105);
     return { ...base, consigne: "Cet angle est-il aigu, droit ou obtus ?", enonce: `Un angle mesure ${deg}°. L'angle droit mesure 90°.` };
   },
   symetrie: (r) => {
     const [f, n] = pick(r, AXES);
     return { theme: "symetrie", consigne: `Combien d'axes de symétrie a ${f} ?`, reponse: String(n), aide: "Un axe de symétrie partage la figure en deux moitiés qui se superposent quand on plie.", cours: "geometrie/symetrie", pieges: ["0", "1", "2", "3", "4"].filter((x) => x !== String(n)) };
   },
-  conversions: (r, niveau) => (niveau === 3 ? conversion(r, 2, 3, 999) : conversion(r, 1, niveau === 1 ? 1 : 3, niveau === 1 ? 20 : 99)),
+  conversions: (r, niveau) => (niveau === 3 ? conversion(r, 3, 999, true) : niveau === 2 ? conversion(r, 2, 99) : conversion(r, 1, 20)),
   "perimetre-aire": (r, niveau) => {
     const unit = pick(r, ["cm", "m"]);
     const base = { theme: "perimetre-aire" as const, cours: "mesures/perimetre-aire" };
