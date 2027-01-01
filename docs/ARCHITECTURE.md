@@ -52,6 +52,11 @@ docs/V0.2.md fait foi. Ce qui suit dit comment elles sont tenues.
 - **Réussites** : meilleur niveau par quête, et par examen sous la clé `examen-<domaine>`. Les outils se déduisent des badges. Les tenues de trésor sont des `possessions`, listées par la boutique seulement une fois gagnées.
 - **Base** : migration 2, uniquement additive (`niveau`, colonnes d'épreuve, `badges`, `domaines_coupes`). Les niveaux restent des entiers sans contrainte, pour accueillir ★★★★.
 
+## Écrans de la 0.2
+- `client/ecrans/logique.ts` : tout ce que les écrans déduisent de `GameState` (niveaux, cristaux, issue d'un examen, programme). Sans DOM, testé seul.
+- Le client n'invente ni droit ni statut : outils, badges, domaines actifs et gains viennent du serveur.
+- `e2e/factice-epreuves.ts` reprend les règles et les messages de `server/epreuves.ts` ; `e2e/reel.spec.ts` vérifie l'accord avec le vrai serveur.
+
 ## Points
 - Bonne réponse : ★ 10, ★★ 25, ★★★ 60. Question revenue après une erreur : la moitié (arrondi inférieur).
 - Réussite à un niveau jamais atteint : points complets et bonus du niveau (50 / 150 / 400) moins celui du meilleur niveau déjà réussi. Sans aucune erreur : +50 % de ce bonus.
