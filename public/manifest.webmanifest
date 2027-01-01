@@ -1,7 +1,7 @@
 {
-  "name": "Quête CM2",
-  "short_name": "Quête CM2",
-  "description": "Un jeu d'aventure pour réviser le CM2.",
+  "name": "Les Gardiens du Savoir",
+  "short_name": "Gardiens",
+  "description": "Les Gardiens du Savoir : un jeu d'aventure pour réviser le CM2.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",

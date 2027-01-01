@@ -3,7 +3,19 @@
 .accueil { justify-content: center; background: var(--nuit) radial-gradient(circle at 50% 20%, #3d5a34, var(--nuit) 70%); }
 .titre { display: flex; align-items: center; gap: 18px; color: var(--papier); }
 .titre h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); text-shadow: 0 4px 0 #000; }
-.carton { width: min(100%, 520px); padding: 20px; background: var(--papier); border: 4px solid var(--bois); border-radius: 14px; }
+.carton { width: min(100%, 500px); padding: 12px 16px; }
+
+/* L'accueil : le village au matin, le titre sur son enseigne et les professeurs en bas. */
+.bienvenue { background: #aebb3c url("/assets/ui/accueil.png") center bottom / cover no-repeat; image-rendering: pixelated; justify-content: space-between; padding-block: 24px 12px; gap: 14px; }
+.bienvenue > * { image-rendering: auto; }
+.bienvenue .sprite { image-rendering: pixelated; }
+.enseigne { max-width: 100%; padding: 6px 28px 10px; text-align: center; color: #fff; background: var(--bois); border: 4px solid #2b1d14; border-radius: 4px; box-shadow: inset 0 0 0 3px #b5773f, 0 6px 0 rgb(0 0 0 / 0.35); }
+.enseigne h1 { margin: 0; font-size: clamp(1.9rem, 5.5vw, 3.2rem); letter-spacing: 0.01em; color: #ffe08a; text-shadow: 0 3px 0 #2b1d14; }
+.enseigne p { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.parade { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; filter: drop-shadow(0 5px 0 rgb(0 0 0 / 0.25)); }
+.parade .sprite { animation: attente 1.6s steps(2) infinite; }
+.parade .sprite:nth-child(even) { animation-delay: -0.8s; }
+@keyframes attente { 50% { translate: 0 -5px; } }
 .carton form > button[type="submit"] { width: 100%; }
 .carton > .lien { display: block; margin: 12px auto 0; }
 
@@ -66,4 +78,11 @@ summary { min-height: 48px; display: list-item; padding-top: 10px; cursor: point
   .accueil { justify-content: flex-start; gap: 8px; padding-top: 8px; }
   .accueil .titre h1 { font-size: 1.6rem; }
   .accueil .titre .sprite { zoom: 0.6; }
+  .bienvenue .parade, .enseigne p { display: none; }
+  .enseigne h1 { font-size: 1.5rem; }
+}
+
+/* Téléphone étroit : « Récompenses » tient dans son onglet. */
+@media (max-width: 420px) {
+  .onglets button { padding-inline: 2px; min-width: 0; }
 }

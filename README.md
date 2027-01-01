@@ -1,8 +1,12 @@
-# Quête CM2
+# Les Gardiens du Savoir
 
 Jeu d'aventure en vue de dessus, dans le navigateur : l'enfant explore un monde, reçoit des quêtes et montre ses acquis de CM2 dans des épreuves ludiques. Les points gagnés dépendent de la difficulté et se dépensent dans une boutique (tenues, bons de temps d'écran validés par un parent).
 
 Contenu pédagogique repris de [revisions-cm2](https://github.com/mecmus/revisions-cm2). Graphismes et sons : Ninja Adventure Asset Pack, Pixel-Boy et AAA (CC0).
+
+Le monde : un village et quatre régions, huit maisons de professeurs où l'on entre, et quatre lieux secrets que les outils gagnés permettent d'ouvrir (docs/V0.2.md). Le dépôt et les noms techniques gardent `quete-cm2`.
+
+L'image de l'accueil est composée à partir des planches du jeu : `python3 scripts/accueil.py` (Pillow).
 
 ## Lancer en local
 

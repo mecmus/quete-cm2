@@ -1,4 +1,4 @@
-# Architecture de Quête CM2
+# Architecture des Gardiens du Savoir (Quête CM2)
 
 ## Principes
 1. **Le serveur fait foi.** Il tire les questions, corrige, calcule les points et débite la boutique. Le client ne reçoit jamais la bonne réponse avant d'avoir répondu.
