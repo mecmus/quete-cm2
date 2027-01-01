@@ -1,4 +1,4 @@
-# Architecture de Quête CM2
+# Architecture de Les Gardiens du Savoir (dépôt quete-cm2)
 
 ## Principes
 1. **Le serveur fait foi.** Il tire les questions, corrige, calcule les points et débite la boutique. Le client ne reçoit jamais la bonne réponse avant d'avoir répondu.
@@ -42,11 +42,22 @@ Des monstres errent hors du village : les toucher lance un entraînement court (
 
 Le mode est la mise en scène ; le **format** décide de l'interaction. Un `duel` accepte tous les formats.
 
+## Règles de la 0.2
+docs/V0.2.md fait foi. Ce qui suit dit comment elles sont tenues.
+
+- **Fichiers partagés livrés au client** (`contract.ts`, `professeurs.ts`, `quetes.ts`, `domaines.ts`, `regles.ts`, `boutique.ts`, `points.ts`) : ni moteur ni JSON de contenu à l'exécution (`client/paquet.test.ts`).
+- **Niveaux** : `Quest.niveaux`, formats éventuellement redéfinis par niveau dans `QUETES_SOURCES`. Gardiens ★★, final et trésors ★★★. La frise des inventions (t3) n'a que cinq années : pas de ★★★ au gué.
+- **Programme** : `shared/regles.ts` calcule les statuts et les sujets tirés. Une quête du village dont tous les sujets sont coupés, comme un entraînement dans une région coupée, pioche dans les domaines actifs. Le gardien compte les réussites parmi les quêtes actives de sa région, quelles qu'elles soient.
+- **Épreuve figée** : sujets, formats, niveau, nombre de questions et coeurs sont enregistrés avec la graine ; un changement de réglage ne la touche pas.
+- **Réussites** : meilleur niveau par quête, et par examen sous la clé `examen-<domaine>`. Les outils se déduisent des badges. Les tenues de trésor sont des `possessions`, listées par la boutique seulement une fois gagnées.
+- **Base** : migration 2, uniquement additive (`niveau`, colonnes d'épreuve, `badges`, `domaines_coupes`). Les niveaux restent des entiers sans contrainte, pour accueillir ★★★★.
+
 ## Points
-- Bonne réponse : difficulté 1 = 10, 2 = 20, 3 = 35. Question revenue après une erreur : la moitié (arrondi inférieur).
-- Quête réussie pour la première fois : bonus 50 / 100 / 200 selon la difficulté. Sans aucune erreur : +50 % du bonus.
-- Quête rejouée, entraînement ou épreuve échouée : 30 % des points de réponses, sans bonus, plafonné à **150 points par jour et par enfant** (jour Europe/Paris).
-- 3 coeurs par quête et entraînement, 5 pour un gardien. À 0 coeur l'épreuve s'arrête, on peut recommencer aussitôt.
+- Bonne réponse : ★ 10, ★★ 25, ★★★ 60. Question revenue après une erreur : la moitié (arrondi inférieur).
+- Réussite à un niveau jamais atteint : points complets et bonus du niveau (50 / 150 / 400) moins celui du meilleur niveau déjà réussi. Sans aucune erreur : +50 % de ce bonus.
+- Quête rejouée à un niveau égal ou inférieur, entraînement ou épreuve échouée : 30 % des points de réponses, sans bonus, plafonné à **150 points par jour et par enfant** (jour Europe/Paris).
+- 3 coeurs par quête, examen et entraînement, 5 pour un gardien ; +1 avec l'amulette (sauf entraînement). À 0 coeur l'épreuve s'arrête, on peut recommencer aussitôt.
+- Examen : 8 questions ★★ ; badge et outil s'il est réussi avec une erreur au plus.
 - Les points sont crédités à la fin de l'épreuve, dans une transaction, une seule fois.
 
 ## Boutique
@@ -78,8 +89,10 @@ Types dans `shared/contract.ts`, qui fait foi. Erreurs : `{ error: string }` en 
 | DELETE `/api/children/:id` (parent) | -> `Session` |
 | GET `/api/children/:id/state` | -> `GameState` |
 | PUT `/api/children/:id/position` | `Position` -> 204 |
-| POST `/api/children/:id/challenges` | `{questId}` ou `{training: Zone}` -> `Challenge` |
+| POST `/api/children/:id/challenges` | `{questId, niveau?}` (défaut : le plus bas), `{training: Zone}` ou `{examen: Domaine}` -> `Challenge` |
 | POST `/api/children/:id/challenges/:cid/answer` | `{index, answer}` -> `AnswerResult` |
+| GET `/api/children/:id/lecons/:domaine` | -> `FicheLecon[]` |
+| PUT `/api/parent/children/:id/domaines` (parent) | `{domaines: Domaine[]}` (au moins un) -> `ParentOverview` |
 | GET `/api/children/:id/shop` | -> `ShopItem[]` |
 | POST `/api/children/:id/buy` | `{itemId}` -> `GameState` |
 | POST `/api/children/:id/equip` | `{skin?, compagnon?}` -> `GameState` ; `compagnon: null` : le héros repart seul |
