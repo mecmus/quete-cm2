@@ -1,7 +1,7 @@
 /** Les maisons des professeurs et les lieux secrets, au clavier (ordinateur) et au doigt (tablette). */
 import { expect, type Page, test } from "@playwright/test";
 import { PROFESSEURS } from "../shared/professeurs";
-import { agir, entrerDansLeJeu, maintenir, tactile } from "./outils";
+import { agir, entrerDansLeJeu, entrerSansRemise, marcher } from "./outils";
 
 const erreurs: string[] = [];
 test.beforeEach(({ page }) => {
@@ -10,15 +10,6 @@ test.beforeEach(({ page }) => {
   page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && erreurs.push(m.text()));
 });
 test.afterEach(() => expect(erreurs).toEqual([]));
-
-/** Marche avec la flèche du clavier ou la croix tactile, jusqu'à ce que `jusqua` soit rempli. */
-async function marcher(page: Page, sens: "haut" | "bas", jusqua: () => Promise<unknown>) {
-  if (await tactile(page)) return maintenir(page, sens === "haut" ? "Monter" : "Descendre", jusqua);
-  const touche = sens === "haut" ? "ArrowUp" : "ArrowDown";
-  await page.keyboard.down(touche);
-  await jusqua();
-  await page.keyboard.up(touche);
-}
 
 const lieu = (page: Page) => page.evaluate(() => window.__quete.lieu() ?? "dehors");
 
@@ -72,7 +63,8 @@ test("sans l'outil, l'obstacle dit quel professeur aller voir ; avec, il cède",
 
 test("avec la rame, la barque mène à l'île et son coffre", async ({ page }) => {
   await entrerDansLeJeu(page);
-  await page.evaluate(() => window.__quete.outils(["rame"]));
+  await page.request.post("/__test/badges", { data: { domaines: ["anglais"] } });
+  await entrerSansRemise(page);
   await page.evaluate(() => window.__quete.aller(63, 63));
   await expect(page.locator(".invite")).toContainText("prendre la barque");
   await agir(page);
@@ -80,5 +72,5 @@ test("avec la rame, la barque mène à l'île et son coffre", async ({ page }) =
   await page.evaluate(() => window.__quete.aller(72, 61));
   await expect(page.locator(".invite")).toContainText("ouvrir le coffre");
   await agir(page);
-  await expect(page.getByRole("dialog", { name: "Le coffre au trésor" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Le coffre du capitaine" })).toBeVisible();
 });

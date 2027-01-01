@@ -137,6 +137,8 @@ test("boutique et parent", async ({ page }, info) => {
 });
 
 test("compagnon, épée, tenues et monstre", async ({ page }, info) => {
+  // Le monstre erre : la rencontre peut demander bien des essais.
+  test.setTimeout(300_000);
   const shot = (n: string) => page.screenshot({ path: `${DOSSIER}/${info.project.name}-${n}.png` });
   const { construireCarte } = await import("../client/monde/carte");
   const marcher = async (touche: string, ms: number) => {
