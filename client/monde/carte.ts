@@ -107,6 +107,8 @@ export function construireCarte(): Carte {
 
   const personnages = new Map<string, Personnage>();
   for (const q of QUETES) {
+    // Le coffre d'un trésor n'est pas un personnage : les zones secrètes restent à dessiner.
+    if (q.tresor) continue;
     let p = personnages.get(q.pnj);
     if (!p) {
       const [x, y] = PLACES[q.pnj];

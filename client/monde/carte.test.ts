@@ -14,7 +14,7 @@ describe("carte", () => {
   });
 
   it("place chaque personnage des quêtes, dans sa région", () => {
-    for (const q of QUETES) {
+    for (const q of QUETES.filter((x) => !x.tresor)) {
       expect(PLACES[q.pnj], q.pnj).toBeDefined();
       const p = carte.personnages.find((x) => x.pnj === q.pnj)!;
       expect(p.quetes).toContain(q.id);

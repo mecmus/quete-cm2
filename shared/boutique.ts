@@ -1,12 +1,9 @@
 /**
  * Catalogue de la boutique. `sprite` est un dossier de public/assets/heros (tenues) ou public/assets/animaux (compagnons).
  *
- * Échelle des prix, d'après ce que rapporte le barème de shared/points.ts à la première réussite (sans le sans-faute) :
- * - quête courante : 6 questions de difficulté 2 = 6 × 20 = 120, plus le bonus de 100, soit environ 220 points ;
- * - moyenne des 35 quêtes, gardiens compris : environ 250 points, soit près de 8 900 points pour tout finir ;
- * - ensuite, rejouer et s'entraîner rapportent au plus 150 points par jour.
- * D'où : une petite tenue = 1 quête, les plus belles = 5 à 6 quêtes ; 15 minutes d'écran = 2 jours d'entraînement
- * plafonné, et une heure = un peu plus de 4 quêtes (moins cher à la minute que trois fois 15 minutes).
+ * Les prix n'ont pas changé en 0.2 alors que le barème a monté : une quête de 6 questions rapporte environ 110 points
+ * en ★, 300 en ★★ et 760 en ★★★ à la première réussite (sans le sans-faute) ; ensuite, rejouer rapporte au plus
+ * 150 points par jour. La limite d'écran hebdomadaire réglée par le parent protège contre l'excès.
  */
 import type { ShopItem } from "./contract";
 
@@ -15,6 +12,14 @@ export type Article = Omit<ShopItem, "possede">;
 const tenue = (sprite: string, nom: string, prix: number): Article => ({ id: `skin-${sprite}`, type: "skin", nom, prix, sprite });
 const compagnon = (sprite: string, nom: string, prix: number): Article => ({ id: `compagnon-${sprite}`, type: "compagnon", nom, prix, sprite });
 const ecran = (minutes: number, prix: number): Article => ({ id: `ecran-${minutes}`, type: "ecran", nom: `${minutes} minutes d'écran`, prix, minutes });
+
+/** Tenues des trésors : elles se gagnent, aucune n'est à vendre. */
+export const TENUES_EXCLUSIVES: Article[] = [
+  tenue("Master", "Maître des bois", 0),
+  tenue("NinjaDark", "Ninja des profondeurs", 0),
+  tenue("Sultan", "Sultan des ruines", 0),
+  tenue("NinjaYellow", "Ninja de l'île au trésor", 0),
+];
 
 /** Les tenues à 0 point appartiennent à tout le monde dès la création. */
 export const ARTICLES: Article[] = [

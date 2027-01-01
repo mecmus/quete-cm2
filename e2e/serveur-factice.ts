@@ -14,11 +14,13 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { ARTICLES, TENUES_DE_DEPART } from "../shared/boutique";
 import type { AnswerResult, Child, Difficulte, Equipement, GameState, Matiere, ParentOverview, Position, Session, ShopItem, Voucher, Zone } from "../shared/contract";
 import { fiche, genererSerie, type Question, type Sujet } from "../shared/moteur";
-import { coeurs, gainEpreuve, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine, pointsReponse } from "../shared/points";
-import { QUETES, QUETES_SOURCES } from "../shared/quetes";
+import { coeurs, gainEpreuve, gainMaximum, LIMITE_ECRAN_DEFAUT, minutesCetteSemaine, pointsReponse } from "../shared/points";
+import { DOMAINES } from "../shared/professeurs";
+import { formatsQuete, QUETES, QUETES_SOURCES } from "../shared/quetes";
+import { statuts } from "../shared/regles";
 import { COMPTE } from "./compte";
 
-type Joueur = { enfant: Child; points: number; cumules: number; reduit: number; reussies: Map<string, boolean>; skins: Set<string>; compagnons: Set<string>; compagnon?: string; position?: Position; stats: Map<Matiere, [number, number]>; erreurs: Map<string, number> };
+type Joueur = { enfant: Child; points: number; cumules: number; reduit: number; reussies: Map<string, { sansFaute: boolean; niveau: Difficulte }>; skins: Set<string>; compagnons: Set<string>; compagnon?: string; position?: Position; stats: Map<Matiere, [number, number]>; erreurs: Map<string, number> };
 type Famille = { login: string; password: string; pin: string; enfants: Map<string, Joueur>; bons: Voucher[]; recompenses: { id: string; nom: string; prix: number }[]; limite: number };
 type Epreuve = { id: string; joueur: string; questId?: string; zone: Zone; difficulte: Difficulte; file: { q: Question; reprise: boolean }[]; index: number; total: number; coeurs: number; gagnes: number; sansFaute: boolean };
 type Seance = { famille: Famille; parentJusqua: number };
@@ -63,10 +65,18 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
     return session(s);
   };
 
-  const statut = (j: Joueur, id: string) => (j.reussies.has(id) ? "reussie" : QUETES.find((q) => q.id === id)!.prerequis.every((p) => j.reussies.has(p)) ? "disponible" : "verrouillee");
+  // Le faux serveur ne connaît ni les domaines coupés ni les outils : tout est au programme, les trésors restent fermés.
+  const statut = (j: Joueur, id: string) => statuts(j.reussies, [...DOMAINES], []).get(id)!;
   const etat = (f: Famille, j: Joueur): GameState => ({
     enfant: j.enfant, points: j.points, pointsCumules: j.cumules, reductibleRestantAujourdhui: 150 - j.reduit,
-    quetes: QUETES.map((q) => ({ id: q.id, statut: statut(j, q.id), sansFaute: j.reussies.get(q.id) ?? false })),
+    quetes: QUETES.map((q) => {
+      const fait = j.reussies.get(q.id);
+      return {
+        id: q.id, statut: statut(j, q.id), sansFaute: fait?.sansFaute ?? false, niveau: fait?.niveau,
+        gains: q.niveaux.map((niveau) => ({ niveau, max: gainMaximum(q.nbQuestions, niveau, fait?.niveau, j.reduit) })),
+      };
+    }),
+    badges: [], outils: [], domaines: [...DOMAINES],
     cristaux: QUETES.filter((q) => q.gardien && q.zone !== "village" && j.reussies.has(q.id)).map((q) => q.zone),
     skins: [...j.skins], compagnons: [...j.compagnons], compagnon: j.compagnon, position: j.position,
     bons: f.bons.filter((b) => b.enfantId === j.enfant.id),
@@ -74,8 +84,7 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   const vueParent = (f: Famille): ParentOverview => ({
     limiteEcranMinutes: f.limite, bons: f.bons, recompenses: f.recompenses,
     enfants: [...f.enfants.values()].map((j) => ({
-      enfant: j.enfant, points: j.points, pointsCumules: j.cumules,
-      minutesCetteSemaine: minutesCetteSemaine(f.bons.filter((b) => b.enfantId === j.enfant.id), Date.now()),
+      enfant: j.enfant, points: j.points, pointsCumules: j.cumules, domaines: [...DOMAINES], badges: [],      minutesCetteSemaine: minutesCetteSemaine(f.bons.filter((b) => b.enfantId === j.enfant.id), Date.now()),
       matieres: [...j.stats].map(([matiere, [reponses, justes]]) => ({ matiere, reponses, justes })),
       notionsARevoir: [...j.erreurs].map(([cours, erreurs]) => ({ cours, titre: fiche(cours)?.titre ?? cours, erreurs })),
     })),
@@ -156,14 +165,14 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
     const zone = quete?.zone ?? (corps.training as Zone);
     if (!quete && !SUJETS_ZONE[zone]) return erreur(rep, 404, "Cette quête n'existe pas.");
     if (quete && statut(j, quete.id) === "verrouillee") return erreur(rep, 403, "Cette quête est encore fermée.");
-    const difficulte = quete?.difficulte ?? 1;
+    const difficulte = (corps.niveau as Difficulte | undefined) ?? quete?.niveaux[0] ?? 1;
     const questions = genererSerie(quete
-      ? { sujets: QUETES_SOURCES[quete.id].sujets, formats: QUETES_SOURCES[quete.id].formats, difficulte, n: quete.nbQuestions }
+      ? { sujets: QUETES_SOURCES[quete.id].sujets, formats: formatsQuete(quete.id, difficulte), difficulte, n: quete.nbQuestions }
       : { sujets: SUJETS_ZONE[zone], formats: ["choix", "saisie"], difficulte, n: 3 });
     for (const [id, e] of epreuves) if (e.joueur === j.enfant.id) epreuves.delete(id);
     const e: Epreuve = { id: randomUUID(), joueur: j.enfant.id, questId: quete?.id, zone, difficulte, file: questions.map((q) => ({ q, reprise: false })), index: 0, total: questions.length, coeurs: coeurs(quete?.gardien === true), gagnes: 0, sansFaute: true };
     epreuves.set(e.id, e);
-    return { id: e.id, mode: quete?.mode ?? "duel", zone, questId: quete?.id, coeurs: e.coeurs, total: e.total, index: 0, question: questions[0].publique };
+    return { id: e.id, mode: quete?.mode ?? "duel", zone, questId: quete?.id, niveau: difficulte, coeurs: e.coeurs, coeursMax: e.coeurs, total: e.total, index: 0, question: questions[0].publique };
   });
 
   route("POST", "/api/children/:enfant/challenges/:cid/answer", false, ({ f, j, p, corps }, rep) => {
@@ -193,13 +202,15 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
     else {
       epreuves.delete(e.id);
       const reussie = e.coeurs > 0;
-      const premiere = reussie && !!quete && !j.reussies.has(quete.id);
-      const g = gainEpreuve({ pointsReponses: e.gagnes, difficulte: e.difficulte, premiereReussite: premiere, sansFaute: e.sansFaute, dejaReduitAujourdhui: j.reduit });
+      const meilleur = quete && j.reussies.get(quete.id)?.niveau;
+      const record = reussie && !!quete && (!meilleur || e.difficulte > meilleur);
+      const premiere = record && !meilleur;
+      const g = gainEpreuve({ pointsReponses: e.gagnes, niveau: e.difficulte, record, meilleur, sansFaute: e.sansFaute, dejaReduitAujourdhui: j.reduit });
       j.points += g.points + g.bonus;
       j.cumules += g.points + g.bonus;
       j.reduit += g.reduit;
-      if (reussie && quete) j.reussies.set(quete.id, e.sansFaute || (j.reussies.get(quete.id) ?? false));
-      resultat.fin = { reussie, points: g.points, bonus: g.bonus, sansFaute: e.sansFaute, cristal: premiere && quete.gardien && quete.zone !== "village" ? quete.zone : undefined, plafondAtteint: g.plafondAtteint, etat: etat(f, j) };
+      if (reussie && quete) j.reussies.set(quete.id, { sansFaute: e.sansFaute || (j.reussies.get(quete.id)?.sansFaute ?? false), niveau: record ? e.difficulte : meilleur! });
+      resultat.fin = { reussie, points: g.points, bonus: g.bonus, sansFaute: e.sansFaute, niveau: e.difficulte, cristal: premiere && quete?.gardien && quete.zone !== "village" ? quete.zone : undefined, plafondAtteint: g.plafondAtteint, etat: etat(f, j) };
     }
     return resultat;
   });
@@ -267,7 +278,7 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   app.post("/__test/reussir", async (req) => {
     const { quetes } = req.body as { quetes: string[] };
-    for (const f of familles.values()) for (const j of f.enfants.values()) for (const q of quetes) j.reussies.set(q, true);
+    for (const f of familles.values()) for (const j of f.enfants.values()) for (const q of quetes) j.reussies.set(q, { sansFaute: true, niveau: 2 });
     return { ok: true };
   });
   /** Bonne réponse de la question en cours. */
