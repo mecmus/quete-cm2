@@ -37,8 +37,11 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   /** La prochaine réponse sera refusée avec un 410 (accès de test). */
   let perimee = false;
+  /** Type de visuel que la première question de la prochaine épreuve doit montrer (accès de test). */
+  let visuel: string | undefined;
   function remettre() {
     perimee = false;
+    visuel = undefined;
     familles.clear();
     seances.clear();
     epreuves.clear();
@@ -158,7 +161,9 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
 
   route("POST", "/api/children/:enfant/challenges", false, ({ j, corps }, rep) => {
-    const r = commencer(j, corps as Demande);
+    let r = commencer(j, corps as Demande);
+    for (let essai = 0; visuel && essai < 500 && !("error" in r) && r.challenge.question.visuel?.type !== visuel; essai++) r = commencer(j, corps as Demande);
+    visuel = undefined;
     if ("error" in r) return erreur(rep, r.code, r.error);
     for (const [id, e] of epreuves) if (e.joueur === j.enfant.id) epreuves.delete(id);
     epreuves.set(r.epreuve.id, r.epreuve);
@@ -248,6 +253,10 @@ export async function creerServeurFactice({ clientDir = resolve("dist/e2e"), poi
   });
   app.post("/__test/perimer", async () => {
     perimee = true;
+    return { ok: true };
+  });
+  app.post("/__test/visuel", async (req) => {
+    visuel = (req.body as { type: string }).type;
     return { ok: true };
   });
   app.post("/__test/reussir", async (req) => {
