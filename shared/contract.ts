@@ -9,7 +9,10 @@ export type Mode = "dalles" | "duel" | "coffre" | "grenouille" | "mots" | "gue";
 
 export type Visuel =
   | { type: "pizza" | "barre"; num: number; den: number }
-  | { type: "droite"; den: number; max: number; marque?: number };
+  | { type: "droite"; den: number; max: number; marque?: number }
+  | { type: "tableau"; titre: string; entetes: string[]; lignes: string[][] }
+  | { type: "barres" | "courbe"; titre: string; unite: string; pas: number; max: number; series: { nom: string; valeur: number }[] }
+  | { type: "circulaire"; titre: string; total: number; unite: string; parts: { nom: string; num: number; den: number }[] };
 
 type Base = { consigne: string; enonce?: string; indices?: string[]; visuel?: Visuel; difficulte: Difficulte };
 /** Question envoyée au client : ne contient jamais la réponse. */

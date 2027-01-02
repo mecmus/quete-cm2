@@ -54,7 +54,7 @@ describe("carte et dialogues", () => {
     expect(cristaux(etat({ "ruines-gardien": "hors_programme" }, { cristaux: ["ruines"] }))[2].etat).toBe("gagne");
   });
   it("un gardien dit combien de quêtes actives il attend encore", () => {
-    const coupe = { "foret-herbier": "hors_programme", "foret-pont": "hors_programme", "foret-echos": "hors_programme", "foret-affiches": "hors_programme", "foret-bibliotheque": "reussie" } as const;
+    const coupe = { "foret-herbier": "hors_programme", "foret-pont": "hors_programme", "foret-echos": "hors_programme", "foret-affiches": "hors_programme", "foret-souvenirs": "hors_programme", "foret-accords": "hors_programme", "foret-bibliotheque": "reussie" } as const;
     expect(aReussirDabord(quete("foret-gardien"), etat(coupe))).toBe("Réussis encore 1 quête de cette région.");
   });
   it("ne réclame jamais une quête hors programme", () => {

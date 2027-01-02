@@ -147,7 +147,7 @@ describe("programme", () => {
     expect(statuts(new Set(), sans(...FRANCAIS), ["hache"]).get("tresor-foret")).toBe("hors_programme");
   });
   it("l'entraînement ne tire que des sujets actifs", () => {
-    expect(sujetsEntrainement("foret", ["conjugaison", "anglais"])).toEqual(["conjugaison"]);
+    expect(sujetsEntrainement("foret", ["conjugaison", "anglais"])).toEqual(["conjugaison", "plus-que-parfait", "participe"]);
     expect(sujetsEntrainement("foret", ["anglais"])).toEqual(["be", "have", "can"]);
     expect(sujetsEntrainement("village", ["anglais"]).sort()).toEqual(["be", "can", "have"]);
   });

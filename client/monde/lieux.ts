@@ -14,6 +14,7 @@ export const PLACES: Record<string, [number, number]> = {
   Eskimo: [42, 18], Woman: [54, 18], NinjaBlue: [33, 17], Villager3: [62, 17], MaskFrog: [28, 11], Sultan: [39, 10],
   NinjaDark: [57, 10], Villager: [68, 11], RobotGreen: [24, 4], Inspector: [72, 4], Cavegirl: [36, 4], GiantBlueSamurai: [47, 5],
   Noble: [70, 30], Princess: [78, 26], Villager4: [78, 46], Child: [70, 45], Knight: [84, 31], KnightGold: [84, 42], GiantRacoonGold: [89, 35],
+  EggBoy: [9, 30], Monkey: [18, 52], NinjaEskimo: [60, 13], Cavegirl2: [77, 9], FighterWhite: [22, 14],
   Boy: [42, 52], SamuraiBlue: [56, 53], LionBoy: [34, 57], NinjaGreen: [62, 60], NinjaYellow: [40, 61], GiantFrog: [53, 59],
 };
 

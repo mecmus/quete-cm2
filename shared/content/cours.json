@@ -1340,5 +1340,119 @@
   "astuce": "Partager (avec le bas), puis prendre (avec le haut).",
   "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
   "valide": false
+ },
+ {
+  "id": "geometrie/donnees",
+  "matiere": "Mathématiques",
+  "titre": "Lire un tableau et un graphique",
+  "regle": "Un tableau ou un graphique range des nombres : on lit d'abord le titre, puis ce que chaque case, barre ou point représente.",
+  "points": [
+   "Tableau : on croise une ligne et une colonne.",
+   "Diagramme en barres : on suit le sommet de la barre jusqu'à l'axe des nombres.",
+   "Courbe : elle montre comment une valeur monte ou descend au fil du temps.",
+   "Diagramme circulaire : le disque entier est le total ; on lit des moitiés, des quarts et des huitièmes."
+  ],
+  "exemples": [
+   "Total 24 bateaux : un quart du disque, c'est 24 : 4 = 6 bateaux.",
+   "Entre les graduations 10 et 20, le milieu vaut 15."
+  ],
+  "pieges": [
+   "Toutes les graduations ne vont pas de 1 en 1 : regarde de combien elles montent.",
+   "Pour un écart, on soustrait ; pour un total, on additionne."
+  ],
+  "astuce": "Lis le titre et l'unité avant de chercher un nombre.",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "calcul/multiples",
+  "matiere": "Mathématiques",
+  "titre": "Multiples et diviseurs",
+  "regle": "Quand 3 × 4 = 12, on dit que 12 est un multiple de 3 et de 4, et que 3 et 4 sont des diviseurs de 12.",
+  "points": [
+   "Multiple de 2 : le nombre se termine par 0, 2, 4, 6 ou 8.",
+   "Multiple de 5 : il se termine par 0 ou 5. Multiple de 10 : il se termine par 0.",
+   "Un diviseur partage le nombre sans reste : 12 a pour diviseurs 1, 2, 3, 4, 6 et 12.",
+   "Un diviseur ou un multiple commun marche pour les deux nombres à la fois."
+  ],
+  "exemples": [
+   "Diviseurs communs à 12 et 18 : 1, 2, 3 et 6.",
+   "Plus petit multiple commun à 4 et 6 (sans compter 0) : 12."
+  ],
+  "pieges": [
+   "Ne confonds pas : un diviseur est plus petit ou égal au nombre, un multiple est plus grand ou égal (sans compter 0).",
+   "Le plus petit multiple commun n'est pas toujours le produit : pour 4 et 6, c'est 12 et non 24."
+  ],
+  "astuce": "Récite les tables : les diviseurs vont souvent par deux (2 × 6, 3 × 4).",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "calcul/decimaux-operations",
+  "matiere": "Mathématiques",
+  "titre": "Calculer avec les nombres décimaux",
+  "regle": "Multiplier ou diviser par 10, 100 ou 1 000 change la valeur de chaque chiffre : la virgule semble se déplacer.",
+  "points": [
+   "× 10, × 100, × 1 000 : les chiffres valent 10, 100 ou 1 000 fois plus (3,45 × 100 = 345).",
+   ": 10, : 100, : 1 000 : les chiffres valent 10, 100 ou 1 000 fois moins (45 : 1 000 = 0,045).",
+   "Décimal × entier : on calcule sans la virgule, puis on la replace.",
+   "Division décimale : quand on passe aux dixièmes, on met la virgule au quotient."
+  ],
+  "exemples": [
+   "2,35 × 4 = 9,40 = 9,4.",
+   "7 : 4 = 1,75."
+  ],
+  "pieges": [
+   "3,4 × 10 ne fait pas 3,40 : cela fait 34.",
+   "Le troisième chiffre après la virgule est celui des millièmes."
+  ],
+  "astuce": "Vérifie avec un ordre de grandeur : 4,9 × 12 est proche de 5 × 12 = 60.",
+  "source": "Programme de mathématiques du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "conjugaison/plus-que-parfait",
+  "matiere": "Conjugaison",
+  "titre": "Le plus-que-parfait",
+  "regle": "Le plus-que-parfait raconte une action passée qui a eu lieu avant une autre. C'est l'auxiliaire à l'imparfait + le participe passé.",
+  "points": [
+   "Avec avoir : j'avais chanté, nous avions fini, ils avaient pris.",
+   "Avec être : j'étais venu, elle était partie, ils étaient allés.",
+   "Forme négative : « n'… pas » entoure l'auxiliaire : je n'avais pas fini."
+  ],
+  "exemples": [
+   "Quand Tom est arrivé, Inès était déjà partie.",
+   "Nous n'avions pas vu le renard."
+  ],
+  "pieges": [
+   "L'auxiliaire est à l'imparfait, pas au présent : « il avait dit », et non « il a dit ».",
+   "Avec être, le participe s'accorde avec le sujet."
+  ],
+  "astuce": "Conjugue d'abord « avoir » ou « être » à l'imparfait, puis ajoute le participe passé.",
+  "source": "Programme de français du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
+ },
+ {
+  "id": "conjugaison/participe-passe",
+  "matiere": "Conjugaison",
+  "titre": "Accorder le participe passé",
+  "regle": "Avec être, le participe passé s'accorde avec le sujet. Avec avoir, il ne s'accorde pas avec le sujet.",
+  "points": [
+   "Être : elle est partie, ils sont partis, elles sont parties.",
+   "Avoir, COD placé après : elles ont mangé les pommes.",
+   "Avoir, COD placé avant : les pommes que j'ai mangées.",
+   "Féminin : on ajoute -e. Pluriel : on ajoute -s (pris reste pris au masculin pluriel)."
+  ],
+  "exemples": [
+   "Les filles sont tombées dans la neige.",
+   "La chanson que nous avons chantée."
+  ],
+  "pieges": [
+   "Le COD placé après ne change rien : « j'ai pris des photos ».",
+   "Cherche ce que remplace « que » avant d'accorder."
+  ],
+  "astuce": "Avec être, demande « qui est-ce qui ? » pour trouver le sujet. Avec avoir, demande « quoi ? » : si la réponse est écrite avant le verbe, accorde.",
+  "source": "Programme de français du cycle 3, CM2 (BO n°16 du 17 avril 2025) — fiche rédigée pour l'application, à relire par le parent",
+  "valide": false
  }
 ]

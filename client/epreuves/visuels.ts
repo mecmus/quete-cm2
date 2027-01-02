@@ -1,13 +1,7 @@
-/** Pizza, barre et demi-droite graduée, dessinées en SVG. */
+/** Les visuels d'une question : pizza, barre et demi-droite graduée ici, les données dans graphiques.ts. */
 import type { Visuel } from "../../shared/contract";
-
-const NS = "http://www.w3.org/2000/svg";
-export function svg(tag: string, attrs: Record<string, string | number> = {}, ...enfants: (SVGElement | string)[]): SVGElement {
-  const el = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-  el.append(...enfants);
-  return el;
-}
+import { graphique } from "./graphiques";
+import { svg } from "./svg";
 
 const COLORIE = "#e2702c", VIDE = "#fdf6e3", TRAIT = "#2b1d14";
 
@@ -66,4 +60,7 @@ export function droite(den: number, max: number, marque?: number): SVGElement {
   return racine;
 }
 
-export const dessiner = (v: Visuel): SVGElement => (v.type === "droite" ? droite(v.den, v.max, v.marque) : parts(v.type, v.num, v.den));
+export function dessiner(v: Visuel): Element {
+  if (v.type === "droite") return droite(v.den, v.max, v.marque);
+  return "num" in v ? parts(v.type, v.num, v.den) : graphique(v);
+}

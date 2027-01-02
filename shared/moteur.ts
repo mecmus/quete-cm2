@@ -13,12 +13,18 @@ import * as anglais from "./generateurs/anglais";
 import * as calcul from "./generateurs/calcul";
 import * as conj from "./generateurs/conjugaison";
 import { COURS_TEMPS } from "./generateurs/cours";
+import { decimauxCalcul } from "./generateurs/decimaux-calcul";
+import { donnees } from "./generateurs/donnees";
 import * as fractions from "./generateurs/fractions";
 import * as geometrie from "./generateurs/geometrie";
 import * as grammaire from "./generateurs/grammaire";
 import * as histoire from "./generateurs/histoire";
+import { multiples } from "./generateurs/multiples";
 import * as orthographe from "./generateurs/orthographe";
+import { participe } from "./generateurs/participe";
+import { plusQueParfait } from "./generateurs/plus-que-parfait";
 import * as problemes from "./generateurs/problemes";
+import type { Generateur } from "./generateurs/tirage";
 
 export { fiche } from "./generateurs/cours";
 
@@ -31,7 +37,8 @@ export type Sujet =
   | "mental" | "operations" | "decimaux" | "grands-nombres" | "problemes" | "geometrie"
   | `fractions-${fractions.Theme}`
   | `histoire-${histoire.ThemeId}`
-  | anglais.Theme;
+  | anglais.Theme
+  | "donnees" | "multiples" | "decimaux-calcul" | "plus-que-parfait" | "participe";
 
 // ---------- Outils ----------
 
@@ -476,6 +483,22 @@ const langue = (theme: anglais.Theme): Def => ({
   },
 });
 
+// ---------- Sujets de la 0.3 ----------
+
+/** Les générateurs de la 0.3 rendent tous la même forme de tirage : à choisir, ou à écrire. */
+const tire = (gen: Generateur, usuels: Def["usuels"] = CHOIX_SAISIE): Def => ({
+  formats: ["choix", "saisie"], usuels,
+  gen(d, format, r) {
+    const t = gen(d, r);
+    const commun = { consigne: t.consigne, enonce: t.enonce, visuel: t.visuel, explication: t.explication, cours: t.cours };
+    if (format === "saisie") {
+      if (t.saisie === false) return null;
+      return { ...commun, format, clavier: t.clavier ?? "nombre", bonne: t.reponse, check: t.check ?? ((s) => calcul.norm(s) === calcul.norm(t.reponse)) };
+    }
+    return { ...commun, format: "choix", bonne: t.reponse, choix: t.choix ?? [t.reponse, ...distracteurs(t.reponse, t.pieges ?? [], r)] };
+  },
+});
+
 // ---------- Série ----------
 
 const DEFS: Record<Sujet, Def> = {
@@ -486,6 +509,8 @@ const DEFS: Record<Sujet, Def> = {
   "fractions-comparer": fraction("comparer"), "fractions-calculer": fraction("calculer"), "fractions-quantite": fraction("quantite"),
   "histoire-t1": histo("t1"), "histoire-t2": histo("t2"), "histoire-t3": histo("t3"), "histoire-t4": histo("t4"), "histoire-t5": histo("t5"), "histoire-t6": histo("t6"),
   be: langue("be"), have: langue("have"), can: langue("can"),
+  donnees: tire(donnees), multiples: tire(multiples, [["choix"], ["choix", "saisie"], ["choix", "saisie"]]), "decimaux-calcul": tire(decimauxCalcul),
+  "plus-que-parfait": tire(plusQueParfait), participe: tire(participe),
 };
 export const SUJETS = Object.keys(DEFS) as Sujet[];
 export const formatsDe = (sujet: Sujet): Format[] => DEFS[sujet].formats;
