@@ -2,7 +2,7 @@
 
 Même principe que revisions-cm2 : Traefik + Gateway API (`ingress/traefik-gateway`), certificats cert-manager `letsencrypt-prod`.
 Recette : https://quete-rec.mous.ovh (image `:develop`, mise à jour automatique par le CronJob `image-updater`).
-Production : https://quete.mous.ovh (image `:main`).
+Production : https://quete.mous.ovh (image `:main`), alias https://lgds.mous.ovh : même serveur et mêmes comptes, mais connexion à refaire sur chaque adresse (cookie propre à chaque nom). Son entrée de Gateway est dans `gateway-listener-lgds-patch.json`, à appliquer une seule fois.
 
 ## Première installation (recette ; pour la production, `NS=quete-cm2` et les fichiers de `deploy/`)
 ```bash

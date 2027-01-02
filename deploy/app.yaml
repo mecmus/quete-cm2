@@ -1,4 +1,4 @@
-# https://quete.mous.ovh : image :main. Le Secret `quete-cm2` (clé SIGNUP_CODE) se crée à la main, voir deploy/README.md.
+# https://quete.mous.ovh et son alias https://lgds.mous.ovh : image :main. Le Secret `quete-cm2` (clé SIGNUP_CODE) se crée à la main, voir deploy/README.md.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -99,6 +99,17 @@ spec:
   issuerRef: { kind: ClusterIssuer, name: letsencrypt-prod }
   secretName: quete-tls
 ---
+# Certificat à part : un souci sur l'alias ne touche pas l'adresse principale.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lgds-tls
+  namespace: quete-cm2
+spec:
+  dnsNames: [lgds.mous.ovh]
+  issuerRef: { kind: ClusterIssuer, name: letsencrypt-prod }
+  secretName: lgds-tls
+---
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
 metadata:
@@ -109,6 +120,7 @@ spec:
     - { group: gateway.networking.k8s.io, kind: Gateway, namespace: ingress }
   to:
     - { group: "", kind: Secret, name: quete-tls }
+    - { group: "", kind: Secret, name: lgds-tls }
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -116,9 +128,10 @@ metadata:
   name: quete-cm2
   namespace: quete-cm2
 spec:
-  hostnames: [quete.mous.ovh]
+  hostnames: [quete.mous.ovh, lgds.mous.ovh]
   parentRefs:
     - { name: traefik-gateway, namespace: ingress, sectionName: websecure-quete }
+    - { name: traefik-gateway, namespace: ingress, sectionName: websecure-lgds }
   rules:
     - backendRefs:
         - { name: quete-cm2, port: 80 }
