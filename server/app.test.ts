@@ -427,13 +427,13 @@ describe("niveaux au choix", () => {
 });
 
 describe("professeurs, outils et trésors", () => {
-  it("sert 3 à 6 fiches de leçon par domaine", async () => {
+  it("sert 3 à 7 fiches de leçon par domaine", async () => {
     const { c, url } = await famille();
     for (const domaine of DOMAINES) {
       const r = await c<FicheLecon[]>("GET", `${url}/lecons/${domaine}`);
       expect(r.code, domaine).toBe(200);
       expect(r.corps.length, domaine).toBeGreaterThanOrEqual(3);
-      expect(r.corps.length, domaine).toBeLessThanOrEqual(6);
+      expect(r.corps.length, domaine).toBeLessThanOrEqual(7);
       for (const f of r.corps) {
         expect(Object.keys(f).filter((k) => !["titre", "regle", "points", "exemples", "pieges", "astuce"].includes(k))).toEqual([]);
         expect(f.titre && f.regle && f.points.length).toBeTruthy();

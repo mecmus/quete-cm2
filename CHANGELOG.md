@@ -3,7 +3,7 @@
 ## 0.3.0 (en préparation)
 - Cinq sujets de CM2 : lire des données (tableau, diagramme en barres, courbe, diagramme circulaire), multiples et diviseurs, calcul avec les décimaux, plus-que-parfait, participe passé ; trois niveaux chacun.
 - Cinq quêtes et cinq nouveaux personnages dans la montagne et la forêt ; gardiens, trésors, défi final et entraînements piochent aussi dans ces sujets.
-- Cinq fiches de leçon, à relire par le parent. Les fiches du passé simple et de la résolution de problèmes ne font plus partie des leçons des professeurs (elles s'affichent toujours après une erreur).
+- Cinq fiches de leçon, à relire par le parent.
 - Aucune migration de la base : une partie de la 0.2 continue telle quelle.
 
 ## 0.2.0

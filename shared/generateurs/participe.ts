@@ -121,7 +121,7 @@ const COD: [string, Cod[]][] = [
   ["prendre", [c("La barque", "fs", "prend l'eau"), c("Les photos", "fp", "plaisent à Mamie Rose"), c("Le chemin", "ms", "mène au port"), c("Les skis", "mp", "sont neufs")]],
   ["voir", [c("La grenouille", "fs", "saute très loin"), c("Les étoiles", "fp", "brillaient fort"), c("Le renard", "ms", "a filé"), c("Les aigles", "mp", "volaient haut")]],
   ["chanter", [c("La chanson", "fs", "parle de la mer"), c("Les berceuses", "fp", "étaient douces"), c("Le refrain", "ms", "reste en tête"), c("Les airs", "mp", "viennent des montagnes")]],
-  ["finir", [c("La maquette", "fs", "trône au refuge"), c("Les maquettes", "fp", "décorent la salle"), c("Le dessin", "ms", "plaît à Papi Léon"), c("Les puzzles", "mp", "sèchent sur la table")]],
+  ["finir", [c("La maquette", "fs", "trône au refuge"), c("Les maquettes", "fp", "décorent la salle"), c("Le dessin", "ms", "plaît à Papi Léon"), c("Les puzzles", "mp", "occupent toute la table")]],
   ["faire", [c("La tarte", "fs", "sort du four"), c("Les cabanes", "fp", "tiennent bien"), c("Le pain", "ms", "sent bon"), c("Les nichoirs", "mp", "attendent les oiseaux")]],
   ["mettre", [c("La veste", "fs", "tient chaud"), c("Les bottes", "fp", "sont neuves"), c("Le bonnet", "ms", "gratte un peu"), c("Les gants", "mp", "sont trop grands")]],
 ];

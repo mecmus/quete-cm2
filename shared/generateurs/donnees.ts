@@ -21,10 +21,10 @@ const COMPTES = [
   { titre: "Luges prêtées au refuge", unite: "luges", de: "de luges", fait: "ont été prêtées" },
 ];
 /** Tableaux à deux colonnes. `quoi` complète « Combien … lundi ? ». */
-const TABLEAUX = [
+const TABLEAUX: { titre: string; unite: string; colonnes: string[]; quoi: string[]; moment?: string[] }[] = [
   { titre: "Pommes cueillies au village", unite: "pommes", colonnes: ["Rouges", "Vertes"], quoi: ["de pommes rouges ont été cueillies", "de pommes vertes ont été cueillies"] },
   { titre: "Bateaux entrés au port", unite: "bateaux", colonnes: ["Voiliers", "Barques"], quoi: ["de voiliers sont entrés au port", "de barques sont entrées au port"] },
-  { titre: "Skieurs montés au sommet", unite: "skieurs", colonnes: ["Matin", "Après-midi"], quoi: ["de skieurs sont montés le matin", "de skieurs sont montés l'après-midi"] },
+  { titre: "Skieurs montés au sommet", unite: "skieurs", colonnes: ["Matin", "Après-midi"], quoi: ["de skieurs sont montés au sommet", "de skieurs sont montés au sommet"], moment: [" matin", " après-midi"] },
 ];
 /** Des relevés heure par heure. `ecart` demande la différence entre la plus grande valeur (`a`) et la plus petite (`b`). */
 const COURBES = [
@@ -86,7 +86,7 @@ function lireTableau(r: Rng): Tirage {
   const cases = melange(r, Array.from({ length: 40 }, (_, n) => n + 6)).slice(0, 8);
   const visuel: Visuel = { type: "tableau", titre: t.titre, entetes: ["Jour", ...t.colonnes], lignes: JOURS.map((j, l) => [majuscule(j), s(cases[2 * l]), s(cases[2 * l + 1])]) };
   const v = cases[2 * i + k];
-  return question("le tableau", `Combien ${t.quoi[k]} ${JOURS[i]} ?`, visuel, v,
+  return question("le tableau", `Combien ${t.quoi[k]} ${JOURS[i]}${t.moment?.[k] ?? ""} ?`, visuel, v,
     `Suis la ligne du ${JOURS[i]} jusqu'à la colonne « ${t.colonnes[k]} » : ${v}.`,
     { pieges: [s(cases[2 * i + 1 - k]), s(cases[2 * ((i + 1) % 4) + k]), s(cases[2 * ((i + 3) % 4) + k])] });
 }
@@ -180,7 +180,7 @@ function etendue(r: Rng): Tirage {
   const c = pick(r, COURBES), v = valeurs(r, 5, c.pas), haut = Math.max(...v), bas = Math.min(...v);
   return question("la courbe", "Quel est l'écart entre le point le plus haut et le point le plus bas de la courbe ?",
     graphique("courbe", c.titre, c.unite, c.pas, HEURES.map((nom, i) => ({ nom, valeur: v[i] }))), haut - bas,
-    `La plus haute : ${haut}. La plus basse : ${bas}. Écart : ${haut} − ${bas} = ${haut - bas}.`, { pieges: [s(haut), s(haut + bas), s(Math.abs(v[4] - v[0]))] });
+    `Point le plus haut : ${haut}. Point le plus bas : ${bas}. Écart : ${haut} − ${bas} = ${haut - bas}.`, { pieges: [s(haut), s(haut + bas), s(Math.abs(v[4] - v[0]))] });
 }
 
 function cercleEcart(r: Rng): Tirage {
