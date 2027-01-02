@@ -1,4 +1,5 @@
 /** Niveaux, professeurs, badges, outils, trésors et programme du parent, sur ordinateur et sur tablette. */
+import { LECONS } from "../server/lecons";
 import { expect, type Page, test } from "@playwright/test";
 import type { Challenge } from "../shared/contract";
 import { agir, COMPTE, ecouter, entrerDansLeJeu, entrerSansRemise, jouerTout, marcher, voirProfesseur } from "./outils";
@@ -79,16 +80,17 @@ test("un gardien n'a qu'un niveau : pas de choix, mais le gain est affiché", as
 });
 
 test("la leçon : une fiche par page, puis l'annonce de l'examen", async ({ page }) => {
+  const total = LECONS.conjugaison.length;
   await entrerDansLeJeu(page);
   const dialogue = await voirProfesseur(page, "conjugaison", "Maître Verbo");
   await dialogue.getByRole("button", { name: "Écouter la leçon" }).click();
   const lecon = page.getByRole("dialog", { name: "Leçon : Conjugaison" });
-  await expect(lecon.locator(".avance")).toHaveText("Fiche 1 sur 5");
+  await expect(lecon.locator(".avance")).toHaveText(`Fiche 1 sur ${total}`);
   await expect(lecon.locator(".fiche-lecon .regle")).toBeVisible();
   await expect(lecon.locator(".fiche-lecon .exemples li").first()).toBeVisible();
-  for (let i = 2; i <= 5; i++) {
+  for (let i = 2; i <= total; i++) {
     await lecon.getByRole("button", { name: "Fiche suivante" }).click();
-    await expect(lecon.locator(".avance")).toHaveText(`Fiche ${i} sur 5`);
+    await expect(lecon.locator(".avance")).toHaveText(`Fiche ${i} sur ${total}`);
   }
   await lecon.getByRole("button", { name: "Passer l'examen" }).click();
   const annonce = page.getByRole("dialog", { name: "Examen : Conjugaison" });
