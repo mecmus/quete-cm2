@@ -11,6 +11,11 @@ describe("cours", () => {
       expect(c.source).toBeTruthy();
     }
   });
+  it("les fiches de la 0.3 citent le BO et restent à valider", () => {
+    for (const id of ["geometrie/donnees", "calcul/multiples", "calcul/decimaux-operations", "conjugaison/plus-que-parfait", "conjugaison/participe-passe"]) {
+      expect(getCours(id), id).toMatchObject({ valide: false, source: expect.stringContaining("BO n°16 du 17 avril 2025") });
+    }
+  });
   it("chaque temps a sa fiche", () => { for (const id of Object.values(COURS_TEMPS)) expect(getCours(id), id).toBeDefined(); });
   it("fiche courte", () => {
     expect(fiche("anglais/can")).toMatchObject({ titre: expect.any(String), regle: expect.any(String), exemple: expect.any(String) });

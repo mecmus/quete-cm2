@@ -672,6 +672,55 @@ describe("migration d'une base en version 2", () => {
   });
 });
 
+describe("partie 0.2 reprise par la 0.3 (base en version 3)", () => {
+  const ANCIENNES = ["foret-bibliotheque", "foret-herbier", "foret-pont", "foret-echos", "foret-gardien"];
+
+  it("garde quêtes, maîtrise, badges et domaines coupés ; une épreuve périmée se recommence", async () => {
+    await app.close();
+    db.close();
+    for (const suffixe of ["", "-wal", "-shm"]) rmSync(join(dossier, `quete.db${suffixe}`), { force: true });
+
+    const ancienne = new DatabaseSync(join(dossier, "quete.db"));
+    ancienne.exec(`${MIGRATIONS.slice(0, 3).join(";")}; PRAGMA user_version = 3;`);
+    const inserer = (sql: string, ...valeurs: (string | number | null)[]) => ancienne.prepare(sql).run(...valeurs);
+    inserer("INSERT INTO familles VALUES ('f1', 'dupont', ?, ?, 120, ?)", await hacher("motdepasse"), await hacher("1234"), maintenant);
+    inserer("INSERT INTO enfants VALUES ('e1', 'f1', 'Zoé', 'Boy', NULL, NULL, NULL, ?)", maintenant);
+    for (const q of ANCIENNES) {
+      inserer("INSERT INTO reussites (enfant_id, quete_id, sans_faute, niveau) VALUES ('e1', ?, 1, 2)", q);
+      inserer("INSERT INTO reussites_niveaux VALUES ('e1', ?, 2, 1, 1)", q);
+    }
+    inserer("INSERT INTO badges VALUES ('e1', 'conjugaison', ?)", maintenant);
+    inserer("INSERT INTO domaines_coupes VALUES ('e1', 'histoire')");
+    inserer("INSERT INTO mouvements (enfant_id, type, montant, reference, jour, cree_le) VALUES ('e1', 'gain', 900, 'a', '2026-03-01', ?)", maintenant);
+    // ouverte avant la mise à jour, et dont la série ne se retrouve plus
+    inserer(`INSERT INTO epreuves (id, enfant_id, quete_id, zone, graine, empreinte, file, position, coeurs, points, erreurs, finie, expire_le, niveau, sujets, formats, nb, coeurs_max)
+      VALUES ('ep', 'e1', 'foret-bibliotheque', 'foret', 1, 'ancienne', '[0]', 0, 3, 0, 0, 0, ?, 2, '["conjugaison"]', '["saisie"]', 6, 3)`, maintenant + MINUTE);
+    ancienne.close();
+
+    app = await demarrer();
+    db = new DatabaseSync(join(dossier, "quete.db"));
+    expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 3 });
+    const c = navigateur();
+    expect((await c("POST", "/api/login", { login: "dupont", password: "motdepasse" })).code).toBe(200);
+    const url = "/api/children/e1";
+    const e = await etat(c, url);
+    expect(e).toMatchObject({ points: 900, badges: ["conjugaison"], outils: ["hache"], domaines: DOMAINES.filter((d) => d !== "histoire") });
+    const quete = (id: string) => e.quetes.find((q) => q.id === id)!;
+    // le gardien déjà vaincu le reste, même si la région compte de nouvelles quêtes
+    for (const id of ANCIENNES) expect(quete(id), id).toMatchObject({ statut: "reussie", niveau: 2, sansFaute: true });
+    expect(quete("foret-bibliotheque").gains.map((g) => g.maitrise)).toEqual([true, true, false]);
+    for (const id of ["foret-souvenirs", "foret-accords", "montagne-meteo", "montagne-troupeau", "montagne-forge"]) expect(quete(id).statut, id).toBe("disponible");
+    expect(e.cristaux).toEqual(["foret"]);
+
+    const perimee = await repondre(c, url, "ep", 0, "a");
+    expect(perimee.code).toBe(410);
+    expect(perimee.corps).toMatchObject({ error: expect.stringContaining("Recommence") });
+    expect(await jouer(c, url, { questId: "foret-souvenirs", niveau: 2 })).toMatchObject({ reussie: true });
+    expect(await jouer(c, url, { questId: "montagne-troupeau", niveau: 3 })).toMatchObject({ reussie: true });
+    expect(await jouer(c, url, { questId: "foret-bibliotheque", niveau: 2 })).toMatchObject({ bonus: 0 });
+  });
+});
+
 describe("maîtrise", () => {
   const ID = "village-bienvenue";
   const gainsDe = async (c: Client, url: string) => (await etat(c, url)).quetes.find((q) => q.id === ID)!.gains;
