@@ -100,6 +100,8 @@ export async function jouerEpreuve(d: Demande): Promise<void> {
       f.el.dataset.format = question.format;
       f.el.scrollTop = 0;
       mise.focus();
+      // un graphique se lit avant de répondre : la mise au point sur la réponse ne doit pas le faire défiler
+      if (question.visuel && "titre" in question.visuel) f.el.scrollTop = 0;
 
       const choisie = await Promise.race([reponse, abandon]);
       if (choisie === null) break;

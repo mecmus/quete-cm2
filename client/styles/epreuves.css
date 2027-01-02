@@ -17,6 +17,16 @@
 .visuel.droite text { font-size: 22px; }
 /* le dessin rétrécit avec l'écran : les nombres grossissent pour rester lisibles */
 @media (max-width: 560px) { .visuel.droite text { font-size: 34px; } }
+/* données : le dessin ne descend pas sous 290 px, pour que son texte reste à 16 px au moins */
+.graphique { max-width: 360px; margin: 0 auto 10px; }
+.graphique figcaption { font-weight: 800; margin-bottom: 6px; }
+.graphique .visuel { min-width: min(290px, 100%); margin-bottom: 0; }
+@media (max-height: 560px) { .graphique { max-width: 320px; } }
+/* le graphique prend de la place : le combat et le pavé se font petits */
+.epreuve:has(.graphique) .ring { min-height: 72px; padding-block: 4px; }
+.epreuve:has(.graphique) .ring .sprite { zoom: 0.6; }
+.epreuve:has(.graphique) .saisie { gap: 8px; }
+.epreuve:has(.graphique) .pave { grid-template-columns: repeat(6, 48px); gap: 6px; }
 .annonce { text-align: center; font-weight: 700; min-height: 1.45em; }
 .mise { display: flex; flex-direction: column; gap: 10px; }
 .saisie { display: flex; flex-direction: column; align-items: center; gap: 14px; }
